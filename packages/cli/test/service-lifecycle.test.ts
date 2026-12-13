@@ -105,7 +105,7 @@ serviceTest(
         process.platform !== "win32" && Bun.which("lsof") ? `PID ${process.pid} (` : "another process"
       }`,
     )
-    expect(conflict).toContain("opencode service set port <port>")
+    expect(conflict).toContain("cccode service set port <port>")
     expect(await servers(home)).toEqual([])
     expect(await Bun.file(home.registration).exists()).toBe(false)
 
@@ -156,7 +156,7 @@ async function serviceHome(options: { readonly failBoot?: boolean } = {}) {
     root,
     port,
     entry: homeEntry,
-    registration: path.join(root, "state", "opencode", "service-local.json"),
+    registration: path.join(root, "state", "cccode", "service-local.json"),
     env: Object.fromEntries(
       Object.entries(isolatedEnv(root, overrides)).filter((entry): entry is [string, string] => entry[1] !== undefined),
     ),
@@ -268,7 +268,7 @@ async function snapshot(home: Home) {
             auth:
               info.password === undefined
                 ? undefined
-                : { type: "basic", username: "opencode", password: info.password },
+                : { type: "basic", username: "cccode", password: info.password },
           }),
           signal: AbortSignal.timeout(1_000),
         })

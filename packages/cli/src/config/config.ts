@@ -1,6 +1,7 @@
 export * as Config from "./config"
 
 import { Global } from "@opencode/util/global"
+import { legacySibling } from "@opencode/util/brand"
 import { Flock } from "@opencode/util/flock"
 import { Context, Effect, FileSystem, Layer, Option, Schema } from "effect"
 import { produce, type Draft } from "immer"
@@ -29,14 +30,20 @@ export const layer = Layer.effect(
     const fs = yield* FileSystem.FileSystem
     const global = yield* Global.Service
     const file = path.join(global.config, "cli.json")
-    const content = process.env.OPENCODE_CLI_CONFIG_CONTENT
-      ? Option.getOrUndefined(decode(parseRecord(process.env.OPENCODE_CLI_CONFIG_CONTENT)))
-      : undefined
+    const content = (() => {
+      const value = process.env.CCCODE_CLI_CONFIG_CONTENT ?? process.env.OPENCODE_CLI_CONFIG_CONTENT
+      return value ? Option.getOrUndefined(decode(parseRecord(value))) : undefined
+    })()
 
     let last = merge(content)
+    // Read fallback only: a legacy ~/.config/opencode/cli.json still loads,
+    // but every write goes to the CCcode file above. `cccode migrate` copies.
+    const legacyDir = legacySibling(path.dirname(file))
+    const legacyFile = legacyDir ? path.join(legacyDir, "cli.json") : undefined
     const read = fs
       .readFileString(file)
       .pipe(Effect.catchReason("PlatformError", "NotFound", () => Effect.succeed(undefined)))
+      .pipe(Effect.flatMap((text) => (text !== undefined || !legacyFile ? Effect.succeed(text) : fs.readFileString(legacyFile).pipe(Effect.catchReason("PlatformError", "NotFound", () => Effect.succeed(undefined))))))
 
     const write = Effect.fnUntraced(function* (text: string) {
       const temp = file + ".tmp"

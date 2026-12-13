@@ -6,6 +6,7 @@ import { Definitions } from "@opencode/tui/config/keybind"
 import { Effect, FileSystem, Option, Schema } from "effect"
 import { randomUUID } from "crypto"
 import { applyEdits, createScanner, modify, parse, parseTree, type Node, type ParseError } from "jsonc-parser"
+import { legacySibling } from "@opencode/util/brand"
 import path from "path"
 import { Info, SchemaURL } from "./schema"
 
@@ -97,9 +98,14 @@ export const run = Effect.fn("cli.config.migrate")(function* (input: {
     return yield* persist(updated, info)
   }
 
-  const legacyValue = yield* readJson(path.join(input.config, "tui.json"))
+  const legacyConfigDir = legacySibling(input.config)
+  const legacyStateDir = legacySibling(input.state)
+  let legacyValue = yield* readJson(path.join(input.config, "tui.json"))
+  if (legacyValue === undefined && legacyConfigDir)
+    legacyValue = yield* readJson(path.join(legacyConfigDir, "tui.json"))
+  let kv = yield* readJson(path.join(input.state, "kv.json"))
+  if (kv === undefined && legacyStateDir) kv = yield* readJson(path.join(legacyStateDir, "kv.json"))
   const legacy = Option.getOrUndefined(decodeV1(legacyValue))
-  const kv = yield* readJson(path.join(input.state, "kv.json"))
   const values = migrateV1(legacy, kv ?? {})
   if (!Object.keys(values).length) return
   const migrated = { $schema: SchemaURL, ...values }

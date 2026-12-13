@@ -52,9 +52,13 @@ function fixture(
       )
     const requests: string[] = []
     // The updater uses global fetch; scope this replacement to each install test.
+    // Stage 1: CCcode update checks fail closed without a configured feed, so
+    // point the brand feed at the mocked fetch for the duration of the test.
     yield* Effect.acquireRelease(
-      Effect.sync(() =>
-        spyOn(globalThis, "fetch").mockImplementation(
+      Effect.sync(() => {
+        const previousFeed = process.env.CCCODE_UPDATE_URL
+        process.env.CCCODE_UPDATE_URL = "https://updates.example.com"
+        const request = spyOn(globalThis, "fetch").mockImplementation(
           Object.assign(
             async (input: string | URL | Request) => {
               const url = input instanceof Request ? input.url : input.toString()
@@ -64,9 +68,15 @@ function fixture(
             },
             { preconnect: fetch.preconnect },
           ),
-        ),
-      ),
-      (request) => Effect.sync(() => request.mockRestore()),
+        )
+        return { request, previousFeed }
+      }),
+      ({ request, previousFeed }) =>
+        Effect.sync(() => {
+          request.mockRestore()
+          if (previousFeed === undefined) delete process.env.CCCODE_UPDATE_URL
+          else process.env.CCCODE_UPDATE_URL = previousFeed
+        }),
     )
     const global = Global.make({
       home: path.join(root, "home"),
@@ -289,11 +299,11 @@ managers.forEach((manager) => {
       expect(yield* test.updater.method()).toBeUndefined()
       const latest = yield* test.updater.managed()
       const pinned = yield* test.updater.managed("v2.2.6")
-      expect(latest?.title).toBe(`OpenCode is managed by ${manager.name}`)
+      expect(latest?.title).toBe(`CCcode is managed by ${manager.name}`)
       expect(latest?.command).toBe(`${manager.command}@2.3.4`)
       expect(pinned?.command).toBe(`${manager.command}@2.2.6`)
       const applied = yield* test.updater.apply("2.3.4").pipe(Effect.flip)
-      expect(applied.message).toBe(`OpenCode is managed by ${manager.name}. Update it with ${manager.command}@2.3.4`)
+      expect(applied.message).toBe(`CCcode is managed by ${manager.name}. Update it with ${manager.command}@2.3.4`)
       // An explicit --method keeps its existing command, and the version check reports the untouched copy.
       const explicit = yield* test.updater.upgrade("npm", "2.3.4").pipe(Effect.flip)
       expect(explicit.message).toContain("is still version 2.2.7")
@@ -382,7 +392,7 @@ it.live("bun ignores install cache cleanup failures", () =>
       const installer = test.commands[0]?.[3]
       expect(installer).toStartWith(path.join(test.global.cache, "update-"))
       expect(test.commands).toEqual([
-        ["curl", "-fsSL", "-o", installer, "https://opencode.ai/v2/install"],
+        ["curl", "-fsSL", "-o", installer, "https://updates.example.com/v2/install"],
         ...(failure === "download" ? [] : [[test.bash, installer, "--version", "2.3.4-beta.1", "--no-modify-path"]]),
       ])
       expect(yield* test.fs.readDirectory(test.global.cache)).toEqual([])
@@ -469,18 +479,21 @@ it.live("vp detection ignores no-match output that repeats the package name", ()
   }),
 )
 
-it.live("Homebrew Core installs check and upgrade the Core formula", () =>
+it.live("Homebrew Core installs are refused for CCcode instead of upgrading the Core formula", () =>
   Effect.gen(function* () {
     const test = yield* fixture(() => ({}), "@opencode/cli", false, "anomalyco/tap/opencode-v2", "opencode")
     expect(yield* test.updater.method()).toBe("brew")
-    expect(yield* test.updater.latest()).toBe("2.0.21")
-    yield* test.updater.upgrade("brew", "2.0.21")
-    expect(test.commands).toEqual([["brew", "upgrade", "opencode"]])
+    // Version checks resolve through the configured CCcode feed...
+    expect(yield* test.updater.latest()).toBe("2.3.4")
+    // ...but upgrading the legacy Core formula install is refused.
+    const error = yield* test.updater.upgrade("brew", "2.3.4").pipe(Effect.flip)
+    expect(error.message).toContain("not published as the Homebrew Core `opencode` formula")
+    expect(test.commands).toEqual([])
     // An explicitly selected method keeps its own release source.
     expect(yield* test.updater.latest("npm")).toBe("2.3.4")
     expect(test.requests).toEqual([
-      "https://formulae.brew.sh/api/formula/opencode.json",
-      "https://opencode.ai/update/api/local/cli/npm?current=local",
+      "https://updates.example.com/update/api/local/cli/homebrew?current=local",
+      "https://updates.example.com/update/api/local/cli/npm?current=local",
     ])
   }),
 )
@@ -493,8 +506,8 @@ it.live("Homebrew Core installs check and upgrade the Core formula", () =>
       yield* test.updater.upgrade("brew", "2.3.4")
       expect(test.commands).toEqual([["brew", "upgrade", `anomalyco/tap/${formula}`]])
       expect(test.requests).toEqual([
-        "https://opencode.ai/update/api/local/cli/homebrew?current=local",
-        "https://opencode.ai/update/api/local/cli/homebrew?current=local",
+        "https://updates.example.com/update/api/local/cli/homebrew?current=local",
+        "https://updates.example.com/update/api/local/cli/homebrew?current=local",
       ])
     }),
   )
@@ -531,7 +544,7 @@ const wingetArgs = [
   "--disable-interactivity",
 ]
 
-it.live("WinGet installs check, upgrade, and remove the version in the WinGet index", () =>
+it.live("WinGet installs are unavailable to CCcode (no CCcode WinGet package)", () =>
   Effect.gen(function* () {
     const test = yield* winget({
       stdout: Buffer.from(
@@ -539,29 +552,25 @@ it.live("WinGet installs check, upgrade, and remove the version in the WinGet in
       ),
     })
     expect(yield* test.updater.method()).toBe("winget")
-    expect(yield* test.updater.latest()).toBe("2.0.28")
-    yield* test.updater.upgrade("winget", "v2.0.28")
+    // Stage 1: never resolve or install the Anomaly.OpenCode WinGet package over CCcode.
+    const error = yield* test.updater.latest().pipe(Effect.flip)
+    expect(error.message).toBe("No CCcode update feed is configured (set CCCODE_UPDATE_URL).")
     const removal = test.updater.removal("winget")
     if (!removal) return yield* Effect.die("Expected winget removal command")
     yield* removal.run
-    expect(test.commands).toEqual([
-      ["winget", "search", ...wingetArgs],
-      ["winget", "upgrade", ...wingetArgs, "--version", "2.0.28", "--silent", "--accept-package-agreements"],
-      ["winget", "uninstall", ...wingetArgs],
-    ])
-    // WinGet moderates submissions, so the OpenCode release service may list a version WinGet cannot install yet.
+    expect(test.commands).toEqual([["winget", "uninstall", ...wingetArgs]])
     expect(test.requests).toEqual([])
   }),
 )
 
-it.live("WinGet update checks report a missing package instead of a version", () =>
+it.live("WinGet update checks fail closed instead of reporting the upstream package", () =>
   Effect.gen(function* () {
     const test = yield* winget({
       exitCode: -1978335212,
       stdout: Buffer.from("No package found matching input criteria.\r\n"),
     })
     const error = yield* test.updater.latest().pipe(Effect.flip)
-    expect(error.message).toBe("No package found matching input criteria.")
+    expect(error.message).toBe("No CCcode update feed is configured (set CCCODE_UPDATE_URL).")
   }),
 )
 
@@ -643,7 +652,7 @@ windows("windows links the curl binary before the installer replaces it", () =>
       false,
       "@opencode/cli",
       undefined,
-      (_root, home) => Effect.succeed(path.join(home, ".opencode", "bin", "opencode.exe")),
+      (_root, home) => Effect.succeed(path.join(home, ".cccode", "bin", "cccode.exe")),
     )
     layout.executable = test.executable
     layout.cache = test.global.cache
@@ -670,7 +679,7 @@ unix("curl method detection resolves symlinked home directories", () =>
         Effect.gen(function* () {
           const fs = yield* FileSystem.FileSystem
           const realHome = path.join(root, "real-home")
-          const bin = path.join(realHome, ".opencode", "bin", "opencode")
+          const bin = path.join(realHome, ".cccode", "bin", "cccode")
           yield* fs.makeDirectory(path.dirname(bin), { recursive: true })
           yield* fs.symlink(realHome, home)
           return bin

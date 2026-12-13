@@ -13,6 +13,7 @@ import { LayerNode } from "@opencode/util/effect/layer-node"
 import { Global } from "@opencode/util/global"
 import { AppProcess } from "@opencode/util/process"
 import { Config } from "./config"
+import { applyBrandEnvAliases } from "./env"
 import { Npm } from "@opencode/util/npm"
 import { EffectFlock } from "@opencode/util/effect-flock"
 import { Heap } from "./heap"
@@ -37,6 +38,9 @@ delete process.env.OSC7577_TOKEN
 
 ensurePluginRuntime()
 
+// CCCODE_* wins over legacy OPENCODE_* spellings (see ./env).
+applyBrandEnvAliases()
+
 if (process.env.OPENCODE_SSH_ASKPASS_PORT) {
   const { askpass } = await import("./ssh-askpass")
   process.exit(await Effect.runPromise(askpass.pipe(Effect.provide(NodeServices.layer))))
@@ -54,6 +58,7 @@ const loggedArgs = args.map((arg, index) => (index < kept ? arg : "<redacted>"))
 const Handlers = Runtime.handlers(Commands, {
   $: () => import("./commands/handlers/default"),
   upgrade: () => import("./commands/handlers/upgrade"),
+  migrate: () => import("./commands/handlers/migrate"),
   uninstall: () => import("./commands/handlers/uninstall"),
   acp: () => import("./commands/handlers/acp"),
   api: () => import("./commands/handlers/api"),

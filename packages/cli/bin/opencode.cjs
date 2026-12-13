@@ -30,16 +30,18 @@ function run(target) {
   })
 }
 
-const envPath = process.env.OPENCODE_BIN_PATH
+const envPath = process.env.CCCODE_BIN_PATH || process.env.OPENCODE_BIN_PATH
 const scriptDir = path.dirname(fs.realpathSync(__filename))
 const command = path.basename(__filename).replace(/\.cjs$/, "")
-const nodeBuild = command === "opencode-node"
+const nodeBuild = command === "opencode-node" || command === "cccode-node"
 const sourceCommand = nodeBuild ? "opencode2-node" : "opencode"
 const cached = path.join(scriptDir, `.${command}`)
 const platform = { darwin: "darwin", linux: "linux", win32: "windows" }[os.platform()] || os.platform()
 const arch = { x64: "x64", arm64: "arm64", arm: "arm" }[os.arch()] || os.arch()
 const base = `@opencode/cli${nodeBuild ? "-node" : ""}-` + platform + "-" + arch
 const binary = platform === "windows" ? `${sourceCommand}.exe` : sourceCommand
+// Legacy shims (opencode/opencode2) resolve the CCcode binary in current packages.
+const binaries = [...new Set([binary, platform === "windows" ? "cccode.exe" : "cccode"])]
 
 function supportsAvx2() {
   if (arch !== "x64") return false
@@ -114,8 +116,10 @@ function findBinary(startDir) {
     const modules = path.join(current, "node_modules")
     if (fs.existsSync(modules))
       for (const name of names) {
-        const candidate = path.join(modules, name, "bin", binary)
-        if (fs.existsSync(candidate)) return candidate
+        for (const binaryName of binaries) {
+          const candidate = path.join(modules, name, "bin", binaryName)
+          if (fs.existsSync(candidate)) return candidate
+        }
       }
     const parent = path.dirname(current)
     if (parent === current) return
