@@ -12,6 +12,7 @@ import { RetainedImage } from "./retained-image"
 import { action, parseReleaseVersion, type Policy } from "./updater-action"
 import {
   parseChecksumSidecar,
+  RELEASE_PUBLIC_KEY_BASE64,
   sha256Hex,
   validateReleaseMetadata,
   verifyChecksum,
@@ -324,14 +325,31 @@ const make = Effect.gen(function* () {
     }
   }
 
-  // Stage 1: CCcode has no update feed yet. Fail closed instead of ever
-  // fetching or installing upstream OpenCode artifacts over a CCcode binary.
+  // Fail closed instead of ever fetching or installing upstream OpenCode
+  // artifacts over a CCcode binary: no feed (empty CCCODE_UPDATE_URL) or
+  // an unsupported distribution method both refuse before any download.
   const feedUnavailable = () =>
     new UpgradeError({
       title: "Could not check for CCcode updates",
       detail: "No CCcode update feed is configured (set CCCODE_UPDATE_URL).",
       retry: "Run cccode upgrade again after configuring a CCcode update feed.",
     })
+
+  const wingetUnavailable = () =>
+    new UpgradeError({
+      title: "Could not check for CCcode updates",
+      detail: "CCcode is not published via WinGet, so this copy cannot be updated that way.",
+      retry: "Update with npm instead: npm install -g cccode@latest.",
+    })
+
+  // Embedded release key verifies feed responses out of the box;
+  // CCCODE_UPDATE_PUBLIC_KEY overrides it for rotation, and an empty
+  // value disables verification (tests and local builds only).
+  const releasePublicKey = () => {
+    const configured = envValue(process.env, "UPDATE_PUBLIC_KEY")
+    if (configured === undefined) return RELEASE_PUBLIC_KEY_BASE64
+    return configured === "" ? undefined : configured
+  }
 
   const release = Effect.fnUntraced(function* (method?: Method) {
     const feed = updateFeedURL()
@@ -392,7 +410,7 @@ const make = Effect.gen(function* () {
       packageName,
       currentVersion: OPENCODE_VERSION,
       signature: data.metadata?.signature,
-      publicKey: envValue(process.env, "UPDATE_PUBLIC_KEY"),
+      publicKey: releasePublicKey(),
     })
     if (!validation.ok)
       return yield* Effect.fail(
@@ -409,7 +427,7 @@ const make = Effect.gen(function* () {
     (selected ? Effect.succeed(selected) : method()).pipe(
       // Stage 1: there is no CCcode WinGet package; never resolve Anomaly.OpenCode.
       Effect.flatMap((method) =>
-        method === "winget" ? Effect.fail(feedUnavailable()) : release(method).pipe(Effect.map((data) => data.version)),
+        method === "winget" ? Effect.fail(wingetUnavailable()) : release(method).pipe(Effect.map((data) => data.version)),
       ),
     )
 
@@ -492,7 +510,7 @@ const make = Effect.gen(function* () {
     if (!parseReleaseVersion(input)) return yield* Effect.fail(new Error(`Invalid version: ${input}`))
     // Stage 1: upstream Homebrew/WinGet packages would replace CCcode with
     // OpenCode; refuse them until CCcode has its own packages.
-    if (method === "winget") return yield* Effect.fail(feedUnavailable())
+    if (method === "winget") return yield* Effect.fail(wingetUnavailable())
     if (method === "brew" && installedFormula === "opencode")
       return yield* Effect.fail(
         new UpgradeError({
@@ -582,7 +600,7 @@ const make = Effect.gen(function* () {
             )
           // When an update public key is configured the sidecar itself must be
           // signed; a checksum an attacker can rewrite proves nothing alone.
-          const updatePublicKey = envValue(process.env, "UPDATE_PUBLIC_KEY")
+          const updatePublicKey = releasePublicKey()
           if (updatePublicKey) {
             const signature = yield* Effect.promise(async () => {
               try {

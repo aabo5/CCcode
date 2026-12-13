@@ -58,10 +58,14 @@ function fixture(
     // The updater uses global fetch; scope this replacement to each install test.
     // Stage 1: CCcode update checks fail closed without a configured feed, so
     // point the brand feed at the mocked fetch for the duration of the test.
+    // The embedded release key would require signatures on mock metadata, so
+    // disable signature verification for the fixture duration (empty = off).
     yield* Effect.acquireRelease(
       Effect.sync(() => {
         const previousFeed = process.env.CCCODE_UPDATE_URL
+        const previousKey = process.env.CCCODE_UPDATE_PUBLIC_KEY
         process.env.CCCODE_UPDATE_URL = "https://updates.example.com"
+        process.env.CCCODE_UPDATE_PUBLIC_KEY = ""
         const request = spyOn(globalThis, "fetch").mockImplementation(
           Object.assign(
             async (input: string | URL | Request) => {
@@ -75,13 +79,15 @@ function fixture(
             { preconnect: fetch.preconnect },
           ),
         )
-        return { request, previousFeed }
+        return { request, previousFeed, previousKey }
       }),
-      ({ request, previousFeed }) =>
+      ({ request, previousFeed, previousKey }) =>
         Effect.sync(() => {
           request.mockRestore()
           if (previousFeed === undefined) delete process.env.CCCODE_UPDATE_URL
           else process.env.CCCODE_UPDATE_URL = previousFeed
+          if (previousKey === undefined) delete process.env.CCCODE_UPDATE_PUBLIC_KEY
+          else process.env.CCCODE_UPDATE_PUBLIC_KEY = previousKey
         }),
     )
     const global = Global.make({
@@ -579,7 +585,7 @@ it.live("WinGet installs are unavailable to CCcode (no CCcode WinGet package)", 
     expect(yield* test.updater.method()).toBe("winget")
     // Stage 1: never resolve or install the Anomaly.OpenCode WinGet package over CCcode.
     const error = yield* test.updater.latest().pipe(Effect.flip)
-    expect(error.message).toBe("No CCcode update feed is configured (set CCCODE_UPDATE_URL).")
+    expect(error.message).toBe("CCcode is not published via WinGet, so this copy cannot be updated that way.")
     const removal = test.updater.removal("winget")
     if (!removal) return yield* Effect.die("Expected winget removal command")
     yield* removal.run
@@ -595,7 +601,7 @@ it.live("WinGet update checks fail closed instead of reporting the upstream pack
       stdout: Buffer.from("No package found matching input criteria.\r\n"),
     })
     const error = yield* test.updater.latest().pipe(Effect.flip)
-    expect(error.message).toBe("No CCcode update feed is configured (set CCCODE_UPDATE_URL).")
+    expect(error.message).toBe("CCcode is not published via WinGet, so this copy cannot be updated that way.")
   }),
 )
 

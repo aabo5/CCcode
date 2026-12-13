@@ -50,13 +50,20 @@ export function databaseFilename(channel: string, env: Env = process.env): strin
 }
 
 /**
- * CCcode update feed base URL (no trailing slash). Unset in Stage 1 builds:
- * the updater must never fetch or install upstream OpenCode artifacts, so
- * update checks fail closed until a CCcode feed is configured.
+ * Default CCcode update feed (GitHub Pages from this repository's docs/):
+ * release metadata, the curl installer, and their Ed25519 signatures.
+ * The updater must never fetch or install upstream OpenCode artifacts.
+ */
+export const defaultUpdateFeedURL = "https://aabo5.github.io/CCcode"
+
+/**
+ * CCcode update feed base URL (no trailing slash). `CCCODE_UPDATE_URL`
+ * (or legacy `OPENCODE_UPDATE_URL`) overrides the default; setting it to
+ * an empty value disables update checks entirely (fail closed).
  */
 export function updateFeedURL(env: Env = process.env): string | undefined {
   const value = envValue(env, "UPDATE_URL")
-  if (value === undefined) return undefined
+  if (value === undefined) return defaultUpdateFeedURL
   const trimmed = value.replace(/\/+$/, "")
   return trimmed.length ? trimmed : undefined
 }

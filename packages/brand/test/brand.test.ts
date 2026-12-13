@@ -53,13 +53,14 @@ describe("env precedence", () => {
     expect(databaseFilename("dev", { CCCODE_DB: "new.db", OPENCODE_DB: "old.db" })).toBe("new.db")
   })
 
-  test("update feed is unset unless configured, CCCODE_ first", () => {
-    expect(updateFeedURL({})).toBeUndefined()
+  test("update feed defaults to the CCcode Pages feed, env overrides, empty disables", () => {
+    expect(updateFeedURL({})).toBe("https://aabo5.github.io/CCcode")
     expect(updateFeedURL({ CCCODE_UPDATE_URL: "https://updates.example.com/" })).toBe("https://updates.example.com")
     expect(updateFeedURL({ OPENCODE_UPDATE_URL: "https://legacy.example.com" })).toBe("https://legacy.example.com")
     expect(
       updateFeedURL({ CCCODE_UPDATE_URL: "https://new.example.com", OPENCODE_UPDATE_URL: "https://old.example.com" }),
     ).toBe("https://new.example.com")
+    expect(updateFeedURL({ CCCODE_UPDATE_URL: "" })).toBeUndefined()
   })
 })
 

@@ -63,6 +63,15 @@ export function compareVersions(a: string, b: string): number | undefined {
 const ALLOWED_PACKAGE =
   /^(@cccode\/|cccode($|-(linux|windows|darwin)-(x64|arm64)(-(baseline|musl|baseline-musl))?$)|@opencode\/cli($|-))/
 
+/**
+ * Published CCcode release signing key (Ed25519, SPKI DER, base64). The
+ * private half is held by the maintainers outside the repository and is
+ * never committed. `CCCODE_UPDATE_PUBLIC_KEY` overrides this key (for
+ * rotation/emergency response); setting it to an empty value disables
+ * signature verification (tests and local builds only).
+ */
+export const RELEASE_PUBLIC_KEY_BASE64 = "MCowBQYDK2VwAyEA25f30eXlJykElwnv6khxx5mHdkjUaRv6xMsUPt1wHEE="
+
 export interface ReleaseMetadataInput {
   readonly version: string
   readonly packageName: string
