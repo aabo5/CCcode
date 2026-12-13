@@ -502,6 +502,16 @@ describe("LocationServiceMap", () => {
           const builtIn = (name: string) => name !== "execute" && !media.includes(name)
           const blockedTools = blockedState.tools.map((tool) => tool.name)
           expect(blockedTools.filter(builtIn).sort()).toEqual([
+            "checkpoint_clear",
+            "checkpoint_history",
+            "checkpoint_list",
+            "checkpoint_load",
+            "checkpoint_load_snapshot",
+            "checkpoint_migrate",
+            "checkpoint_restore_snapshot",
+            "checkpoint_resume",
+            "checkpoint_save",
+            "checkpoint_status",
             "edit",
             "glob",
             "grep",
@@ -522,6 +532,16 @@ describe("LocationServiceMap", () => {
           expect(blockedTools.includes("execute")).toBe(allowedTools.includes("execute"))
           media.forEach((name) => expect(allowedTools.includes(name)).toBe(blockedTools.includes(name)))
           expect(allowedTools.filter(builtIn).sort()).toEqual([
+            "checkpoint_clear",
+            "checkpoint_history",
+            "checkpoint_list",
+            "checkpoint_load",
+            "checkpoint_load_snapshot",
+            "checkpoint_migrate",
+            "checkpoint_restore_snapshot",
+            "checkpoint_resume",
+            "checkpoint_save",
+            "checkpoint_status",
             "edit",
             "glob",
             "grep",
