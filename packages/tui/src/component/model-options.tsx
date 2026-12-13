@@ -1,4 +1,5 @@
 import type { ModelInfo } from "@opencode/client"
+import { evaluateEligibility } from "@cccode/model-policy"
 import { For, Show } from "solid-js"
 import { useTheme } from "../context/theme"
 import { modelPreferenceKey } from "../model-preference"
@@ -36,7 +37,17 @@ export function sortModelOptions<
 }
 
 export function isFreeModel(model: { cost: ReadonlyArray<{ input: number }> }) {
-  return model.cost.length > 0 && model.cost.every((cost) => cost.input === 0)
+  // Strict eligibility (all pricing fields zero, or an active zero-factor
+  // promotion); the full verdict (expiry, reasons) is shown in ModelDetail.
+  return evaluateEligibility(model as Parameters<typeof evaluateEligibility>[0]).eligible
+}
+
+/** Short eligibility label for model rows/details, or undefined when paid. */
+export function freeModelLabel(model: ModelInfo): string | undefined {
+  const verdict = evaluateEligibility(model)
+  if (verdict.state === "promotional_free") return `Free until ${verdict.promotionalUntil}`
+  if (verdict.state === "declared_free") return "Free"
+  return undefined
 }
 
 /** The favorite marker. A styled span keeps its color on the highlighted row, where plain trailing text turns secondary. */
@@ -56,7 +67,9 @@ export function ModelDetail(props: {
 }) {
   const theme = useTheme().surface("dialog")
   const price = () => {
-    if (isFreeModel(props.model)) return "Free"
+    const label = freeModelLabel(props.model)
+    if (label) return label
+    if (props.model.cost.length === 0) return "Price unknown"
     const cost = props.model.cost[0]
     if (!cost) return ""
     return `$${dollars(cost.input)}/$${dollars(cost.output)}`
@@ -98,7 +111,7 @@ export function ModelDetail(props: {
           <text fg={usage().danger ? theme.text.feedback.error.base : theme.text.muted} wrapMode="none">
             {usage().text}
           </text>
-          {list([...(price() && price() !== "Free" ? [`${price()} per 1M`] : [price()]), ...facts()].filter(Boolean))}
+          {list([...(price() && !freeModelLabel(props.model) ? [`${price()} per 1M`] : [price()]), ...facts()].filter(Boolean))}
         </box>
       )}
     </Show>
