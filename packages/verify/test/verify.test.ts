@@ -181,6 +181,24 @@ describe("gate", () => {
     await expect(VerifyStore.open(dbPath)).rejects.toThrow(/incompatible|expects v1/)
   })
 
+  test("only stale evidence is purgeable; fresh evidence always survives", async () => {
+    const { store, service } = await setup()
+    const s = subject(service)
+    const req = service.listRequirements(s.id)[0]!
+    const fp1 = stateFingerprint({ head: "aaa", diffHash: "111" })
+    service.recordEvidence(s.id, { requirementID: req.id, method: "test", result: "pass", output: "ok", fingerprint: fp1, files: ["src/a.ts"] })
+    service.recordEvidence(s.id, { requirementID: req.id, method: "test", result: "pass", output: "fresh" })
+    const fp2 = stateFingerprint({ head: "bbb", diffHash: "222" })
+    service.markStale(s.id, { fingerprint: fp2 })
+    const future = new Date(Date.now() + 86_400_000).toISOString()
+    const candidates = store.listPurgeCandidates(future)
+    expect(candidates).toHaveLength(1)
+    expect(store.purgeEvidence(candidates.map((c) => c.id))).toBe(1)
+    expect(service.listEvidence(req.id)).toHaveLength(1)
+    expect(service.listEvidence(req.id)[0]?.outputSummary).toBe("fresh")
+    store.close()
+  })
+
   test("interrupted migration from nothing completes; migrations are valid SQL", async () => {
     const sql = MIGRATIONS.flatMap((m) => m.statements).join("\n")
     expect(sql).not.toContain("->")

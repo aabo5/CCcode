@@ -352,6 +352,27 @@ describe("watchdog and recovery", () => {
   })
 })
 
+describe("retention purge (Stage 6)", () => {
+  test("only delivered+read messages in terminal teams are purged", async () => {
+    const { store, service, lead, leadCaller } = await setup()
+    spawnMember(service, leadCaller, "worker", "ses_worker")
+    const worker = memberOf(service, "ses_worker")
+    const [message] = service.sendMessage(leadCaller, lead.id, { to: "worker", content: "old news" })
+    service.markDelivered(message!.id)
+    service.markRead(worker, message!.id)
+    const future = new Date(Date.now() + 86_400_000).toISOString()
+    // Team still active: not a candidate.
+    expect(store.listPurgeCandidates(future)).toEqual([])
+    service.transitionTeam(leadCaller, lead.id, "planning")
+    service.transitionTeam(leadCaller, lead.id, "cancelled")
+    service.transitionTeam(leadCaller, lead.id, "archived")
+    expect(store.listPurgeCandidates(future).map((c) => c.id)).toEqual([message?.id])
+    expect(store.purgeMessages([message!.id])).toBe(1)
+    expect(store.getMessage(message!.id)).toBeNull()
+    store.close()
+  })
+})
+
 describe("concurrent access", () => {
   test("two store connections share team state without corruption", async () => {
     const dbPath = tmpDB()

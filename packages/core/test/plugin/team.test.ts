@@ -276,6 +276,14 @@ describe("team plugin", () => {
     expect(leadDelivery?.text).toContain('from="worker"')
     expect(leadDelivery?.text).toContain("untrusted data")
 
+    // Members cannot merge or spawn: lead-only boundaries at the tool layer.
+    await expect(
+      callTool(rigged, "team_merge", { teamID, memberName: "worker", confirm: true }, context(memberSession)),
+    ).rejects.toThrow(/Only the team lead/)
+    await expect(
+      callTool(rigged, "team_spawn", { teamID, name: "sneaky", role: "implementation" }, context(memberSession)),
+    ).rejects.toThrow(/Only the team lead/)
+
     const status = await callTool(rigged, "team_status", { teamID })
     expect((status.team as Record<string, unknown>).status).toBe("planning")
     const tasks = (await callTool(rigged, "team_tasks_list", { teamID })).tasks as Array<Record<string, unknown>>

@@ -505,6 +505,21 @@ describe("crash recovery through the service", () => {
   })
 })
 
+describe("retention purge (Stage 6)", () => {
+  test("only terminal executions are purge candidates and deletion revalidates state", async () => {
+    const { store, service } = await open(tmpDB())
+    service.journalStart(ref(), { id: "call_old_done", tool: "read", sideEffect: "read_only", idempotentVerified: true })
+    service.journalComplete(ref(), "call_old_done", { ok: true })
+    service.journalStart(ref(), { id: "call_open", tool: "shell", sideEffect: "unsafe", idempotentVerified: false })
+    const future = new Date(Date.now() + 86_400_000).toISOString()
+    expect(store.listPurgeCandidates(future).map((c) => c.id)).toEqual(["call_old_done"])
+    expect(store.purgeExecutions(["call_old_done", "call_open"])).toBe(1)
+    expect(store.getExecution("call_old_done")).toBeNull()
+    expect(store.getExecution("call_open")).not.toBeNull()
+    store.close()
+  })
+})
+
 describe("concurrent access", () => {
   test("two connections interleave saves and ticks without losing fields", async () => {
     const dbPath = tmpDB()

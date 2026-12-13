@@ -46,7 +46,7 @@ interface Rig {
   root: string
 }
 
-async function rig(): Promise<Rig> {
+async function rig(options: { denyActions?: readonly string[] } = {}): Promise<Rig> {
   const root = tmp("cccode-verify-plugin-")
   const dbPath = path.join(root, "state", "cccode", "verify.db")
   savedEnv.CCCODE_VERIFY_DB = process.env.CCCODE_VERIFY_DB
@@ -64,9 +64,11 @@ async function rig(): Promise<Rig> {
       close: Effect.void,
       ask: (input) => Effect.succeed({ id: input.id ?? Permission.ID.create(), effect: "ask" as const }),
       assert: (input) =>
-        Effect.sync(() => {
-          permissions.push(input.action)
-        }),
+        options.denyActions?.includes(input.action)
+          ? Effect.fail(new Error(`denied:${input.action}`))
+          : Effect.sync(() => {
+              permissions.push(input.action)
+            }),
       assertNotDenied: () => Effect.void,
       allows: () => Effect.succeed(false),
       reply: () => Effect.void,
@@ -276,5 +278,24 @@ describe("verify plugin", () => {
     const status = (await callTool(rigged, "verify_status", { subjectID })) as Record<string, unknown>
     const reqs = status.requirements as Array<Record<string, unknown>>
     expect(reqs[0]?.status).toBe("passed")
+  })
+
+  test("denied verify.run permission executes nothing and records no evidence", async () => {
+    const rigged = await rig({ denyActions: ["verify.run"] })
+    const started = await callTool(rigged, "verify_start", {
+      kind: "standalone",
+      refID: "task-denied",
+      objective: "Guarded check",
+      requirements: [{ description: "Check passes", method: "test", mandatory: true }],
+    })
+    const subjectID = String((started.subject as Record<string, unknown>).id)
+    const reqID = String((started.requirements as Array<Record<string, unknown>>)[0]?.id)
+    await expect(
+      callTool(rigged, "verify_run", { subjectID, requirementID: reqID, command: `bun -e "console.log('should not run')"` }),
+    ).rejects.toThrow(/denied:verify\.run/)
+    const status = (await callTool(rigged, "verify_status", { subjectID })) as Record<string, unknown>
+    const reqs = status.requirements as Array<Record<string, unknown>>
+    expect(reqs[0]?.evidence).toEqual([])
+    expect(reqs[0]?.status).toBe("pending")
   })
 })
