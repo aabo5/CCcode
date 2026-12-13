@@ -43,18 +43,23 @@ function resolveChannel() {
 }
 
 const APP_IDS = {
-  dev: "ai.opencode.desktop.dev",
-  beta: "ai.opencode.desktop.beta",
-  prod: "ai.opencode.desktop",
+  dev: "ai.cccode.desktop.dev",
+  beta: "ai.cccode.desktop.beta",
+  prod: "ai.cccode.desktop",
 } as const
 
 // The update service answers a multi-range request that carries electron-updater's `Cache-Control: no-cache` with the
 // whole file instead of `multipart/byteranges`, so every differential download failed and fell back to the full
 // installer. One range per request keeps it differential.
 function updateFeed(feed: "dev" | "beta" | "latest") {
+  // Stage 1: no CCcode update feed exists yet. Default to an unresolvable
+  // host so the desktop can never be updated into upstream OpenCode;
+  // CCCODE_UPDATE_URL points at the real CCcode feed when one exists.
+  const base = (process.env.CCCODE_UPDATE_URL ?? process.env.OPENCODE_UPDATE_URL ?? "https://cccode.invalid").replace(/\/+$/, "")
+
   return {
     provider: "generic",
-    url: `https://opencode.ai/update/api/${feed}/desktop/opencode/`,
+    url: `${base}/update/api/${feed}/desktop/cccode/`,
     channel: "latest",
     useMultipleRangeRequest: false,
   }
@@ -79,7 +84,7 @@ const getBase = (appId: string): Configuration => {
   const desktopName = `${appId}.desktop`
 
   return {
-    artifactName: "opencode-desktop-${os}-${arch}.${ext}",
+    artifactName: "cccode-desktop-${os}-${arch}.${ext}",
     directories: {
       output: "dist",
       buildResources: "resources",
@@ -96,7 +101,7 @@ const getBase = (appId: string): Configuration => {
     files: [
       "out/**/*",
       "resources/**/*",
-      "!resources/opencode-cli*",
+      "!resources/cccode-cli*",
       `!**/node_modules/@yuuang/ffi-rs-!(${binding}){,/**/*}`,
       // Keep only the target platform's node-pty prebuild when cross-packaging with --cpu=*.
       ...CLI_BINARIES.filter((item) => item.os !== target.os || item.cpu !== target.cpu).map(
@@ -265,11 +270,11 @@ export function getConfig() {
       return {
         ...base,
         appId,
-        productName: "OpenCode Dev",
+        productName: "CCcode Dev",
         publish: updateFeed("dev"),
         deb: { fpm: [...previewCompressionFpm("deb"), metainfoFpm(appId)] },
         rpm: {
-          packageName: "opencode-dev",
+          packageName: "cccode-dev",
           fpm: [rpmNoBuildIdLinksFpm, ...previewCompressionFpm("rpm"), metainfoFpm(appId)],
         },
       }
@@ -279,12 +284,12 @@ export function getConfig() {
       return {
         ...base,
         appId,
-        productName: "OpenCode Beta",
-        protocols: { name: "OpenCode Beta", schemes: ["opencode"] },
+        productName: "CCcode Beta",
+        protocols: { name: "CCcode Beta", schemes: ["cccode", "opencode"] },
         publish: updateFeed("beta"),
         deb: { fpm: [...previewCompressionFpm("deb"), metainfoFpm(appId)] },
         rpm: {
-          packageName: "opencode-beta",
+          packageName: "cccode-beta",
           fpm: [rpmNoBuildIdLinksFpm, ...previewCompressionFpm("rpm"), metainfoFpm(appId)],
         },
       }
@@ -294,8 +299,8 @@ export function getConfig() {
       return {
         ...base,
         appId,
-        productName: "OpenCode",
-        protocols: { name: "OpenCode", schemes: ["opencode"] },
+        productName: "CCcode",
+        protocols: { name: "CCcode", schemes: ["cccode", "opencode"] },
         // An Icon Composer package compiles to Assets.car, which macOS 26 and later draw the app icon from
         // (Dock, Finder, system dialogs and the system icon styles). Older macOS keeps using the ICNS.
         mac: { ...base.mac, icon: "resources/icons/icon.icon" },
@@ -303,7 +308,7 @@ export function getConfig() {
         dmg: { icon: "resources/icons/icon.icns" },
         publish: updateFeed("latest"),
         deb: { fpm: [metainfoFpm(appId), legacyDesktopEntryFpm] },
-        rpm: { packageName: "opencode", fpm: [rpmNoBuildIdLinksFpm, metainfoFpm(appId), legacyDesktopEntryFpm] },
+        rpm: { packageName: "cccode", fpm: [rpmNoBuildIdLinksFpm, metainfoFpm(appId), legacyDesktopEntryFpm] },
       }
     }
   }

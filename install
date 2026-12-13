@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-APP=opencode
-SOURCE_APP=opencode
+APP=cccode
+SOURCE_APP=cccode
 DEFAULT_NPM_REGISTRY="https://registry.npmjs.org"
 
 MUTED='\033[0;2m'
@@ -11,7 +11,7 @@ NC='\033[0m' # No Color
 
 usage() {
     cat <<EOF
-OpenCode Installer
+CCcode Installer
 
 Usage: install.sh [options]
 
@@ -22,9 +22,9 @@ Options:
         --no-modify-path    Don't modify shell config files (.zshrc, .bashrc, etc.)
 
 Examples:
-    curl -fsSL https://opencode.ai/v2/install | bash
-    curl -fsSL https://opencode.ai/v2/install | bash -s -- --version 0.0.0-beta-17236
-    ./install --binary /path/to/opencode
+    curl -fsSL https://cccode.invalid/v2/install | bash
+    curl -fsSL https://cccode.invalid/v2/install | bash -s -- --version 0.0.0-beta-17236
+    ./install --binary /path/to/cccode
 EOF
 }
 
@@ -67,7 +67,7 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-INSTALL_DIR=$HOME/.opencode/bin
+INSTALL_DIR=$HOME/.cccode/bin
 mkdir -p "$INSTALL_DIR"
 
 # If --binary is provided, skip all download/detection logic
@@ -162,7 +162,7 @@ else
       fi
     fi
 
-    # Bun, which runs OpenCode, cannot start without these, so the binary would crash with "Illegal instruction".
+    # Bun, which runs CCcode, cannot start without these, so the binary would crash with "Illegal instruction".
     missing_cpu=""
     if [ "$arch" = "x64" ]; then
       if [ "$os" = "linux" ]; then
@@ -177,8 +177,8 @@ else
       fi
     fi
     if [ -n "$missing_cpu" ]; then
-      echo -e "${RED}This CPU is not supported: OpenCode needs an x86-64 CPU with $missing_cpu.${NC}"
-      echo -e "${MUTED}See https://opencode.ai/docs/troubleshooting#illegal-instruction-at-startup${NC}"
+      echo -e "${RED}This CPU is not supported: CCcode needs an x86-64 CPU with $missing_cpu.${NC}"
+      echo -e "${MUTED}See https://cccode.invalid/docs/troubleshooting#illegal-instruction-at-startup${NC}"
       exit 1
     fi
 
@@ -197,7 +197,14 @@ else
 
     package_scope="@opencode"
     if [ -z "$requested_version" ]; then
-        metadata=$(curl -fsSL https://opencode.ai/update/api/latest/cli/npm || true)
+        # Stage 1: no CCcode update feed is configured yet. Fail closed
+        # instead of resolving or installing upstream OpenCode releases.
+        feed_url="${CCCODE_UPDATE_URL:-${OPENCODE_UPDATE_URL:-}}"
+        if [ -z "$feed_url" ]; then
+            echo -e "${RED}No CCcode update feed is configured. Set CCCODE_UPDATE_URL or install with --binary.${NC}"
+            exit 1
+        fi
+        metadata=$(curl -fsSL "$feed_url/update/api/latest/cli/npm" || true)
         specific_version=$(echo "$metadata" | sed -n 's/.*"version":"\([^"]*\)".*/\1/p')
         package=$(echo "$metadata" | sed -n 's/.*"package":"\([^"]*\)".*/\1/p')
 
@@ -372,7 +379,7 @@ download_with_progress() {
 
 download_and_install() {
     print_message info "\n${MUTED}Installing ${NC}$APP ${MUTED}version: ${NC}$specific_version"
-    local tmp_dir="${TMPDIR:-/tmp}/opencode_install_$$"
+    local tmp_dir="${TMPDIR:-/tmp}/cccode_install_$$"
     mkdir -p "$tmp_dir"
     install_tmp_dir="$tmp_dir"
     trap cleanup_download EXIT
@@ -420,20 +427,22 @@ install_legacy_shim() {
             MINGW*|MSYS*|CYGWIN*) shim_os="windows" ;;
         esac
     fi
-    rm -f "$INSTALL_DIR/opencode2" "$INSTALL_DIR/opencode2.exe" "$INSTALL_DIR/opencode2.cmd"
+    rm -f "$INSTALL_DIR/cccode2" "$INSTALL_DIR/cccode2.exe" "$INSTALL_DIR/cccode2.cmd" "$INSTALL_DIR/opencode2" "$INSTALL_DIR/opencode2.exe" "$INSTALL_DIR/opencode2.cmd"
     if [[ "$shim_os" == "windows" ]]; then
-        cat > "$INSTALL_DIR/opencode2.cmd" <<'EOF'
+        cat > "$INSTALL_DIR/cccode2.cmd" <<'EOF'
 @echo off
-"%~dp0opencode.exe" %*
+"%~dp0cccode.exe" %*
 exit /b %errorlevel%
 EOF
+        cp "$INSTALL_DIR/cccode2.cmd" "$INSTALL_DIR/opencode2.cmd"
         return
     fi
-    cat > "$INSTALL_DIR/opencode2" <<'EOF'
+    cat > "$INSTALL_DIR/cccode2" <<'EOF'
 #!/bin/sh
-exec "$(dirname "$0")/opencode" "$@"
+exec "$(dirname "$0")/cccode" "$@"
 EOF
-    chmod 755 "$INSTALL_DIR/opencode2"
+    chmod 755 "$INSTALL_DIR/cccode2"
+    cp "$INSTALL_DIR/cccode2" "$INSTALL_DIR/opencode2"
 }
 
 if [ -n "$binary_path" ]; then
@@ -453,10 +462,10 @@ add_to_path() {
     if grep -Fxq "$command" "$config_file"; then
         print_message info "Command already exists in $config_file, skipping write."
     elif [[ -w $config_file ]]; then
-        echo -e "\n# opencode" >> "$config_file"
+        echo -e "\n# cccode" >> "$config_file"
         echo "$command" >> "$config_file"
         path_added=true
-        print_message info "${MUTED}Successfully added ${NC}opencode ${MUTED}to \$PATH in ${NC}$config_file"
+        print_message info "${MUTED}Successfully added ${NC}cccode ${MUTED}to \$PATH in ${NC}$config_file"
     else
         print_message warning "Manually add the directory to $config_file (or similar):"
         print_message info "  $command"
@@ -497,7 +506,7 @@ if [[ "$no_modify_path" != "true" ]]; then
         fi
     done
 
-    # A new Mac has no ~/.zshrc, so create the shell's main config file rather than leaving opencode off PATH.
+    # A new Mac has no ~/.zshrc, so create the shell's main config file rather than leaving cccode off PATH.
     if [[ -z $config_file ]]; then
         case $current_shell in
             zsh) new_config_file="${ZDOTDIR:-$HOME}/.zshrc" ;;
@@ -544,20 +553,18 @@ if [ -n "${GITHUB_ACTIONS-}" ] && [ "${GITHUB_ACTIONS}" == "true" ]; then
 fi
 
 echo -e ""
-echo -e "${MUTED}                    ${NC}             ▄     "
-echo -e "${MUTED}█▀▀█ █▀▀█ █▀▀█ █▀▀▄ ${NC}█▀▀▀ █▀▀█ █▀▀█ █▀▀█"
-echo -e "${MUTED}█░░█ █░░█ █▀▀▀ █░░█ ${NC}█░░░ █░░█ █░░█ █▀▀▀"
-echo -e "${MUTED}▀▀▀▀ █▀▀▀ ▀▀▀▀ ▀  ▀ ${NC}▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀"
+echo -e "${MUTED}                   ${NC}             ▄     "
+echo -e "${MUTED}█▀▀▀ █▀▀▀ █▀▀▀ ${NC}█▀▀█ █▀▀▄ █▀▀█"
+echo -e "${MUTED}█░░░ █░░░ █░░░ ${NC}█░░█ █░░█ █▀▀▀"
+echo -e "${MUTED}▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ${NC}▀▀▀▀ ▀▀▀▀ ▀▀▀▀"
 echo -e ""
 echo -e ""
-echo -e "${MUTED}OpenCode includes free models, to start:${NC}"
+echo -e "${MUTED}CCcode installed. To start:${NC}"
 echo -e ""
 if [[ $path_added == "true" ]]; then
     echo -e "exec \$SHELL   ${MUTED}# Reload PATH (or open a new terminal)${NC}"
 fi
 echo -e "cd <project>  ${MUTED}# Open directory${NC}"
-echo -e "opencode      ${MUTED}# Run command${NC}"
-echo -e ""
-echo -e "${MUTED}For more information visit ${NC}https://opencode.ai/docs"
+echo -e "cccode        ${MUTED}# Run command${NC}"
 echo -e ""
 echo -e ""

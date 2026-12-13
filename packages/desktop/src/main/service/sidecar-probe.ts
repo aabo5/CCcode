@@ -29,8 +29,12 @@ export function takeSidecarProbe() {
 
 function bundledVersion() {
   try {
-    return readFileSync(path.join(process.resourcesPath, "opencode-cli.version"), "utf8").trim()
+    return readFileSync(path.join(process.resourcesPath, "cccode-cli.version"), "utf8").trim()
   } catch {
-    return ""
+    try {
+      return readFileSync(path.join(process.resourcesPath, "opencode-cli.version"), "utf8").trim()
+    } catch {
+      return ""
+    }
   }
 }

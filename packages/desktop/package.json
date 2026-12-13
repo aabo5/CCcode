@@ -4,10 +4,8 @@
   "version": "2.5.1",
   "type": "module",
   "license": "MIT",
-  "homepage": "https://opencode.ai",
   "author": {
-    "name": "OpenCode",
-    "email": "hello@opencode.ai"
+    "name": "CCcode"
   },
   "scripts": {
     "typecheck": "bun check --no-script -b",
