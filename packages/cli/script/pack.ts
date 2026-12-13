@@ -5,6 +5,10 @@ import { Script } from "@opencode/script"
 import { archiveDir, npmDir } from "@opencode/script/pack"
 import { existsSync } from "fs"
 import { chmod, mkdir, rm, utimes } from "node:fs/promises"
+import { createReadStream, createWriteStream } from "node:fs"
+import { Readable } from "node:stream"
+import { pipeline } from "node:stream/promises"
+import { createGzip } from "node:zlib"
 import path from "node:path"
 
 // Packs the built CLI (dist/) into npm tarballs in dist/npm and standalone archives in dist/archives at
@@ -144,9 +148,38 @@ async function archive(bin: string, target: string, binary: string) {
   const extension = target.startsWith("linux-") ? "tar.gz" : "zip"
   const output = path.join(archiveDir, `${binary}-${target}.${extension}`)
   await rm(output, { force: true })
-  if (extension === "tar.gz") {
-    await $`tar --mtime=@0 --owner=0 --group=0 --numeric-owner -czf ${output} -C ${bin} ${executable}`
-  }
+  if (extension === "tar.gz") await writeDeterministicTarGz(source, executable, output)
   if (extension === "zip") await $`zip -X -q ${output} ${executable}`.cwd(bin)
   return output
+}
+
+// Minimal ustar writer for the single-file archives: fixed mode/owner/mtime
+// keep retries byte-identical, and writing in-process avoids depending on a
+// GNU tar on PATH (Windows ships bsdtar, which rejects --mtime=@0).
+async function writeDeterministicTarGz(source: string, name: string, output: string) {
+  const size = Bun.file(source).size
+  if (Buffer.byteLength(name) > 100) throw new Error(`Tar entry name too long: ${name}`)
+  const header = Buffer.alloc(512)
+  header.write(name, 0, "utf8")
+  header.write("0000755\0", 100, "ascii")
+  header.write("0000000\0", 108, "ascii")
+  header.write("0000000\0", 116, "ascii")
+  header.write(`${size.toString(8).padStart(11, "0")}\0`, 124, "ascii")
+  header.write("00000000000\0", 136, "ascii")
+  header.write("        ", 148, "ascii")
+  header.write("0", 156, "ascii")
+  header.write("ustar\0", 257, "ascii")
+  header.write("00", 263, "ascii")
+  let checksum = 0
+  for (const byte of header) checksum += byte
+  header.write(`${checksum.toString(8).padStart(6, "0")}\0 `, 148, "ascii")
+
+  const padding = Buffer.alloc((512 - (size % 512)) % 512)
+  async function* contents() {
+    yield header
+    yield* createReadStream(source)
+    if (padding.length) yield padding
+    yield Buffer.alloc(1024)
+  }
+  await pipeline(Readable.from(contents()), createGzip({ mtime: 0 }), createWriteStream(output))
 }
