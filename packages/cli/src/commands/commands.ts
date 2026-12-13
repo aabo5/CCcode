@@ -353,6 +353,12 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
     Spec.make("models", {
       description: "List all available models",
       globalFlags: ServerFlags,
+      params: {
+        why: Flag.String("why")
+          .pipe(Flag.withDescription("Explain free-model eligibility for one model (provider/model)"), Flag.optional),
+        free: Flag.Boolean("free")
+          .pipe(Flag.withDescription("Only list models eligible under the free-only policy"), Flag.withDefault(false)),
+      },
     }),
     Spec.make("stats", {
       description: "Show shareable usage statistics",
