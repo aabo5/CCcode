@@ -8,9 +8,9 @@ name: cccode-check
 
 on:
   push:
-    branches: [cccode-stage-0]
+    branches: [cccode-stage-0, cccode-stabilization]
   pull_request:
-    branches: [cccode-stage-0, dev]
+    branches: [cccode-stage-0, cccode-stabilization, dev]
   workflow_dispatch:
 
 concurrency:
