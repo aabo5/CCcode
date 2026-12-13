@@ -8,9 +8,9 @@ name: cccode-check
 
 on:
   push:
-    branches: [cccode-stage-0, cccode-stabilization]
+    branches: [final-readiness, "cccode-*"]
   pull_request:
-    branches: [cccode-stage-0, cccode-stabilization, dev]
+    branches: [dev, final-readiness, "cccode-*"]
   workflow_dispatch:
 
 concurrency:
@@ -61,8 +61,32 @@ jobs:
           git config --global user.email "bot@opencode.ai"
           git config --global user.name "opencode"
 
-      - name: Run baseline unit tests (core, server, cli, tui)
+      - name: Run baseline unit tests (core, server, cli, tui, cccode packages)
         timeout-minutes: 30
         env:
           OPENCODE_EXPERIMENTAL_DISABLE_FILEWATCHER: ${{ runner.os == 'Windows' && 'true' || 'false' }}
-        run: bun turbo test --filter=@opencode/core --filter=@opencode/server --filter=@opencode/cli --filter=@opencode/tui --concurrency=3
+        run: >-
+          bun turbo test --filter=@opencode/core --filter=@opencode/server
+          --filter=@opencode/cli --filter=@opencode/tui
+          --filter=@cccode/model-policy --filter=@cccode/team
+          --filter=@cccode/verify --filter=@cccode/audit --filter=@cccode/brand
+          --concurrency=3
+
+  packaging:
+    name: packaging syntax (npm installers)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - name: Setup Bun (installs dependencies)
+        uses: ./.github/actions/setup-bun
+
+      - name: Validate installer and launcher syntax
+        shell: bash
+        run: |
+          node --check packages/cli/script/postinstall.mjs
+          node --check packages/cli/bin/cccode.cjs
+          node --check packages/cli/bin/opencode.cjs
+          bash -n install
+          test -s packages/cli/npm-readme.md

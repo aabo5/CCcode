@@ -10,11 +10,11 @@ on:
   workflow_dispatch:
     inputs:
       channel:
-        description: "Release channel"
+        description: "Release channel (initial release is stable-only)"
         required: true
         default: "stable"
         type: choice
-        options: [stable, preview]
+        options: [stable]
       sign:
         description: "Sign artifacts with minisign (requires RELEASE_SIGNING_KEY secret)"
         required: true
@@ -34,13 +34,13 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
+      # Initial release: only runtime-tested targets. macOS and Linux ARM64
+      # artifacts are excluded until they pass runtime smoke tests on the
+      # target platform (see docs/cccode/FINAL_PRODUCTION_READINESS.md).
       matrix:
         include:
           - { os: ubuntu-latest, target: linux-x64 }
-          - { os: ubuntu-latest, target: linux-arm64 }
           - { os: windows-latest, target: windows-x64 }
-          - { os: macos-14, target: darwin-arm64 }
-          - { os: macos-14, target: darwin-x64 }
     steps:
       - name: Checkout repository
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
@@ -56,6 +56,16 @@ jobs:
         run: |
           bun -e "const p=require('./packages/cli/package.json'); console.log('cli version', p.version)"
           git log -1 --format='%H %s'
+
+      # Without these, @opencode/script stamps preview versions
+      # (0.0.0-<branch>-<timestamp>) instead of the release version.
+      - name: Resolve release version
+        shell: bash
+        run: |
+          version=$(bun -e "console.log(require('./packages/cli/package.json').version)")
+          echo "OPENCODE_VERSION=$version" >> "$GITHUB_ENV"
+          echo "OPENCODE_CHANNEL=latest" >> "$GITHUB_ENV"
+          echo "release version $version (latest channel)"
 
       - name: Typecheck
         run: bun run typecheck:tsc
@@ -103,5 +113,61 @@ jobs:
         with:
           name: cccode-${{ matrix.target }}-${{ github.sha }}
           path: packages/cli/dist/
+          retention-days: 30
+          if-no-files-found: error
+
+  # Packs the public npm tarballs (`cccode` + platform packages) from the
+  # per-target build artifacts above and stages them for human review.
+  # This job never publishes: `npm publish` remains a separate, explicitly
+  # approved manual operator action with registry credentials.
+  npm-pack:
+    name: pack npm tarballs (staging only)
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - name: Setup Bun (installs dependencies)
+        uses: ./.github/actions/setup-bun
+
+      - name: Install dependencies (frozen)
+        run: bun install --frozen-lockfile
+
+      - name: Resolve release version
+        shell: bash
+        run: |
+          version=$(bun -e "console.log(require('./packages/cli/package.json').version)")
+          echo "OPENCODE_VERSION=$version" >> "$GITHUB_ENV"
+          echo "OPENCODE_CHANNEL=latest" >> "$GITHUB_ENV"
+
+      - name: Download staged Linux artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: cccode-linux-x64-${{ github.sha }}
+          path: packages/cli/dist
+
+      - name: Download staged Windows artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: cccode-windows-x64-${{ github.sha }}
+          path: packages/cli/dist
+
+      - name: Pack npm tarballs
+        shell: bash
+        run: |
+          test -f packages/cli/dist/cli-linux-x64/package.json
+          test -f packages/cli/dist/cli-windows-x64/package.json
+          bun run --cwd packages/cli pack
+          ls -la dist/npm dist/archives
+          (cd dist/npm && sha256sum *.tgz > SHA256SUMS.txt && cat SHA256SUMS.txt)
+
+      - name: Upload staged npm tarballs (not a release)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: cccode-npm-${{ github.sha }}
+          path: |
+            dist/npm/
+            dist/archives/
           retention-days: 30
           if-no-files-found: error
