@@ -125,6 +125,19 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
     Spec.make("migrate", {
       description: "Copy legacy OpenCode config, data, and state into CCcode paths (copy-only; originals are never modified)",
     }),
+    Spec.make("team", {
+      description: "Inspect CCcode agent teams (local state)",
+      commands: [
+        Spec.make("list", { description: "List teams with member and task counts" }),
+        Spec.make("status", {
+          description: "Show one team's members, tasks, unread counts, and integration proposals",
+          params: {
+            team: Flag.String("team")
+              .pipe(Flag.withDescription("Team ID (from `cccode team list`)"), Flag.optional),
+          },
+        }),
+      ],
+    }),
     Spec.make("acp", {
       description: "Start an Agent Client Protocol server",
       params: {
