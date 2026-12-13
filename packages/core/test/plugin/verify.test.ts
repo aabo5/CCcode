@@ -65,7 +65,7 @@ async function rig(options: { denyActions?: readonly string[] } = {}): Promise<R
       ask: (input) => Effect.succeed({ id: input.id ?? Permission.ID.create(), effect: "ask" as const }),
       assert: (input) =>
         options.denyActions?.includes(input.action)
-          ? Effect.fail(new Error(`denied:${input.action}`))
+          ? Effect.die(new Error(`denied:${input.action}`))
           : Effect.sync(() => {
               permissions.push(input.action)
             }),
