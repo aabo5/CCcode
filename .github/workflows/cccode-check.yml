@@ -1,4 +1,6 @@
 name: cccode-check
+# Bootstrap: registered with GitHub Actions by the first push to the
+# default branch (final-readiness) after this repository was created.
 
 # Stage 0 governance workflow. Mirrors the baseline `check`/`check-test`
 # split for the CCcode branch: lint + official-tsc typecheck, then unit

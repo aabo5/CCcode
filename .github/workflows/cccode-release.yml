@@ -1,4 +1,6 @@
 name: cccode-release
+# Bootstrap: registered with GitHub Actions by the first push to the
+# default branch (final-readiness) after this repository was created.
 
 # Stage 7 release staging workflow. Manual-only (workflow_dispatch):
 # builds artifacts, checksums, and provenance for human review.
