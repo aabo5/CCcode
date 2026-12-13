@@ -897,6 +897,7 @@
       "version": "2.5.1",
       "dependencies": {
         "@cccode/model-policy": "workspace:*",
+        "@cccode/team": "workspace:*",
         "@opencode/client": "workspace:*",
         "@opencode/core": "workspace:*",
         "@opencode/latex": "workspace:*",
