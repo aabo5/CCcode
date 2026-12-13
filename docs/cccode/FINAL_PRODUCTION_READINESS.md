@@ -246,12 +246,18 @@ external verification scripts), not taken from the agent's explanation.
     1455/1457 already busy on this machine.
   Hosted CI on GitHub runners (ubuntu+windows) remains the authoritative
   environment and is an external action (§12).
+- **Hosted CI (after push to github.com/aabo5/CCcode):** `cccode-check`
+  run 49152005415 at `40459b59b0` — **all jobs pass**: lint + official-tsc
+  typecheck ✓, unit (ubuntu-latest) ✓, unit (windows-latest) ✓,
+  packaging syntax ✓. Earlier hosted runs exposed and drove fixes for
+  D-020…D-022 below; the Windows-host discrepancies above did not occur
+  on the GitHub runners once those fixes landed.
 - Targeted suites run during defect fixing: `update-verify`,
   `upgrade`, `updater-install` (58 pass / 4 skip after fixes),
   gui-plugins ssh/wsl bootstrap, desktop electron config tests.
-- Hosted CI was not run (push/publish remain operator actions, §12);
-  the same commands were run locally on Windows (+ Linux container
-  runtime smoke).
+- Before the push, the same commands were run locally on Windows
+  (+ Linux container runtime smoke); after the push, hosted CI above is
+  the authoritative result.
 
 ## 11. Cross-platform, performance, and final artifacts
 
@@ -305,8 +311,11 @@ These are gated by §16 of the mission and were **not** performed:
    test-data handling in `docs/cccode/DEPENDENCY_LICENSES.md`, plus the
    assembled MIT grant wording. Engineering inventory/notices are
    complete; the legal confirmation is external.
-5. **Push branch + hosted CI confirmation**, then a manual staging run
-   of `cccode-release.yml`. Excluded research repositories
+5. ~~Push branch + hosted CI confirmation~~ — **done:** `final-readiness`
+   is pushed to github.com/aabo5/CCcode (default branch) and hosted
+   `cccode-check` is green (`40459b59b0`, run 49152005415). A manual
+   staging run of `cccode-release.yml` remains optional operator work
+   before publishing. Excluded research repositories
    (opencode-model-router, oh-my-openagent, Zoo-Code, agent-memory)
    remain out of all artifacts regardless.
 
@@ -333,6 +342,9 @@ These are gated by §16 of the mission and were **not** performed:
 | D-017 | low | User-facing brand leaks ("Uninstall OpenCode", pair guidance `opencode …`, ACP/update messages) | **Fixed** |
 | D-018 | low (test env) | TUI suite: 9 tests fail with Windows symlink `EPERM` in fixtures, 1 times out under load (1815/1840 pass) | Environmental on this host (no symlink privilege); pre-existing, TUI package untouched; green on Linux per Stage 7 |
 | D-019 | low (test env) | Core/server/cli suites: run-dependent 30s timeouts under 3-suite parallel load, pwsh-alias spawns, busy OAuth callback ports | Same tests pass solo on Stage 7 HEAD and this HEAD (spot-verified); no code changed in those packages by this stage; hosted CI is authoritative (§12) |
+| D-020 | high (CI) | Hosted unit runners have no `rg` on PATH, so source-run search/service tests fell through to a runtime ripgrep download blocked by the test network guard | **Fixed:** workflow installs pinned checksum-verified ripgrep 16.0.0 onto PATH before tests |
+| D-021 | high (test, genuine) | Stage 1 rebrand changed service-lifecycle test's basic-auth username to `cccode`; server and all clients use protocol username `opencode`, so `/api/info` always 401'd and the suite could never settle on Linux (Windows skips it) | **Fixed:** test uses protocol username; verified in Docker (5/5) and hosted Ubuntu green |
+| D-022 | medium (CI robustness) | Windows hosted flakes: shell-timeout test 200ms < pwsh cold start; daemon-background poll exhausted iterations; team/verify 5s default timeouts; atomic-rename EPERM retry window ~200ms; parallel suite load | **Fixed:** 5s shell timeout, deadline-based waits, 30s test timeouts for DB-backed CCcode suites, ~2s rename retry, sequential Windows phase 1 + cli alone on both OSes |
 
 No unresolved critical or high-severity product defects remain.
 Verification status summary: **Verified** — npm install/uninstall/reinstall
@@ -345,7 +357,7 @@ empty-states instead), update lifecycle across a real published feed
 (mechanism-level tests instead). **Not verified** — macOS/ARM/musl/
 baseline/desktop builds (excluded, §3). **Blocked by external
 requirements** — public registry publish, production signing keys,
-hosted feed, legal sign-off, hosted CI (§12).
+hosted feed, legal sign-off (§12).
 
 ## 14. Reproduction
 
