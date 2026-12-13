@@ -104,7 +104,7 @@ jobs:
             --filter=@opencode/tui \
             --filter=@cccode/model-policy --filter=@cccode/team \
             --filter=@cccode/verify --filter=@cccode/audit --filter=@cccode/brand \
-            --concurrency=3 --continue
+            --concurrency=${{ runner.os == 'Windows' && '1' || '3' }} --continue
           a=$?
           bun turbo test --filter=@opencode/cli --concurrency=1
           b=$?
