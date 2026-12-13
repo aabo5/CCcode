@@ -2,6 +2,7 @@ import { TextAttributes } from "@opentui/core"
 import { useTerminalDimensions } from "../util/terminal-dimensions"
 import { createMemo, createResource, createSignal, For, Show } from "solid-js"
 import { renderUnicodeCompact } from "@opencode/util/qr"
+import { Brand } from "@opencode/util/brand"
 import { useClient } from "../context/client"
 import { useTheme } from "../context/theme"
 import { DialogHeader, DialogLayout, useDialog } from "../ui/dialog"
@@ -68,7 +69,7 @@ export function DialogPair() {
           </box>
           <Show when={value.loopback}>
             <text fg={theme.text.muted} wrapMode="word">
-              Run `opencode service set hostname 0.0.0.0` to access the service remotely.
+              Run `{Brand.binary} service set hostname 0.0.0.0` to access the service remotely.
             </text>
           </Show>
         </box>
