@@ -753,6 +753,30 @@ export class TeamStore {
     }))
   }
 
+  /** Retention (Stage 6): delivered+read messages in terminal teams older than cutoff. */
+  listPurgeCandidates(cutoffISO: string): Array<{ id: string; teamID: string; createdAt: string }> {
+    const rows = this.prepare(
+      `SELECT m.id, m.team_id, m.created_at FROM team_messages m
+       JOIN teams t ON t.id = m.team_id
+       WHERE m.delivered = 1 AND m.read = 1 AND m.created_at < ?
+         AND t.status IN ('archived', 'completed', 'cancelled')
+       ORDER BY m.created_at`,
+    ).all(nz(cutoffISO)) as Array<{ id: string; team_id: string; created_at: string }>
+    return rows.map((r) => ({ id: r.id, teamID: r.team_id, createdAt: r.created_at }))
+  }
+
+  purgeMessages(ids: readonly string[]): number {
+    return this.transaction(() => {
+      let removed = 0
+      const stmt = this.prepare(
+        `DELETE FROM team_messages WHERE id = ? AND delivered = 1 AND read = 1
+           AND team_id IN (SELECT id FROM teams WHERE status IN ('archived', 'completed', 'cancelled'))`,
+      )
+      for (const id of ids) removed += Number(stmt.run(nz(id)).changes ?? 0)
+      return removed
+    })
+  }
+
   diagnostics(): { databasePath: string; schemaVersion: number; journalMode: string; integrity: string; foreignKeyViolations: number } {
     return {
       databasePath: this.dbPath,

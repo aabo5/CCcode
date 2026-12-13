@@ -912,6 +912,26 @@ export class CheckpointStore {
     }
   }
 
+  /** Retention (Stage 6): completed/failed executions older than cutoff. Open/interrupted rows are never candidates. */
+  listPurgeCandidates(cutoffISO: string): Array<{ id: string; sessionID: string; createdAt: string }> {
+    const rows = this.prepare(
+      `SELECT id, session_id, started_at FROM tool_executions
+       WHERE state IN ('completed', 'failed') AND COALESCE(completed_at, started_at) < ?
+       ORDER BY started_at`,
+    ).all(nz(cutoffISO)) as Array<{ id: string; session_id: string; started_at: string }>
+    return rows.map((r) => ({ id: r.id, sessionID: r.session_id, createdAt: r.started_at }))
+  }
+
+  /** Transactional purge of the given execution IDs (re-validates terminal state). */
+  purgeExecutions(ids: readonly string[]): number {
+    return this.transaction(() => {
+      let removed = 0
+      const stmt = this.prepare("DELETE FROM tool_executions WHERE id = ? AND state IN ('completed', 'failed')")
+      for (const id of ids) removed += Number(stmt.run(nz(id)).changes ?? 0)
+      return removed
+    })
+  }
+
   // -------------------------------------------------------------------- ledger
 
   hasMigration(id: string): boolean {

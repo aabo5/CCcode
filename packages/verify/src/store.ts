@@ -489,6 +489,23 @@ export class VerifyStore {
     )
   }
 
+  /** Retention (Stage 6): stale evidence older than cutoff. Fresh evidence is never a candidate. */
+  listPurgeCandidates(cutoffISO: string): Array<{ id: string; subjectID: string; createdAt: string }> {
+    const rows = this.prepare(
+      "SELECT id, subject_id, created_at FROM evidence WHERE stale = 1 AND created_at < ? ORDER BY created_at",
+    ).all(nz(cutoffISO)) as Array<{ id: string; subject_id: string; created_at: string }>
+    return rows.map((r) => ({ id: r.id, subjectID: r.subject_id, createdAt: r.created_at }))
+  }
+
+  purgeEvidence(ids: readonly string[]): number {
+    return this.transaction(() => {
+      let removed = 0
+      const stmt = this.prepare("DELETE FROM evidence WHERE id = ? AND stale = 1")
+      for (const id of ids) removed += Number(stmt.run(nz(id)).changes ?? 0)
+      return removed
+    })
+  }
+
   diagnostics() {
     return {
       databasePath: this.dbPath,
