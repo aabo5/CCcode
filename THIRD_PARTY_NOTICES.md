@@ -10,7 +10,7 @@ flipped to `included`.
 | Component | Version / commit | License | Stage 0 status |
 |---|---|---|---|
 | OpenCode (engine) | 2.5.1 / `1bd6c99` | MIT — Copyright (c) 2025 opencode | **Included.** Full text in `LICENSE`. |
-| checkpoint-orchestrator | 2.0.0 / `26becb2` | MIT — Copyright (c) 2026 Evan | Approved for Stage 3 port; not copied. |
+| checkpoint-orchestrator | 2.0.0 / `26becb2` | MIT — Copyright (c) 2026 Evan | **Included (Stage 3).** Store, schema v1–v2, service logic, pure utilities, and the eight original tool shapes were ported from this project into `packages/core/src/checkpoint/` and `packages/core/src/plugin/checkpoint.ts`, adapted to OpenCode 2.5.1/CCcode; the tool journal, side-effect classification, redaction, and resume planner are CCcode additions. Full MIT text in the next section. |
 | opencode-ensemble | 0.21.5 / `f52c2af` | MIT — Copyright (c) 2026 opencode-ensemble contributors | Approved for Stage 4 **V2-only** port; not copied. |
 | opencode-background-tasks | 0.3.0 / `122738a` | MIT — Copyright (c) 2026 PrismKitty | Approved for Stage 5 built-in TUI port; not copied. |
 | opencode-resume-checkpoint | 0.1.0 / `83245f4` | MIT — Copyright (c) 2026 engida32 | Ideas only; not copied. |
@@ -23,3 +23,27 @@ CCcode is built on OpenCode 2.5.1. Factual attribution does not imply upstream
 sponsorship or endorsement, and no upstream name, logo, or mark is used as
 CCcode identity. CCcode's own license is not yet chosen (pre-release gate);
 the MIT portions above remain available under MIT regardless.
+
+## License text — checkpoint-orchestrator (MIT)
+
+MIT License
+
+Copyright (c) 2026 Evan
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
