@@ -29,7 +29,9 @@ import { App } from "./app.js"
 import { AIHttpClient, aiClient, aiHttpClient } from "./effect/app-node-platform.js"
 import { Integration } from "./integration.js"
 import { ModelResolver } from "./model-resolver.js"
+import { costIsFree, evaluateEligibility } from "@cccode/model-policy"
 import { Model } from "./model.js"
+import { ModelPolicy } from "./model-policy.js"
 import { ModelRetry } from "./model-retry.js"
 
 export interface TextInput {
@@ -163,6 +165,10 @@ export const layer = Layer.effect(
     const llm = yield* AI.Service
     const resolver = yield* ModelResolver.Service
     const models = yield* Model.Service
+    // Optional: direct layer consumers (tests) may not compose the policy
+    // service; the pure eligibility check below stands on its own, and the
+    // service adds audit/paid-detection when present (production node).
+    const policy = Option.getOrUndefined(yield* Effect.serviceOption(ModelPolicy.Service))
     const http = yield* AIHttpClient
 
     const runText = Effect.fn("Generate.text")(function* (input: TextInput) {
@@ -172,6 +178,27 @@ export const layer = Layer.effect(
       if (!resolved && input.model) return yield* missing(input.model, "chat")
       if (!resolved)
         return yield* new UnavailableError({ message: "No model specified and no supported model is available" })
+      // Paid-request canary: stateless text generation bypasses the
+      // session runner's model plan, so assert eligibility here from the
+      // catalog entry (or resolved cost for hidden models) before any
+      // request is built. Media generation is canaried in ModelResolver.
+      const info = yield* models.get(resolved.ref.providerID, resolved.ref.id)
+      if (ModelPolicy.configFromEnv(process.env, app?.channel).freeOnly) {
+        const verdict = info ? evaluateEligibility(info) : undefined
+        const eligible = verdict ? verdict.eligible : costIsFree(resolved.cost)
+        if (!eligible)
+          return yield* new UnavailableError({
+            message: `Free-only policy blocked ${resolved.ref.providerID}/${resolved.ref.id}: ${verdict?.reason ?? "catalog pricing is positive or unknown"}`,
+          })
+        if (policy)
+          yield* policy
+            .assertEligible({ ref: resolved.ref, ...(info ? { model: info } : { cost: resolved.cost }) })
+            .pipe(
+              Effect.catchTag("ModelPolicy.BlockedError", (blocked) =>
+                Effect.fail(new UnavailableError({ message: blocked.message })),
+              ),
+            )
+      }
       const response = yield* llm
         .generate(
           ai.request({
@@ -503,5 +530,5 @@ function providerError(ref: Model.Ref, error: AIError) {
 export const node = makeLocationNode({
   service: Service,
   layer,
-  deps: [App.node, ModelResolver.node, Model.node, aiClient, aiHttpClient],
+  deps: [App.node, ModelResolver.node, Model.node, ModelPolicy.node, aiClient, aiHttpClient],
 })
