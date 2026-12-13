@@ -35,6 +35,8 @@ async function createIsolatedEnv(prefix: string) {
     OPENCODE_CONFIG: undefined,
     OPENCODE_CONFIG_CONTENT: undefined,
     // Baseline fixtures use fake/local models; strict free-only is tested explicitly.
+    // The bypass is dev/test-only: production builds ignore CCCODE_FREE_ONLY=0.
+    NODE_ENV: "test",
     CCCODE_FREE_ONLY: "0",
     TMPDIR: temporary,
     ...(process.platform === "win32" ? { USERPROFILE: home, TMP: temporary, TEMP: temporary } : {}),

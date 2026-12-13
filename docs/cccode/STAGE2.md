@@ -144,7 +144,8 @@ strict config via `layerWith`, so the canary is genuinely exercised.
 
 Tag `cccode-baseline-2.5.1` preserved; Stage 2 commits sit on `cccode-stage-0` above the
 Stage 0/1 commits. Reverting the Stage 2 commit range (or checking out the Stage 1 head
-`323d6f96fd`) restores the Stage 1 tree. Runtime rollback without code change:
-`CCCODE_FREE_ONLY=0` restores baseline model selection (passthrough plan, canary off —
-not recommended). All research repositories remain clean/unmodified; no push/publish/release;
+`323d6f96fd`) restores the Stage 1 tree. (Stage 3 hardening superseded the original
+`CCCODE_FREE_ONLY=0` runtime-rollback note: production builds now ignore that variable;
+the bypass exists only on local/dev channels and in test runs.) All research repositories
+remain clean/unmodified; no push/publish/release;
 no real user data touched (tests use temp fixtures; canary tests use fake catalogs only).

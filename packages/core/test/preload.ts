@@ -4,8 +4,10 @@ import path from "path"
 import { leaksCredentials } from "./fixture/credentials"
 
 process.env.OPENCODE_DB = ":memory:"
+process.env.NODE_ENV = "test"
 // Baseline fixtures use fake/local models with placeholder pricing; strict
 // free-only policy is exercised by dedicated model-policy tests with explicit config.
+// The bypass is dev/test-only: production builds ignore CCCODE_FREE_ONLY=0.
 process.env.CCCODE_FREE_ONLY = "0"
 // Git Bash exports SHELL=/usr/bin/bash. Windows tests expect the platform default shell, PowerShell.
 if (process.platform === "win32") delete process.env.SHELL

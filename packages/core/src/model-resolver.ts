@@ -12,8 +12,10 @@ import {
   AIError,
   ProviderID,
 } from "@opencode/ai/effect"
-import { Context, Effect, Layer, Schema, Struct } from "effect"
+import { Context, Effect, Layer, Option, Schema, Struct } from "effect"
 import { AISDK } from "./aisdk.js"
+import { App } from "./app.js"
+import { ModelPolicy } from "./model-policy.js"
 import { AISDKNative } from "./aisdk-native.js"
 import { Credential } from "./credential.js"
 import { Identity } from "./identity.js"
@@ -21,7 +23,6 @@ import { Integration } from "./integration.js"
 import { Capabilities, Compatibility, ID, Info, Model, Ref, VariantID } from "./model.js"
 import type { RuntimeInfo } from "./model.js"
 import { Npm } from "@opencode/util/npm"
-import { envValue } from "@opencode/util/brand"
 import { costIsFree } from "@cccode/model-policy"
 import { isRecord } from "@opencode/util/record"
 import { Provider } from "./provider.js"
@@ -588,6 +589,7 @@ export const layer = Layer.effect(
     const identities = yield* Identity.Service
     const npm = yield* Npm.Service
     const aisdk = yield* AISDK.Service
+    const app = Option.getOrUndefined(yield* Effect.serviceOption(App.Service))
     const dependencies: Dependencies = {
       loadPackage: (specifier) => Provider.loadPackage(specifier, npm),
       loadAISDK: (model) => aisdk.model(model),
@@ -672,8 +674,9 @@ export const layer = Layer.effect(
       )
       if (!found) return undefined
       // Paid-request canary for media/decision models: in strict free-only
-      // mode, only verifiably zero-priced catalog entries may resolve.
-      const freeOnly = !["0", "false", "off", "no"].includes((envValue(process.env, "FREE_ONLY") ?? "true").toLowerCase())
+      // mode, only verifiably zero-priced catalog entries may resolve. The
+      // disable bypass is dev/test-only; production always enforces.
+      const freeOnly = ModelPolicy.configFromEnv(process.env, app?.channel).freeOnly
       if (freeOnly && !costIsFree(found.cost))
         return yield* new ModelConfigurationError({
           providerID: found.providerID,

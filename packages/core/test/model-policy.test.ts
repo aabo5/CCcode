@@ -41,11 +41,22 @@ const planInput = (requested: PolicyModelInfo) => ({
 })
 
 describe("ModelPolicy", () => {
-  it.effect("configFromEnv: strict by default, CCCODE_ wins, explicit off", () =>
+  it.effect("configFromEnv: strict by default, CCCODE_ wins, explicit off only in dev/test", () =>
     Effect.sync(() => {
       expect(ModelPolicy.configFromEnv({}).freeOnly).toBe(true)
-      expect(ModelPolicy.configFromEnv({ CCCODE_FREE_ONLY: "0", OPENCODE_FREE_ONLY: "true" }).freeOnly).toBe(false)
-      expect(ModelPolicy.configFromEnv({ OPENCODE_FREE_ONLY: "false" }).freeOnly).toBe(false)
+      // Test runs may opt out (baseline fixtures use fake models).
+      expect(ModelPolicy.configFromEnv({ NODE_ENV: "test", CCCODE_FREE_ONLY: "0", OPENCODE_FREE_ONLY: "true" }).freeOnly).toBe(false)
+      expect(ModelPolicy.configFromEnv({ NODE_ENV: "test", OPENCODE_FREE_ONLY: "false" }).freeOnly).toBe(false)
+      // Dev/local channels may opt out; production channels cannot.
+      expect(ModelPolicy.configFromEnv({ CCCODE_FREE_ONLY: "0" }, "local").freeOnly).toBe(false)
+      expect(ModelPolicy.configFromEnv({ CCCODE_FREE_ONLY: "0" }, "dev").freeOnly).toBe(false)
+      const production = ModelPolicy.configFromEnv({ NODE_ENV: "production", CCCODE_FREE_ONLY: "0" }, "prod")
+      expect(production.freeOnly).toBe(true)
+      expect(production.freeOnlyDisableIgnored).toBe(true)
+      expect(ModelPolicy.configFromEnv({ CCCODE_FREE_ONLY: "0" }, "latest").freeOnly).toBe(true)
+      expect(ModelPolicy.configFromEnv({ CCCODE_FREE_ONLY: "0" }, "unknown").freeOnly).toBe(true)
+      expect(ModelPolicy.freeOnlyBypassAllowed({ NODE_ENV: "test" })).toBe(true)
+      expect(ModelPolicy.freeOnlyBypassAllowed({}, "beta")).toBe(false)
       expect(ModelPolicy.configFromEnv({ CCCODE_MAX_FALLBACKS: "9" }).maxFallbacks).toBe(5)
       expect(ModelPolicy.configFromEnv({ CCCODE_MODEL_DENY: "acme/free-a, acme/free-b" }).deny).toEqual([
         "acme/free-a",

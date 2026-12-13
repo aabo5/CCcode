@@ -20,6 +20,7 @@ import {
   type TaskFeatures,
 } from "@cccode/model-policy"
 import { envValue } from "@opencode/util/brand"
+import { App } from "./app.js"
 import { KV } from "./kv.js"
 
 /**
@@ -46,9 +47,23 @@ export class BlockedError extends Schema.TaggedError<BlockedError>()("ModelPolic
 
 export interface PolicyConfig {
   readonly freeOnly: boolean
+  /** True when a `CCCODE_FREE_ONLY=0` disable attempt was ignored (production build). */
+  readonly freeOnlyDisableIgnored?: boolean
   readonly maxFallbacks: number
   readonly allow: readonly string[]
   readonly deny: readonly string[]
+}
+
+/**
+ * Disabling free-only enforcement is a development/test affordance only:
+ * local/dev channels and test runs may opt out (baseline fixtures use fake
+ * models), but production builds always enforce the paid-request canary,
+ * whatever `CCCODE_FREE_ONLY` says.
+ */
+export function freeOnlyBypassAllowed(env: NodeJS.ProcessEnv = process.env, channel?: string): boolean {
+  if (env.NODE_ENV === "test") return true
+  const buildChannel = channel ?? envValue(env, "CHANNEL")
+  return buildChannel === "local" || buildChannel === "dev"
 }
 
 const list = (value: string | undefined) =>
@@ -57,11 +72,13 @@ const list = (value: string | undefined) =>
     .map((item) => item.trim())
     .filter(Boolean)
 
-export function configFromEnv(env: NodeJS.ProcessEnv = process.env): PolicyConfig {
-  const freeOnly = !["0", "false", "off", "no"].includes((envValue(env, "FREE_ONLY") ?? "true").toLowerCase())
+export function configFromEnv(env: NodeJS.ProcessEnv = process.env, channel?: string): PolicyConfig {
+  const disableRequested = ["0", "false", "off", "no"].includes((envValue(env, "FREE_ONLY") ?? "true").toLowerCase())
+  const bypassAllowed = freeOnlyBypassAllowed(env, channel)
   const fallbacks = Number.parseInt(envValue(env, "MAX_FALLBACKS") ?? "2", 10)
   return {
-    freeOnly,
+    freeOnly: !(disableRequested && bypassAllowed),
+    ...(disableRequested && !bypassAllowed ? { freeOnlyDisableIgnored: true } : {}),
     maxFallbacks: Number.isFinite(fallbacks) ? Math.min(5, Math.max(0, fallbacks)) : 2,
     allow: list(envValue(env, "MODEL_ALLOW")),
     deny: list(envValue(env, "MODEL_DENY")),
@@ -151,8 +168,21 @@ interface Interface {
 
 export class Service extends Context.Service<Service, Interface>()("@opencode/ModelPolicy") {}
 
-const make = (cfg: PolicyConfig) =>
+const make = (inputCfg: PolicyConfig) =>
   Effect.gen(function* () {
+    // Production builds ignore any free-only disable, including one baked into
+    // an explicit layer config: the canary cannot be switched off in release.
+    const app = yield* Effect.serviceOption(App.Service)
+    const channel = app._tag === "Some" ? app.value.channel : undefined
+    const cfg: PolicyConfig =
+      inputCfg.freeOnly === false && !freeOnlyBypassAllowed(process.env, channel)
+        ? { ...inputCfg, freeOnly: true, freeOnlyDisableIgnored: true }
+        : inputCfg
+    if (cfg.freeOnlyDisableIgnored)
+      yield* Effect.logWarning(
+        "CCCODE_FREE_ONLY=0 ignored: free-only enforcement cannot be disabled in production builds",
+        { channel: channel ?? "unknown" },
+      )
     const kv = yield* KV.Service
     const plans = new Map<string, InternalPlan>()
     const verdicts = new Map<string, { readonly eligible: boolean; readonly reason: string; readonly at: number }>()

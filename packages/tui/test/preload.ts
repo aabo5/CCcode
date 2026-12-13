@@ -4,6 +4,8 @@ import { NativeError, NativeStatus, OptimizedBuffer } from "@opentui/core"
 delete process.env.OPENCODE_FLAGS
 
 // Baseline fixtures use fake/local models; strict free-only is tested explicitly in core.
+// The bypass is dev/test-only: production builds ignore CCCODE_FREE_ONLY=0.
+process.env.NODE_ENV = "test"
 process.env.CCCODE_FREE_ONLY = "0"
 
 // Workaround: OpenTUI's test renderer can read a frame while the native writer is still flushing
