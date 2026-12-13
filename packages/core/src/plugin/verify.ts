@@ -23,6 +23,7 @@ import { Global } from "@opencode/util/global"
 import { Effect, Option, Schema } from "effect"
 import path from "node:path"
 import { Permission } from "../permission.js"
+import { intersectRules, presetForRole } from "../permission/presets.js"
 
 export const PLUGIN_ID = "cccode.verify"
 
@@ -402,11 +403,23 @@ export const Plugin = define({
                 git(String(ctx.location.directory), ["diff", "HEAD"]).catch(() => ({ code: 1, stdout: "", stderr: "" })),
               )
               const diff = redactText(diffResult.stdout).slice(0, 20_000)
+              const parentAgent = yield* ctx.agent
+                .get({ agentID: Agent.ID.make("explore") })
+                .pipe(Effect.catchCause(() => Effect.succeed(undefined)), Effect.option)
+              const parentRules =
+                Option.isSome(parentAgent) &&
+                typeof parentAgent.value === "object" &&
+                parentAgent.value !== null &&
+                "data" in parentAgent.value
+                  ? (((parentAgent.value as unknown as { data?: { permissions?: unknown } }).data?.permissions as
+                      | import("@opencode/schema/permission").Permission.Ruleset
+                      | undefined) ?? [])
+                  : []
               const reviewer = yield* ctx.session.create({
                 parentID: Session.ID.make(String(context.sessionID)),
                 title: `Review: ${subject.title || subject.refID}`,
                 agent: Agent.ID.make("explore"),
-                permissions: [{ action: "edit", resource: "*", effect: "deny" }] as never,
+                permissions: intersectRules(parentRules, presetForRole("review")) as never,
                 metadata: { source: "verify_review", subjectID },
               })
               reviewers.set(String(reviewer.id), subjectID)

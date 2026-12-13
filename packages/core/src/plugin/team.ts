@@ -39,6 +39,7 @@ import { Effect, Option, Schedule, Schema, Stream } from "effect"
 import { existsSync } from "node:fs"
 import path from "node:path"
 import { Permission } from "../permission.js"
+import { intersectRules, presetForRole } from "../permission/presets.js"
 import { gitFingerprint, openVerifyAt } from "./verify.js"
 
 export const PLUGIN_ID = "cccode.team"
@@ -495,14 +496,28 @@ export const Plugin = define({
                 }
               }
 
-              const permissions =
-                READ_ONLY_ROLES.has(role) ? [{ action: "edit", resource: "*", effect: "deny" as const }] : undefined
+              // Stage 6: child scope = role preset intersected with the parent
+              // agent's rules — a member can never exceed its agent's scope,
+              // and read-only roles stay read-only even under permissive agents.
+              const parentAgent = yield* ctx.agent
+                .get({ agentID: Agent.ID.make(agentID) })
+                .pipe(Effect.catchCause(() => Effect.succeed(undefined)), Effect.option)
+              const parentRules =
+                Option.isSome(parentAgent) &&
+                typeof parentAgent.value === "object" &&
+                parentAgent.value !== null &&
+                "data" in parentAgent.value
+                  ? (((parentAgent.value as unknown as { data?: { permissions?: unknown } }).data?.permissions as
+                      | import("@opencode/schema/permission").Permission.Ruleset
+                      | undefined) ?? [])
+                  : []
+              const permissions = intersectRules(parentRules, presetForRole(role))
               const session = yield* ctx.session.create({
                 parentID: Session.ID.make(team.leadSessionID),
                 title: `Team ${team.name} — ${memberName}`,
                 agent: Agent.ID.make(agentID),
                 ...(worktreeDir ? { location: { directory: worktreeDir as never } } : {}),
-                ...(permissions ? { permissions: permissions as never } : {}),
+                permissions: permissions as never,
                 metadata: { source: "team", teamID, memberName },
               })
               yield* Effect.sync(() =>

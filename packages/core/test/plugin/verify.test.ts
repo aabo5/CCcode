@@ -261,7 +261,8 @@ describe("verify plugin", () => {
     expect(reviewerSession).toMatch(/^ses_reviewer_/)
     const createInput = rigged.created.at(-1) as Record<string, unknown>
     expect(createInput.agent).toBe("explore")
-    expect(createInput.permissions).toEqual([{ action: "edit", resource: "*", effect: "deny" }])
+    expect(createInput.permissions).toContainEqual({ action: "edit", resource: "*", effect: "deny" })
+    expect(createInput.permissions).toContainEqual({ action: "verify.run", resource: "*", effect: "allow" })
     const prompt = rigged.prompts.find((p) => p.sessionID === reviewerSession)
     expect(prompt?.text).toContain("Dialog looks right")
     expect(prompt?.text).toContain("verify_record")

@@ -297,7 +297,7 @@ describe("team plugin", () => {
     expect(spawned.member).toBe("worker")
     // Read-only roles get deny-edit permissions on their session.
     const createInput = rigged.created.at(-1) as Record<string, unknown>
-    expect(createInput.permissions).toEqual([{ action: "edit", resource: "*", effect: "deny" }])
+    expect(createInput.permissions).toContainEqual({ action: "edit", resource: "*", effect: "deny" })
   })
 
   test("integration requires confirmation and merges only the prepared branch", async () => {
