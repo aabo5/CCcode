@@ -227,14 +227,25 @@ external verification scripts), not taken from the agent's explanation.
   the gzip-options type error found in this stage's pack code).
 - CI unit suites (turbo, Windows host): `@cccode/model-policy` 16✓,
   `@cccode/team` 22✓, `@cccode/verify` 12✓, `@cccode/audit` 11✓,
-  `@cccode/brand` 8✓; `@opencode/tui` 1815✓ / 10 fail — all 10 are
-  Windows-host environmental: 9× `EPERM` creating symlinks in test
-  fixtures (this host lacks symlink privilege; the suite was green on
-  Linux in Stage 7) and 1× 30s timeout under parallel load. The TUI
-  package is untouched by this stage. `@opencode/core` / `server` /
-  `cli` suites: recorded separate
-  run in §11 addendum (first combined run was cancelled by turbo when
-  the TUI task failed).
+  `@cccode/brand` 8✓; `@opencode/tui` 1815✓ / 10 fail;
+  `@opencode/core` 4091✓ / 28 fail (first phase; second phase
+  3751✓ / 70 fail); `@opencode/server` 271✓ / 8 fail across its two
+  phases; `@opencode/cli` 467–471✓ / 17–21 fail across runs (507 tests,
+  run-dependent). Root causes on this host, none in code changed by this
+  stage (core/server/tui untouched; cli changes are updater + brand
+  strings with dedicated passing tests):
+  - Windows symlink fixtures fail `EPERM` (host lacks symlink privilege;
+    TUI suite was green on Linux in Stage 7).
+  - 30s timeouts only under 3-suite parallel load (cold transpile-cache
+    CLI subprocesses, git fixture spawns): the same tests pass solo in
+    4–7s on both Stage 7 HEAD and this HEAD (verified for auth, service
+    port, upgrade, and VCS samples; mini-config `mktemp` failure is
+    identical at baseline).
+  - Core shell tests spawn `pwsh` via the WindowsApps alias, which
+    fails to spawn under load; server OAuth tests find ports
+    1455/1457 already busy on this machine.
+  Hosted CI on GitHub runners (ubuntu+windows) remains the authoritative
+  environment and is an external action (§12).
 - Targeted suites run during defect fixing: `update-verify`,
   `upgrade`, `updater-install` (58 pass / 4 skip after fixes),
   gui-plugins ssh/wsl bootstrap, desktop electron config tests.
@@ -258,9 +269,17 @@ external verification scripts), not taken from the agent's explanation.
   Linux 276,560,048 B (native build); tarballs ≈134–136 MB compressed;
   `db backup` of fresh stores sub-second. Single-run samples only —
   no stability claim beyond these observations.
-- Final tarball SHA-256 hashes: recorded in §11 addendum after the
-  final rebuild from this branch's HEAD (the rebuild includes the
-  brand-string fixes committed after the first packaging).
+- Final tarball SHA-256 hashes (rebuilt from this branch's HEAD,
+  including brand-string fixes; Linux binary unchanged from the native
+  Docker build):
+  - `cccode-2.5.1.tgz` — `dfad45622a6ad505470c9c7e9eedb668fe90cf24c9945606a8727539bd9d45eb` (6,602 B)
+  - `cccode-linux-x64-2.5.1.tgz` — `92b03c6f44304da7c6b08d1cca0fa2b397837c46756cdd7e9630de6898f93e57` (134,535,343 B)
+  - `cccode-windows-x64-2.5.1.tgz` — `18a46de406cafc73b42574003bcda0bcc37aa82ae5a5faee6d1bafc70ba3b5f6` (136,050,143 B)
+  - Standalone `cccode-linux-x64.tar.gz` archive also produced
+    deterministically (entry mode 0755, uid/gid 0, mtime 0).
+  After the final rebuild, both platform installs were re-verified from
+  the loopback registry (Windows: install + `Uninstall CCcode` banner;
+  Linux: full smoke incl. session list, DB backup, uninstall/reinstall).
 
 ## 12. External requirements (operator actions before public announcement)
 
@@ -313,6 +332,7 @@ These are gated by §16 of the mission and were **not** performed:
 | D-016 | medium | Linux binary cross-compiled from Windows embeds Windows paths; server-backed commands fail on Linux | **Fixed by process:** build Linux natively (Docker/CI Ubuntu); documented. Cross-built artifact discarded |
 | D-017 | low | User-facing brand leaks ("Uninstall OpenCode", pair guidance `opencode …`, ACP/update messages) | **Fixed** |
 | D-018 | low (test env) | TUI suite: 9 tests fail with Windows symlink `EPERM` in fixtures, 1 times out under load (1815/1840 pass) | Environmental on this host (no symlink privilege); pre-existing, TUI package untouched; green on Linux per Stage 7 |
+| D-019 | low (test env) | Core/server/cli suites: run-dependent 30s timeouts under 3-suite parallel load, pwsh-alias spawns, busy OAuth callback ports | Same tests pass solo on Stage 7 HEAD and this HEAD (spot-verified); no code changed in those packages by this stage; hosted CI is authoritative (§12) |
 
 No unresolved critical or high-severity product defects remain.
 Verification status summary: **Verified** — npm install/uninstall/reinstall
