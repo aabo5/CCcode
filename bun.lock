@@ -866,6 +866,16 @@
         "@typescript/native": "catalog:",
       },
     },
+    "packages/team": {
+      "name": "@cccode/team",
+      "version": "2.5.1",
+      "devDependencies": {
+        "@tsconfig/bun": "catalog:",
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "packages/theme": {
       "name": "@opencode/theme",
       "version": "2.5.1",
@@ -1521,6 +1531,8 @@
     "@cccode/brand": ["@cccode/brand@workspace:packages/brand"],
 
     "@cccode/model-policy": ["@cccode/model-policy@workspace:packages/model-policy"],
+
+    "@cccode/team": ["@cccode/team@workspace:packages/team"],
 
     "@clack/core": ["@clack/core@1.0.0-alpha.1", "", { "dependencies": { "picocolors": "^1.0.0", "sisteransi": "^1.0.5" } }, "sha512-rFbCU83JnN7l3W1nfgCqqme4ZZvTTgsiKQ6FM0l+r0P+o2eJpExcocBUWUIwnDzL76Aca9VhUdWmB2MbUv+Qyg=="],
 
