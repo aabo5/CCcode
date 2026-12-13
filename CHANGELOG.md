@@ -9,6 +9,15 @@ per stage (details in `docs/cccode/STAGE*.md`). The first public CCcode
 release has not been published yet; version remains `2.5.1` with CCcode
 build metadata in release provenance.
 
+- **Final production readiness:** public npm distribution as unscoped
+  `cccode` + `cccode-windows-x64`/`cccode-linux-x64` platform packages
+  (postinstall verifies the staged binary before swap); updater recognizes
+  the `cccode` package and verifies optional Ed25519 feed signatures
+  (`CCCODE_UPDATE_PUBLIC_KEY`); install script and SSH/WSL remote bootstrap
+  no longer resolve upstream OpenCode packages/installers; release
+  workflow stamps the real version, builds only runtime-tested targets,
+  and stages npm tarballs without publishing; docs aligned
+  (`INSTALLATION.md`, npm README, `FINAL_PRODUCTION_READINESS.md`).
 - **Stage 7 (release engineering):** reproducible single-target builds
   verified byte-identical at a fixed path; SHA-256 checksums + provenance
   staging script; fail-closed optional minisign signing; manual-only

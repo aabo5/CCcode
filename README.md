@@ -42,41 +42,30 @@
 ### Installation
 
 ```bash
-# YOLO
-curl -fsSL https://opencode.ai/v2/install | bash
-
-# Package managers
-npm i -g @opencode/cli@latest      # or bun/pnpm/yarn
-brew install anomalyco/tap/opencode-v2 # macOS and Linux (recommended, always up to date)
-brew install opencode              # macOS and Linux (official brew formula, updated less)
-sudo pacman -S opencode            # Arch Linux (Stable)
-paru -S opencode-beta              # Arch Linux (Latest from AUR)
-mise use -g opencode               # Any OS
-nix run github:anomalyco/opencode  # Nix
+npm install -g cccode
+cccode
 ```
+
+The npm package installs a self-contained `cccode` binary for your platform
+(no Bun or development environment needed; Node.js/npm only runs the
+installer). Supported platforms for this release: **Windows x64** and
+**Linux x64 (glibc)** — see [INSTALLATION.md](INSTALLATION.md) for details,
+including checksum-verified release artifacts and building from source.
 
 > [!TIP]
-> Remove versions older than 0.1.x before installing.
+> On the newest npm versions, if installation warns that install scripts
+> were blocked, re-run with `npm install -g --allow-scripts=cccode cccode`.
 
-### Desktop App (BETA)
+### Desktop App
 
-OpenCode is also available as a desktop application. Download it from [opencode.ai/download](https://opencode.ai/download).
-
-| Platform              | Download                           |
-| --------------------- | ---------------------------------- |
-| macOS (Apple Silicon) | `opencode-desktop-mac-arm64.dmg`   |
-| macOS (Intel)         | `opencode-desktop-mac-x64.dmg`     |
-| Windows               | `opencode-desktop-win-x64.exe`     |
-| Linux                 | `.deb`, `.rpm`, or `.AppImage`     |
-
-```bash
-# macOS (Homebrew)
-brew install --cask opencode-desktop
-```
+The CCcode desktop app is not part of the initial npm release (its
+installers still need production code-signing/notarization). Use the CLI
+above; legacy `opencode`/`opencode2` commands remain available as
+compatibility aliases.
 
 #### Installation Directory
 
-The install script installs OpenCode to `$HOME/.opencode/bin`.
+The curl installer installs CCcode to `$HOME/.cccode/bin`.
 
 ### Agents
 

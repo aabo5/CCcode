@@ -5,20 +5,50 @@ durable checkpoints, multi-agent teams, evidence-based verification, and
 audit logging. The primary command is `cccode`; `opencode` and `opencode2`
 remain as compatibility aliases.
 
+## Install with npm (recommended)
+
+```bash
+npm install -g cccode
+cccode --version
+cccode
+```
+
+The `cccode` package is a small launcher package with platform-specific
+optional dependencies (`cccode-windows-x64`, `cccode-linux-x64`). Its
+postinstall script selects the binary for your OS/CPU, verifies that it
+runs (`--version`), and only then swaps it into place — an interrupted
+install never leaves a truncated binary behind, and a failed install
+leaves any previous installation intact. No Bun, repository clone, or
+compiler is needed; Node.js/npm only runs the installer.
+
+> On the newest npm versions, if installation warns that install scripts
+> were blocked (`npm warn install-scripts`), re-run with
+> `npm install -g --allow-scripts=cccode cccode`.
+
+Uninstall and reinstall work normally:
+
+```bash
+npm uninstall -g cccode
+npm install -g cccode
+```
+
+Your data under the CCcode state/data/config directories is kept across
+uninstall/reinstall unless you delete it yourself.
+
 ## Supported platforms
 
-| Platform | CLI binary | Status |
+| Platform | npm package | Status |
 |---|---|---|
-| Linux x64 (glibc/musl) | `cli-linux-x64` (+musl, baseline variants) | Built and verified in CI staging |
-| Linux ARM64 | `cli-linux-arm64` (+musl) | Built in staging |
-| Windows x64/ARM64 | `cli-windows-*` | Built in staging; developed/tested on Windows |
-| macOS ARM64 | `cli-darwin-arm64` | Built in staging |
-| macOS x64 | `cli-darwin-x64` (+baseline) | Built in staging (cross-compiled from ARM runner) |
+| Windows x64 | `cccode-windows-x64` | **Supported** — runtime-tested |
+| Linux x64 (glibc) | `cccode-linux-x64` | **Supported** — runtime-tested |
+| Linux ARM64, musl, baseline (no-AVX2) variants | — | Not in the initial release |
+| Windows ARM64 | — | Not in the initial release |
+| macOS ARM64 / x64 | — | Not in the initial release |
 
-Verified means: the binary builds from a clean checkout, passes artifact
-verification, and the CLI/TUI test suites pass on Linux/Windows. macOS
-binaries are cross-compiled; first maintainer-run smoke test on each macOS
-variant is still recommended before announcing support.
+Only platforms whose binaries passed runtime tests (install, launch,
+CLI, server-backed commands, database persistence) are published.
+An x64 CPU with AVX2 is required by the initial builds (the installer
+verifies the binary actually runs before accepting it).
 
 ## Requirements
 
@@ -29,17 +59,21 @@ variant is still recommended before announcing support.
   Free availability still depends on provider catalogs/quotas — run
   `cccode models --free` and `cccode models --why provider/model` to inspect.
 - A provider credential for at least one free model (configure with your
-  provider of choice as you would in OpenCode).
+  provider of choice as you would in OpenCode, e.g.
+  `OPENCODE_API_KEY` for OpenCode Zen or `OPENROUTER_API_KEY` for
+  OpenRouter free models).
 - Bun 1.4.4 / Node 24 are only needed to *build from source*.
 
 ## Install from a release artifact
 
-1. Download the artifact for your platform plus `SHA256SUMS.txt` and
-   `provenance.json` from the release page.
+1. Download the platform tarball (`cccode-<target>-<version>.tgz`) plus
+   `SHA256SUMS.txt` and `provenance.json` from the release page.
 2. Verify: `sha256sum -c SHA256SUMS.txt` (or `shasum -a 256 -c` on macOS,
    `Get-FileHash` on Windows PowerShell).
-3. Unpack and put the `bin` directory on your `PATH` (`cccode` binary),
-   or install the desktop app from its platform installer when published.
+3. `npm install -g ./cccode-<version>.tgz ./cccode-<target>-<version>.tgz`
+   installs the same launcher + binary pair as the registry package, or
+   unpack the standalone `cccode-<target>.tar.gz` archive and put the
+   extracted `cccode` binary on your `PATH`.
 
 ## Build from source
 
@@ -48,8 +82,22 @@ git clone <cccode-repo>
 cd CCcode
 bun install --frozen-lockfile
 bun run check          # lint + typecheck
-bun run --cwd packages/cli build -- --single   # host-target binary in packages/cli/dist/
+
+# Always set the release version/channel explicitly; without them the
+# build stamps a preview version (0.0.0-<branch>-<timestamp>).
+OPENCODE_VERSION=2.5.1 OPENCODE_CHANNEL=latest OPENCODE_TARGET=windows-x64 \
+  bun run --cwd packages/cli script/build.ts --single --outdir=dist-win
+OPENCODE_VERSION=2.5.1 OPENCODE_CHANNEL=latest OPENCODE_TARGET=linux-x64 \
+  bun run --cwd packages/cli script/build.ts --single --outdir=dist-linux
+bun run --cwd packages/cli pack   # after merging both cli-* dirs into packages/cli/dist/
 ```
+
+Build each target on its own OS: a Linux binary cross-compiled from a
+Windows host embeds Windows absolute paths and its server fails at
+runtime, while the Windows binary must be built on Windows. The release
+workflow (`.github/workflows/cccode-release.yml`, manual dispatch only)
+builds `linux-x64` on Ubuntu and `windows-x64` on Windows, then packs
+the npm tarballs as staged artifacts — it never publishes.
 
 For reproducible artifacts, build at a fixed absolute path in two clean
 checkouts and compare `SHA256SUMS.txt` (see `docs/cccode/STAGE7.md`):
@@ -66,6 +114,11 @@ embedded absolute source paths.
    config `cccode.json` (legacy `opencode.json` still read), core DB,
    plus `checkpoint.db`, `team.db`, `verify.db`, `audit.db` created lazily.
 
+The background service uses a fixed port per channel on each machine
+(`cccode service status` shows it). If you run an isolated CCcode home
+(e.g. a test `HOME`) on a machine where that port is already taken, give
+it its own port first: `cccode service set port <free-port>`.
+
 ## Migrating from OpenCode
 
 `cccode migrate` copies legacy OpenCode config/data/state into CCcode
@@ -79,17 +132,37 @@ running server first so databases are not copied mid-write.
 CCcode updates are **fail-closed**: without a configured CCcode update
 feed (`CCCODE_UPDATE_URL`), `cccode upgrade` refuses instead of ever
 fetching upstream OpenCode artifacts. With a feed configured, release
-metadata is validated (CCcode package names only, no downgrades) and
-curl-method installers must match the feed's `install.sha256` sidecar
-before execution. Package-manager installs (npm/brew/etc.) verify through
-the manager's own integrity checks. See `docs/cccode/STAGE7.md` §11.
+metadata is validated (CCcode package names only — `cccode` /
+`cccode-<target>` — and no downgrades) and curl-method installers must
+match the feed's `install.sha256` sidecar before execution.
+Package-manager installs (npm/brew/etc.) verify through the manager's own
+integrity checks plus CCcode's post-install version check.
+
+To additionally authenticate feed responses with signatures, configure
+`CCCODE_UPDATE_PUBLIC_KEY` (base64 SPKI DER Ed25519 public key). When it
+is set, the updater requires:
+
+- `metadata.signature` in the release response — a raw Ed25519 signature
+  (base64) over the UTF-8 message `<package>@<version>`, and
+- `<feed>/v2/install.sha256.sig` for curl installs — a raw Ed25519
+  signature (base64) over the lowercase SHA-256 hex digest string.
+
+Operators generate a key pair with any Ed25519 tool, e.g.
+`openssl genpkey -algorithm ED25519 -out release.key` +
+`openssl pkey -in release.key -pubout -outform DER | base64 -w0` for the
+public key, and `openssl pkeyutl -sign -rawin -inkey release.key` over
+the messages above. The private key never leaves the release operator;
+no production key is configured in this repository. See
+`docs/cccode/STAGE7.md` §10 and `docs/cccode/FINAL_PRODUCTION_READINESS.md`.
 
 ## Uninstalling
 
-Remove the binary/package (and PATH entries). Your data under
-`<state>/cccode`, `<data>/cccode`, and config dirs is **kept** unless you
-delete it yourself. For complete removal, delete those directories after
-backing up anything you need (`cccode db backup`).
+`npm uninstall -g cccode` (or remove the binary/package and PATH
+entries). Your data under `<state>/cccode`, `<data>/cccode`, and config
+dirs is **kept** unless you delete it yourself. For complete removal,
+delete those directories after backing up anything you need
+(`cccode db backup`). The app's own `cccode uninstall` command cleans up
+the background service, caches, and shell PATH entries.
 
 ## Troubleshooting
 
@@ -98,5 +171,7 @@ backing up anything you need (`cccode db backup`).
   (also taken automatically before schema migrations).
 - `cccode audit verify` — hash-chain + sqlite integrity of the audit log.
 - `cccode audit list --type permission` — recent permission decisions.
+- `cccode service status` / `cccode service set port <port>` — if the
+  fixed service port is taken by another process.
 - A database newer than the binary supports is refused (never deleted):
   upgrade CCcode, or restore from `backups/` next to the database file.

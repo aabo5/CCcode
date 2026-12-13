@@ -21,8 +21,17 @@ flipped to `included`.
 
 CCcode is built on OpenCode 2.5.1. Factual attribution does not imply upstream
 sponsorship or endorsement, and no upstream name, logo, or mark is used as
-CCcode identity. CCcode's own license is not yet chosen (pre-release gate);
-the MIT portions above remain available under MIT regardless.
+CCcode identity. CCcode's own contributions are distributed under the MIT
+License in the repository-root `LICENSE` file (which also preserves the
+upstream OpenCode MIT text), and the MIT portions above remain available
+under MIT regardless.
+
+Dependency-level license inventory (1082 packages, including MPL-2.0
+native components and the CC-BY-SA-4.0 `commonmark-spec` test data) is
+generated in `docs/cccode/DEPENDENCY_LICENSES.md`; those items' notices
+must ship with any public distribution. Excluded research projects
+(opencode-model-router, oh-my-openagent, Zoo-Code, agent-memory) are not
+included in release artifacts.
 
 ## License text — checkpoint-orchestrator (MIT)
 
