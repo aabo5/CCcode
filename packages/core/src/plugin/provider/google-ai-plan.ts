@@ -11,6 +11,7 @@ import { Provider } from "../../provider.js"
 import { Variant } from "../../variant.js"
 import type { PluginInternal } from "../internal.js"
 import { ProviderRefresh } from "./refresh.js"
+import { slug } from "@opencode/util/brand"
 
 // Google AI plan sign-in ("Connect with Gemini" to Google; never shown to users). The IDs are plan-neutral so a new
 // eligible plan only changes the display strings below.
@@ -184,7 +185,7 @@ export const GoogleAIPlanPlugin = define({
           // Google attributes traffic by a plain <harness>/<semver> User-Agent, not App.useragent's longer form.
           request.headers.set(
             "user-agent",
-            `opencode/${/^\d+\.\d+\.\d+/.test(ctx.app.version) ? ctx.app.version : "0.0.0"}`,
+            `${slug}/${/^\d+\.\d+\.\d+/.test(ctx.app.version) ? ctx.app.version : "0.0.0"}`,
           )
           event.request = request
         }),

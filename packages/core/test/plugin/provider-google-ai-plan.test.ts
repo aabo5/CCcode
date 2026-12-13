@@ -241,7 +241,7 @@ it.effect("sends model calls to the per-user quota endpoint with a bearer token"
     expect(event.request.url).toBe("https://generativelanguage.googleapis.com/v1beta/interactions:createPerUserQuota")
     expect(event.request.headers.get("authorization")).toBe("Bearer access-token")
     expect(event.request.headers.has("x-goog-api-key")).toBe(false)
-    expect(event.request.headers.get("user-agent")).toMatch(/^opencode\/\S+$/)
+    expect(event.request.headers.get("user-agent")).toMatch(/^cccode\/\S+$/)
     expect(yield* Effect.promise(() => event.request.text())).toBe("{}")
   }),
 )

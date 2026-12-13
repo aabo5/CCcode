@@ -40,6 +40,7 @@
     "typecheck:dist": "bun run build && bun typecheck --project tsconfig.dist.json"
   },
   "dependencies": {
+    "@cccode/brand": "workspace:*",
     "@effect/platform-node": "catalog:",
     "@effect/platform-node-shared": "catalog:",
     "@npmcli/arborist": "catalog:",

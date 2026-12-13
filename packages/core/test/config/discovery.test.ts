@@ -100,6 +100,29 @@ describe("ConfigDiscovery.discover", () => {
     ),
   )
 
+  it.live("discovers cccode.json names and .cccode project dirs alongside legacy fallbacks", () =>
+    Effect.acquireDisposable(Effect.promise(() => tmpdir())).pipe(
+      Effect.flatMap((tmp) =>
+        Effect.gen(function* () {
+          const root = yield* Effect.promise(() => fs.realpath(tmp.path))
+          const repo = path.join(root, "repo")
+          yield* Effect.promise(async () => {
+            await fs.mkdir(path.join(repo, ".cccode"), { recursive: true })
+            await fs.mkdir(path.join(repo, ".opencode"), { recursive: true })
+            await fs.writeFile(path.join(repo, "cccode.json"), "{}")
+            await fs.writeFile(path.join(repo, "opencode.json"), "{}")
+          })
+
+          const sources = yield* discoverWith(root, repo, repo)
+          expect(sources.direct).toContain(AbsolutePath.make(path.join(repo, "cccode.json")))
+          expect(sources.direct).toContain(AbsolutePath.make(path.join(repo, "opencode.json")))
+          expect(sources.project).toContainEqual({ path: AbsolutePath.make(path.join(repo, ".cccode")), present: true })
+          expect(sources.project).toContainEqual({ path: AbsolutePath.make(path.join(repo, ".opencode")), present: true })
+        }),
+      ),
+    ),
+  )
+
   it.live("falls back to direct candidate probes when listing an ancestor directory is denied", () =>
     Effect.acquireDisposable(Effect.promise(() => tmpdir())).pipe(
       Effect.flatMap((tmp) =>
