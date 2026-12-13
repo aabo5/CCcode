@@ -201,6 +201,7 @@ describe("checkpoint plugin", () => {
         "checkpoint_load",
         "checkpoint_load_snapshot",
         "checkpoint_migrate",
+        "checkpoint_purge",
         "checkpoint_resume",
         "checkpoint_restore_snapshot",
         "checkpoint_save",
