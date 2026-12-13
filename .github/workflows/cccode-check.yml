@@ -63,6 +63,32 @@ jobs:
           git config --global user.email "bot@opencode.ai"
           git config --global user.name "opencode"
 
+      # Source-run tests resolve ripgrep from PATH first (see
+      # packages/core/src/ripgrep/binary.ts); hosted runners do not ship it,
+      # so without this step tests fall through to a runtime download that
+      # the test network guard blocks. Pin and checksum-verify the exact
+      # release the resolver would download (packages/core/src/ripgrep/release.ts).
+      - name: Install pinned ripgrep 16.0.0
+        shell: bash
+        run: |
+          case "$RUNNER_OS" in
+            Linux) asset="ripgrep-16.0.0-x86_64-unknown-linux-musl.tar.gz"; sha="54268ab4643c00a290a29b0086066d64b3f56236dd805ec64629a86f9bd29fd0" ;;
+            Windows) asset="ripgrep-16.0.0-x86_64-pc-windows-msvc.zip"; sha="f418ae83e63046a94a7b5f3a44bf3a169f66e689164856ecee02547131c73931" ;;
+            *) echo "unsupported runner: $RUNNER_OS"; exit 1 ;;
+          esac
+          dest="$RUNNER_TEMP/ripgrep-16.0.0"
+          mkdir -p "$dest"
+          curl -fsSL -o "$dest/$asset" "https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/$asset"
+          echo "$sha  $dest/$asset" | sha256sum -c -
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            /c/Windows/System32/tar.exe -xf "$dest/$asset" -C "$dest"
+          else
+            tar -xzf "$dest/$asset" -C "$dest"
+          fi
+          folder=$(printf %s "$asset" | sed -e 's/\.tar\.gz$//' -e 's/\.zip$//')
+          echo "$dest/$folder" >> "$GITHUB_PATH"
+          "$dest/$folder/rg" --version || "$dest/$folder/rg.exe" --version
+
       - name: Run baseline unit tests (core, server, cli, tui, cccode packages)
         timeout-minutes: 30
         env:
@@ -72,7 +98,7 @@ jobs:
           --filter=@opencode/cli --filter=@opencode/tui
           --filter=@cccode/model-policy --filter=@cccode/team
           --filter=@cccode/verify --filter=@cccode/audit --filter=@cccode/brand
-          --concurrency=3
+          --concurrency=3 --continue
 
   packaging:
     name: packaging syntax (npm installers)
