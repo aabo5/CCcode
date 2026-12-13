@@ -689,10 +689,12 @@ export class TeamService {
   recoveryScan(facts: {
     sessionActive: (sessionID: string) => boolean
     worktreeExists: (dir: string) => boolean
+    projectID?: string
     now?: Date
   }): RecoveryReport {
     const report: RecoveryReport = { teamsScanned: 0, membersInterrupted: 0, tasksBlocked: 0, missingWorktrees: 0 }
     for (const team of this.store.listTeams({ activeOnly: true })) {
+      if (facts.projectID !== undefined && team.projectID !== facts.projectID) continue
       report.teamsScanned++
       for (const member of this.store.listMembers(team.id)) {
         const wasRunning = member.executionStatus === "running" || member.executionStatus === "starting"
