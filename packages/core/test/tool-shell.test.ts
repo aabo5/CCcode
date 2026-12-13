@@ -1176,12 +1176,14 @@ describe("ShellTool", () => {
           const command = isWindows
             ? "[Console]::Out.Write('partial'); Start-Sleep -Seconds 60"
             : "echo $$ > pid; printf partial; sleep 60"
+          // 5s, not 200ms: a cold pwsh start alone can exceed 200ms on a loaded
+          // Windows runner, which would kill the command before it prints.
           const result = yield* runScript(registry, "call-shell-timeout", {
-            code: `return await tools.shell({ command: ${JSON.stringify(command)}, timeout: 200 })`,
+            code: `return await tools.shell({ command: ${JSON.stringify(command)}, timeout: 5000 })`,
           })
           expect(result.output).toMatchObject({ error: true })
           expect(result.output.output).toContain(
-            `\`${command}\` was stopped at its 0.2-second timeout. If it needs longer, pass a larger timeout (max 7200000).\n\nOutput so far:\npartial`,
+            `\`${command}\` was stopped at its 5-second timeout. If it needs longer, pass a larger timeout (max 7200000).\n\nOutput so far:\npartial`,
           )
           if (isWindows) return
           // The call settles once the command's whole process group has exited.
