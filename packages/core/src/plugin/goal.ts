@@ -8,6 +8,8 @@ import { Session } from "@opencode/schema/session"
 import { isExactRootFallback } from "@opencode/util/session-title-fallback"
 import { Cause, Clock, DateTime, Duration, Effect, FiberMap, Option, Schema, Stream } from "effect"
 import { KV } from "../kv.js"
+import { Global } from "@opencode/util/global"
+import { gitFingerprint, openVerifyAt } from "./verify.js"
 import CONTINUATION from "./goal/continuation.txt"
 import JUDGE from "./goal/judge.txt"
 import KICKOFF from "./goal/kickoff.txt"
@@ -41,6 +43,31 @@ const USAGE = "Usage: /goal <objective> | pause | resume | clear"
 export const Plugin = define({
   id: "opencode.goal",
   effect: Effect.fn(function* (ctx) {
+    const global = Option.getOrUndefined(yield* Effect.serviceOption(Global.Service))
+
+    // Stage 5 completion gate: a goal with a verification subject may only
+    // settle complete when the gate passes on fresh evidence. Goals created
+    // before verification existed (no subject) keep judge-only completion.
+    const verifyGate = Effect.fn("GoalPlugin.verifyGate")(function* (goalID: string) {
+      if (!global) return undefined
+      const opened = yield* Effect.promise(() => openVerifyAt(global.state)).pipe(Effect.option)
+      if (Option.isNone(opened)) return undefined
+      const { store, service } = opened.value
+      return yield* Effect.gen(function* () {
+        const subject = service.getSubjectByRef("goal", goalID)
+        if (!subject) return undefined
+        const fp = yield* Effect.promise(() => gitFingerprint(String(ctx.location.directory)))
+        service.markStale(subject.id, fp)
+        return service.evaluateGate(subject.id)
+      }).pipe(
+        Effect.ensuring(Effect.sync(() => store.close())),
+        Effect.catchCause((cause) =>
+          Effect.logWarning("goal verification gate failed; falling back to judge verdict", { cause }).pipe(
+            Effect.as(undefined),
+          ),
+        ),
+      )
+    })
     const read = Effect.fn("GoalPlugin.read")(function* (sessionID: string) {
       return Option.getOrUndefined(decodeState(yield* ctx.storage.get(PREFIX + sessionID)))
     })
@@ -186,26 +213,43 @@ export const Plugin = define({
       if (verdict === undefined)
         return yield* settle(sessionID, latest, "paused", "The goal reviewer gave no usable verdict")
       if (verdict.verdict === "wait") return
-      if (verdict.verdict === "done") return yield* settle(sessionID, latest, "complete", verdict.reason)
-      if (verdict.verdict !== "continue") return yield* settle(sessionID, latest, "paused", verdict.reason)
+      // Evidence gate: a judge "done" is a claim, not proof. When a
+      // verification subject exists, completion requires the gate to pass
+      // on fresh evidence; otherwise continue with the gate's reasons
+      // (the existing stall limits still bound repair loops).
+      let effectiveVerdict = verdict
+      if (verdict.verdict === "done") {
+        const gate = yield* verifyGate(latest.id)
+        if (gate && gate.outcome !== "verified_complete") {
+          effectiveVerdict = {
+            verdict: "continue",
+            reason: `Verification gate (${gate.outcome}): ${gate.reasons.join(" ") || "mandatory requirements are not verified yet."}`,
+            next_step: gate.reasons[0],
+          }
+        }
+      }
+      if (effectiveVerdict.verdict === "done")
+        return yield* settle(sessionID, latest, "complete", effectiveVerdict.reason)
+      if (effectiveVerdict.verdict !== "continue")
+        return yield* settle(sessionID, latest, "paused", effectiveVerdict.reason)
 
-      const stalled = sameReason(latest.reason, verdict.reason) || !(yield* usedTools(sessionID, latest.id))
+      const stalled = sameReason(latest.reason, effectiveVerdict.reason) || !(yield* usedTools(sessionID, latest.id))
       const stalls = stalled ? (latest.stalls ?? 0) + 1 : 0
       if (stalls >= MAX_STALLS)
-        return yield* settle(sessionID, latest, "paused", `Not making progress: ${verdict.reason}`)
+        return yield* settle(sessionID, latest, "paused", `Not making progress: ${effectiveVerdict.reason}`)
 
       const next = {
         ...latest,
         rounds: latest.rounds + 1,
         stalls,
-        reason: verdict.reason,
+        reason: effectiveVerdict.reason,
         updatedAt: yield* Clock.currentTimeMillis,
       }
       if (!(yield* replace(sessionID, latest, next))) return
       // No description: timelines hide the continuation, and the pinned goal shows that the loop is still running.
       yield* ctx.session.synthetic({
         sessionID,
-        text: continuation(next, [verdict.reason, verdict.next_step && `Next step: ${verdict.next_step}`]),
+        text: continuation(next, [effectiveVerdict.reason, effectiveVerdict.next_step && `Next step: ${effectiveVerdict.next_step}`]),
         metadata: { source: "goal", goalID: next.id },
       })
     })
@@ -407,6 +451,20 @@ export const Plugin = define({
               updatedAt: yield* Clock.currentTimeMillis,
             }
             yield* write(input.sessionID, created)
+            // Stage 5: every new goal gets a verification subject with
+            // requirements extracted from the objective. Matching the judge
+            // "done" against the evidence gate happens in the idle hook.
+            yield* Effect.promise(async () => {
+              if (!global) return
+              const { store, service } = await openVerifyAt(global.state)
+              try {
+                service.ensureSubject({ kind: "goal", refID: created.id, title: truncate(text, 120), objective: text })
+              } finally {
+                store.close()
+              }
+            }).pipe(
+              Effect.catchCause((cause) => Effect.logWarning("failed to create goal verification subject", { cause })),
+            )
             const session = yield* ctx.session.get({ sessionID: input.sessionID })
             // Titles come from the first user message, and a notice kickoff is not one, so name the Session here.
             if (

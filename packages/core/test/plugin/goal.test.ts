@@ -18,6 +18,9 @@ import { AbsolutePath } from "@opencode/core/schema"
 import { Session } from "@opencode/core/session"
 import { SessionRunnerModel } from "@opencode/core/session/runner/model"
 import { Goal } from "@opencode/schema/goal"
+import { VerifyService, VerifyStore } from "@cccode/verify"
+import os from "node:os"
+import path from "node:path"
 import { LayerNode } from "@opencode/util/effect/layer-node"
 import { Global } from "@opencode/util/global"
 import { tempGlobalLayer } from "../fixture/global"
@@ -73,6 +76,7 @@ describe("goal plugin", () => {
       yield* serve(verdicts.respond)
 
       yield* sessions.command({ sessionID: session.id, command: "goal", text: "  Make the test suite pass  " })
+      yield* seedGoalEvidence(session.id)
       yield* sessions.wait(session.id)
 
       expect(verdicts.asked()).toBe(2)
@@ -130,6 +134,7 @@ describe("goal plugin", () => {
         yield* serve(scenario.tools ? withTools(verdicts) : verdicts.respond)
 
         yield* sessions.command({ sessionID: session.id, command: "goal", text: "Fix the flaky test" })
+        yield* seedGoalEvidence(session.id)
         yield* sessions.wait(session.id)
 
         // The third stalled round in a row pauses instead of sending another continuation.
@@ -155,6 +160,7 @@ describe("goal plugin", () => {
       yield* serve(withTools(verdicts))
 
       yield* sessions.command({ sessionID: session.id, command: "goal", text: "Make CI green" })
+      yield* seedGoalEvidence(session.id)
       yield* sessions.wait(session.id)
 
       expect(verdicts.asked()).toBe(4)
@@ -170,6 +176,7 @@ describe("goal plugin", () => {
       yield* serve(verdicts.respond)
 
       yield* sessions.command({ sessionID: session.id, command: "goal", text: "Ship it" })
+      yield* seedGoalEvidence(session.id)
       yield* sessions.wait(session.id)
 
       expect(verdicts.asked()).toBe(2)
@@ -204,6 +211,7 @@ describe("goal plugin", () => {
       yield* serve(verdicts.respond)
 
       yield* sessions.command({ sessionID: session.id, command: "goal", text: "Write the report" })
+      yield* seedGoalEvidence(session.id)
       yield* sessions.wait(session.id)
       expect(verdicts.asked()).toBe(0)
       expect(yield* goal(session.id)).toMatchObject({ status: "active", rounds: 0 })
@@ -256,6 +264,7 @@ describe("goal plugin", () => {
       })
 
       yield* sessions.command({ sessionID: session.id, command: "goal", text: "Write the report" })
+      yield* seedGoalEvidence(session.id)
       yield* sessions.wait(session.id)
 
       // The grandchild reports to the child, so the reviewer runs. With none of the Session's own shells running,
@@ -283,6 +292,7 @@ describe("goal plugin", () => {
       )
 
       yield* sessions.command({ sessionID: session.id, command: "goal", text: "Rename the module" })
+      yield* seedGoalEvidence(session.id)
       yield* Deferred.await(judging)
       yield* sessions.command({ sessionID: session.id, command: "goal", text: "pause" })
       yield* Deferred.succeed(release, undefined)
@@ -398,6 +408,7 @@ describe("goal plugin", () => {
       })
 
       yield* sessions.command({ sessionID: session.id, command: "goal", text: "Make CI green" })
+      yield* seedGoalEvidence(session.id)
       yield* sessions.wait(session.id)
 
       expect(reviews.count).toBe(2)
@@ -421,6 +432,7 @@ describe("goal plugin", () => {
       })
 
       yield* sessions.command({ sessionID: session.id, command: "goal", text: "Make CI green" })
+      yield* seedGoalEvidence(session.id)
       yield* sessions.wait(session.id)
 
       expect(yield* goal(session.id)).toMatchObject({
@@ -438,6 +450,7 @@ describe("goal plugin", () => {
       const gate = yield* llm.gate()
 
       yield* sessions.command({ sessionID: session.id, command: "goal", text: "Refactor the store" })
+      yield* seedGoalEvidence(session.id)
       yield* gate.started
       yield* sessions.interrupt(session.id)
       yield* sessions.wait(session.id)
@@ -484,6 +497,7 @@ describe("goal plugin", () => {
       yield* serve(verdicts.respond)
       const gate = yield* llm.gate()
       yield* sessions.command({ sessionID: session.id, command: "goal", text: "Tidy the docs" })
+      yield* seedGoalEvidence(session.id)
       yield* gate.started
       // Created while the parent's goal is active.
       const child = yield* sessions.create({ parentID: session.id, title: "Helper", agent: Agent.ID.make("build") })
@@ -510,6 +524,7 @@ describe("goal plugin", () => {
       yield* serve(verdicts.respond)
 
       yield* sessions.command({ sessionID: session.id, command: "goal", text: "Update the changelog" })
+      yield* seedGoalEvidence(session.id)
       yield* sessions.wait(session.id)
       expect(yield* goal(session.id)).toMatchObject({ status: "paused", reason: "The user asked to stop for now." })
       const paused = yield* sessions
@@ -583,6 +598,42 @@ function goal(sessionID: Session.ID) {
     Effect.flatMap((storage) => storage.get(`session:${sessionID}`)),
     Effect.map((value) => Option.getOrUndefined(decodeGoal(value))),
   )
+}
+
+// Stage 5: goal completion is evidence-gated. These scenarios script the
+// judge/LLM but do not run real checks, so they seed passing evidence for
+// the goal's mandatory requirements right after creation — the same state
+// verify_run would produce — before the judge can settle completion.
+function seedGoalEvidence(sessionID: Session.ID) {
+  return Effect.gen(function* () {
+    const state = yield* eventually(goal(sessionID), (value) => value !== undefined)
+    if (!state) return
+    // The gate resolves its database through CCCODE_VERIFY_DB first, so
+    // seeding there (rather than the harness-global state dir, which the
+    // test context cannot reach) puts evidence exactly where the gate reads.
+    const dbPath = path.join(os.tmpdir(), `cccode-goal-verify-${String(sessionID)}.db`)
+    process.env.CCCODE_VERIFY_DB = dbPath
+    const store = yield* Effect.promise(() => VerifyStore.open(dbPath))
+    try {
+      const service = new VerifyService(store)
+      const { subject } = service.ensureSubject({
+        kind: "goal",
+        refID: state.id,
+        title: state.objective.slice(0, 120),
+        objective: state.objective,
+      })
+      for (const req of service.listRequirements(subject.id)) {
+        if (!req.mandatory || req.status === "passed") continue
+        service.recordEvidence(
+          subject.id,
+          { requirementID: req.id, method: "test", result: "pass", operation: "test seed", output: "ok" },
+          "test",
+        )
+      }
+    } finally {
+      store.close()
+    }
+  })
 }
 
 function setGoal(sessionID: Session.ID, state: Goal.State) {

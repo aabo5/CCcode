@@ -39,6 +39,7 @@ import { Effect, Option, Schedule, Schema, Stream } from "effect"
 import { existsSync } from "node:fs"
 import path from "node:path"
 import { Permission } from "../permission.js"
+import { gitFingerprint, openVerifyAt } from "./verify.js"
 
 export const PLUGIN_ID = "cccode.team"
 
@@ -692,10 +693,45 @@ export const Plugin = define({
         execute: (input, context) =>
           guarded(
             Effect.gen(function* () {
+              const svc = requirement()
               const teamID = String(input.teamID)
+              const taskID = String(input.taskID)
               const caller = yield* callerFor(String(context.sessionID), teamID)
+              // Stage 5 gate: when this team task has a verification subject,
+              // "done" claims do not complete it — fresh passing evidence
+              // (or manual approval for review) must satisfy the gate.
+              // Manual-review outcomes park the task in awaiting_review
+              // instead of completing it.
+              const gate = yield* Effect.promise(async () => {
+                try {
+                  const { store, service } = await openVerifyAt(global.state)
+                  try {
+                    const subject = service.getSubjectByRef("team_task", taskID)
+                    if (!subject) return undefined
+                    const fp = await gitFingerprint(projectDirectory)
+                    service.markStale(subject.id, fp)
+                    return service.evaluateGate(subject.id)
+                  } finally {
+                    store.close()
+                  }
+                } catch {
+                  return undefined
+                }
+              })
+              if (gate && gate.outcome !== "verified_complete") {
+                if (gate.outcome === "requires_manual_approval") {
+                  const reviewed = yield* Effect.sync(() =>
+                    svc.transitionTask(caller, teamID, taskID, "awaiting_review", gate.reasons.join("; ")),
+                  )
+                  return toolResult({ awaitingReview: true, task: reviewed, gate })
+                }
+                return yield* new ToolFailure({
+                  message: `Verification gate (${gate.outcome}) blocks completion: ${gate.reasons.join("; ")}. Run the checks (verify_run) or record evidence (verify_record) first; the task was not completed.`,
+                  error: "verification_incomplete",
+                })
+              }
               const task = yield* Effect.sync(() =>
-                requirement().completeTask(caller, teamID, String(input.taskID), String(input.result)),
+                svc.completeTask(caller, teamID, taskID, String(input.result)),
               )
               return toolResult(task)
             }),
