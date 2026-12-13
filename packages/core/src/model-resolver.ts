@@ -23,7 +23,7 @@ import { Integration } from "./integration.js"
 import { Capabilities, Compatibility, ID, Info, Model, Ref, VariantID } from "./model.js"
 import type { RuntimeInfo } from "./model.js"
 import { Npm } from "@opencode/util/npm"
-import { costIsFree } from "@cccode/model-policy"
+import { costIsFree, evaluateEligibility } from "@cccode/model-policy"
 import { isRecord } from "@opencode/util/record"
 import { Provider } from "./provider.js"
 import { ProviderPackages } from "./provider-packages.js"
@@ -635,6 +635,22 @@ export const layer = Layer.effect(
       }
     })
     const load = Effect.fn("ModelResolver.resolveModel")(function* (selected: Info, variant?: VariantID) {
+      // Paid-request canary at the central chat-model boundary. Session
+      // requests already pass the policy plan/canary in
+      // SessionRunnerModel, but direct resolver callers (for example
+      // Generate.text) must not be able to construct a paid or
+      // unknown-priced chat model in strict free-only mode. The disable
+      // bypass is dev/test-only (see ModelPolicy.configFromEnv).
+      if (ModelPolicy.configFromEnv(process.env, app?.channel).freeOnly) {
+        const verdict = evaluateEligibility(selected)
+        if (!verdict.eligible)
+          return yield* new ModelConfigurationError({
+            providerID: selected.providerID,
+            modelID: selected.id,
+            package: selected.package ?? "unknown",
+            detail: `free-only policy: ${verdict.reason}`,
+          })
+      }
       const { provider, credential, credentialID, runtimeInfo } = yield* prepare(selected, variant)
       // An enabled provider without a key is a keyless host: the package gets `apiKey: false` and builds no auth. AI SDK
       // packages read their own environment, so they keep their settings.
