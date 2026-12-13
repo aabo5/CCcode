@@ -154,6 +154,13 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
         }),
       ],
     }),
+    Spec.make("db", {
+      description: "Inspect and back up CCcode databases (checkpoint, team, verify, audit, core)",
+      commands: [
+        Spec.make("backup", { description: "Create consistent VACUUM INTO backups of every existing CCcode database" }),
+        Spec.make("check", { description: "Report integrity and schema version for every CCcode database" }),
+      ],
+    }),
     Spec.make("team", {
       description: "Inspect CCcode agent teams (local state)",
       commands: [

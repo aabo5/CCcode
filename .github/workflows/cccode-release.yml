@@ -1,0 +1,107 @@
+name: cccode-release
+
+# Stage 7 release staging workflow. Manual-only (workflow_dispatch):
+# builds artifacts, checksums, and provenance for human review.
+# This workflow NEVER publishes a release, uploads to package registries,
+# or creates a GitHub Release — publishing remains a separate, explicitly
+# approved manual step outside CI.
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Release channel"
+        required: true
+        default: "stable"
+        type: choice
+        options: [stable, preview]
+      sign:
+        description: "Sign artifacts with minisign (requires RELEASE_SIGNING_KEY secret)"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ format('cccode-release-{0}', github.ref) }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: build (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, target: linux-x64 }
+          - { os: ubuntu-latest, target: linux-arm64 }
+          - { os: windows-latest, target: windows-x64 }
+          - { os: macos-14, target: darwin-arm64 }
+          - { os: macos-14, target: darwin-x64 }
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - name: Setup Bun (installs dependencies)
+        uses: ./.github/actions/setup-bun
+
+      - name: Install dependencies (frozen)
+        run: bun install --frozen-lockfile
+
+      - name: Validate version and tree
+        shell: bash
+        run: |
+          bun -e "const p=require('./packages/cli/package.json'); console.log('cli version', p.version)"
+          git log -1 --format='%H %s'
+
+      - name: Typecheck
+        run: bun run typecheck:tsc
+
+      - name: Prepare signing key (only when requested)
+        if: inputs.sign
+        shell: bash
+        env:
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+        run: |
+          if [ -z "$RELEASE_SIGNING_KEY" ]; then
+            echo "::error::sign=true requires the RELEASE_SIGNING_KEY secret"
+            exit 1
+          fi
+          printf '%s' "$RELEASE_SIGNING_KEY" > "$RUNNER_TEMP/minisign.key"
+          echo "RELEASE_SIGNING_KEY_PATH=$RUNNER_TEMP/minisign.key" >> "$GITHUB_ENV"
+          echo "RELEASE_SIGN=1" >> "$GITHUB_ENV"
+
+      - name: Install minisign (only when signing)
+        if: inputs.sign
+        shell: bash
+        run: |
+          if command -v minisign >/dev/null 2>&1; then exit 0; fi
+          if [ "$RUNNER_OS" = "Linux" ]; then sudo apt-get update -qq && sudo apt-get install -y -qq minisign;
+          elif [ "$RUNNER_OS" = "macOS" ]; then brew install minisign;
+          else echo "::error::minisign is not available on this runner; signing cannot proceed"; exit 1; fi
+
+      - name: Build CLI (${{ matrix.target }})
+        shell: bash
+        env:
+          OPENCODE_TARGET: ${{ matrix.target }}
+        run: bun run --cwd packages/cli build -- --single
+
+      - name: Stage checksums and provenance
+        shell: bash
+        env:
+          SOURCE_COMMIT: ${{ github.sha }}
+        run: >-
+          bun script/release-artifacts.ts --dist packages/cli/dist
+          --version "$(bun -e "console.log(require('./packages/cli/package.json').version)")"
+          --channel "${{ inputs.channel }}"
+
+      - name: Upload staged artifacts (not a release)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: cccode-${{ matrix.target }}-${{ github.sha }}
+          path: packages/cli/dist/
+          retention-days: 30
+          if-no-files-found: error

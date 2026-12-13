@@ -63,6 +63,10 @@ const Handlers = Runtime.handlers(Commands, {
     list: () => import("./commands/handlers/team/list"),
     status: () => import("./commands/handlers/team/status"),
   },
+  db: {
+    backup: () => import("./commands/handlers/db/backup"),
+    check: () => import("./commands/handlers/db/check"),
+  },
   audit: {
     list: () => import("./commands/handlers/audit/list"),
     show: () => import("./commands/handlers/audit/show"),
