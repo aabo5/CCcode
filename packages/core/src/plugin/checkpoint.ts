@@ -22,7 +22,8 @@ import { envValue } from "@opencode/util/brand"
 import { Cause, Effect, Option, Schema, Stream } from "effect"
 import path from "path"
 import { classifyTool, type ToolInfoLike } from "../checkpoint/classify.js"
-import { redactError, summarizeForJournal } from "../checkpoint/redact.js"
+import { redactError, redactString, summarizeForJournal } from "../checkpoint/redact.js"
+import { recordAuditEffect } from "../audit-runtime.js"
 import { CheckpointService, DEFAULT_SERVICE_OPTIONS } from "../checkpoint/service.js"
 import { CheckpointStore } from "../checkpoint/store.js"
 import type { CheckpointData, SessionRef } from "../checkpoint/types.js"
@@ -264,22 +265,28 @@ export const Plugin = define({
             const ref = yield* resolver.resolve(String(context.sessionID))
             const args = input as Record<string, unknown>
             const snapshotName = clampString(args.snapshotName, 200)
+            const redacted = (value: unknown, max: number) => {
+              const clamped = clampString(value, max)
+              return clamped === undefined ? undefined : redactString(clamped)
+            }
+            const redactedList = (value: unknown) =>
+              clampArray(value, 1_000)?.map((item) => redactString(item))
             const outcome = yield* Effect.sync(() =>
               requirement().save(
                 ref,
                 {
                   task: {
-                    title: clampString(args.title, 50_000),
-                    objective: clampString(args.objective, 50_000),
+                    title: redacted(args.title, 50_000),
+                    objective: redacted(args.objective, 50_000),
                     status: isStatus(args.status) ? args.status : undefined,
                   },
-                  summary: clampString(args.summary, 10_000),
-                  currentPlan: clampArray(args.currentPlan, 1_000),
-                  completedSteps: clampArray(args.completedSteps, 1_000),
-                  nextSteps: clampArray(args.nextSteps, 1_000),
-                  blockers: clampArray(args.blockers, 1_000),
-                  filesTouched: clampArray(args.filesTouched, 1_000),
-                  notes: clampArray(args.notes, 1_000),
+                  summary: redacted(args.summary, 10_000),
+                  currentPlan: redactedList(args.currentPlan),
+                  completedSteps: redactedList(args.completedSteps),
+                  nextSteps: redactedList(args.nextSteps),
+                  blockers: redactedList(args.blockers),
+                  filesTouched: redactedList(args.filesTouched),
+                  notes: redactedList(args.notes),
                 } satisfies Partial<CheckpointData>,
                 { origin: "tool", ...(snapshotName ? { snapshotName } : {}) },
               ),
@@ -399,6 +406,17 @@ export const Plugin = define({
               }
               return svc.planResume(ref)
             })
+            if (Array.isArray(approvals) && approvals.length > 0)
+              yield* recordAuditEffect(global.state, {
+                category: "checkpoint",
+                action: "recovery_approved",
+                actor: String(context.sessionID),
+                sessionID: String(context.sessionID),
+                target: approvals.filter((id): id is string => typeof id === "string").join(","),
+                permission: "checkpoint.resume",
+                decision: "approved",
+                result: plan.classification,
+              })
             yield* ctx.session
               .synthetic({
                 sessionID: context.sessionID,
@@ -431,7 +449,17 @@ export const Plugin = define({
             yield* assert("checkpoint.restore", context).pipe(Effect.mapError(fail))
             const ref = yield* resolver.resolve(String(context.sessionID))
             const name = String((input as { name?: unknown }).name ?? "")
-            return yield* runRead(() => requirement().restoreSnapshot(ref, name))
+            const outcome = yield* runRead(() => requirement().restoreSnapshot(ref, name))
+            yield* recordAuditEffect(global.state, {
+              category: "checkpoint",
+              action: "snapshot_restored",
+              actor: String(context.sessionID),
+              sessionID: String(context.sessionID),
+              target: name,
+              permission: "checkpoint.restore",
+              decision: "approved",
+            })
+            return outcome
           }),
       })
 
@@ -445,7 +473,68 @@ export const Plugin = define({
           Effect.gen(function* () {
             yield* assert("checkpoint.clear", context).pipe(Effect.mapError(fail))
             const ref = yield* resolver.resolve(String(context.sessionID))
-            return yield* runRead(() => ({ cleared: true, sessionID: ref.sessionID, ...requirement().clear(ref) }))
+            const outcome = yield* runRead(() => ({ cleared: true, sessionID: ref.sessionID, ...requirement().clear(ref) }))
+            yield* recordAuditEffect(global.state, {
+              category: "checkpoint",
+              action: "checkpoint_cleared",
+              actor: String(context.sessionID),
+              sessionID: String(context.sessionID),
+              permission: "checkpoint.clear",
+              decision: "approved",
+            })
+            return outcome
+          }),
+      })
+
+      editor.add({
+        name: "checkpoint_purge",
+        description:
+          "Retention purge (Stage 6): without confirm=true, reports completed/failed tool executions older than the window that would be removed (dry run). With confirm=true and the checkpoint.purge permission, deletes exactly those rows transactionally. Open/interrupted executions and rows referenced by non-safe resume plans are never purged.",
+        options: { codemode: false, permission: "checkpoint.purge" },
+        input: Schema.Struct({
+          olderThanDays: Schema.optionalKey(
+            Schema.Number.annotate({ description: "Age threshold in days (default 90, clamped 1-3650)" }),
+          ),
+          confirm: Schema.optionalKey(
+            Schema.Boolean.annotate({ description: "Must be true to delete; omitted/false is a dry run" }),
+          ),
+        }),
+        execute: (input, context) =>
+          Effect.gen(function* () {
+            yield* assert("checkpoint.purge", context).pipe(Effect.mapError(fail))
+            const days = clampInt((input as { olderThanDays?: unknown }).olderThanDays, 1, 3650, 90)
+            const cutoff = new Date(Date.now() - days * 86_400_000).toISOString()
+            const candidates = yield* Effect.sync(() => (store ? store.listPurgeCandidates(cutoff) : []))
+            const plans = new Map<string, string>()
+            for (const candidate of candidates) {
+              if (!plans.has(candidate.sessionID)) {
+                const plan = yield* Effect.sync(() => (store ? store.getResumePlan(candidate.sessionID) : null))
+                plans.set(candidate.sessionID, plan && plan.classification !== "safe" ? plan.unresolved.join(",") : "")
+              }
+            }
+            const referenced = new Set<string>()
+            for (const ids of plans.values()) for (const id of ids.split(",").filter(Boolean)) referenced.add(id)
+            const eligible = candidates.filter((c) => !referenced.has(c.id))
+            if (input.confirm !== true)
+              return toolResult({
+                dryRun: true,
+                cutoff,
+                candidates: eligible.length,
+                preservedReferenced: candidates.length - eligible.length,
+                ids: eligible.map((c) => c.id),
+              })
+            const removed = yield* Effect.sync(() => (store ? store.purgeExecutions(eligible.map((c) => c.id)) : 0))
+            yield* recordAuditEffect(global.state, {
+              category: "retention",
+              action: "checkpoint_executions_purged",
+              actor: String(context.sessionID),
+              sessionID: String(context.sessionID),
+              target: `cutoff=${cutoff}`,
+              permission: "checkpoint.purge",
+              decision: "approved",
+              result: `${removed} removed`,
+            })
+            return toolResult({ dryRun: false, cutoff, removed })
           }),
       })
 

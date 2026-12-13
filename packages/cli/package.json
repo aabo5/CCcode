@@ -30,6 +30,8 @@
   "dependencies": {
     "@cccode/model-policy": "workspace:*",
     "@cccode/team": "workspace:*",
+    "@cccode/audit": "workspace:*",
+    "@cccode/verify": "workspace:*",
     "@agentclientprotocol/sdk": "1.6.0",
     "@clack/core": "1.0.0-alpha.1",
     "@clack/prompts": "1.0.0-alpha.1",

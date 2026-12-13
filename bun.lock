@@ -140,8 +140,10 @@
       },
       "dependencies": {
         "@agentclientprotocol/sdk": "1.6.0",
+        "@cccode/audit": "workspace:*",
         "@cccode/model-policy": "workspace:*",
         "@cccode/team": "workspace:*",
+        "@cccode/verify": "workspace:*",
         "@clack/core": "1.0.0-alpha.1",
         "@clack/prompts": "1.0.0-alpha.1",
         "@effect/platform-node": "catalog:",
@@ -259,6 +261,7 @@
       "version": "2.5.1",
       "dependencies": {
         "@ai-sdk/provider": "3.0.19",
+        "@cccode/audit": "workspace:*",
         "@cccode/model-policy": "workspace:*",
         "@cccode/team": "workspace:*",
         "@cccode/verify": "workspace:*",

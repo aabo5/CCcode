@@ -123,6 +123,7 @@ import { GoalPlugin } from "./goal.js"
 import { CheckpointPlugin } from "./checkpoint.js"
 import { TeamPlugin } from "./team.js"
 import { VerifyPlugin } from "./verify.js"
+import { AuditPlugin } from "./audit.js"
 import { ModelsDevPlugin } from "./models-dev.js"
 import { McpCodeModeDefaultsPlugin } from "./mcp-codemode-defaults.js"
 import { ProviderPlugins } from "./provider.js"
@@ -234,6 +235,7 @@ const pre = [
   CheckpointPlugin.Plugin,
   TeamPlugin.Plugin,
   VerifyPlugin.Plugin,
+  AuditPlugin.Plugin,
   SkillPlugin.Plugin,
   VcsHgPlugin.Plugin,
   ModelsDevPlugin,

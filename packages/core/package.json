@@ -132,6 +132,7 @@
     "@cccode/model-policy": "workspace:*",
     "@cccode/team": "workspace:*",
     "@cccode/verify": "workspace:*",
+    "@cccode/audit": "workspace:*",
     "@ai-sdk/provider": "3.0.19",
     "@effect/platform-node": "catalog:",
     "@effect/platform-node-shared": "catalog:",

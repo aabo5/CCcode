@@ -125,6 +125,35 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
     Spec.make("migrate", {
       description: "Copy legacy OpenCode config, data, and state into CCcode paths (copy-only; originals are never modified)",
     }),
+    Spec.make("audit", {
+      description: "Inspect the CCcode audit log and run retention purges",
+      commands: [
+        Spec.make("list", {
+          description: "List recent audit events",
+          params: {
+            type: Flag.String("type").pipe(Flag.withDescription("Category filter (permission, team, verification, checkpoint, model_policy, retention, execution, auth, system)"), Flag.optional),
+            session: Flag.String("session").pipe(Flag.withDescription("Only events for this session ID"), Flag.optional),
+            team: Flag.String("team").pipe(Flag.withDescription("Only events for this team ID"), Flag.optional),
+            actor: Flag.String("actor").pipe(Flag.withDescription("Only events by this actor"), Flag.optional),
+            limit: Flag.String("limit").pipe(Flag.withDescription("Maximum events (default 50)"), Flag.optional),
+          },
+        }),
+        Spec.make("show", {
+          description: "Show one audit event by sequence number or ID",
+          params: {
+            id: Flag.String("id").pipe(Flag.withDescription("Sequence number or audit event ID")),
+          },
+        }),
+        Spec.make("verify", { description: "Verify audit hash chain integrity" }),
+        Spec.make("purge", {
+          description: "Retention purge (dry-run unless --confirm): removes only old, unreferenced operational records; audit records are never purged",
+          params: {
+            days: Flag.String("days").pipe(Flag.withDescription("Retention window in days (default 90)"), Flag.optional),
+            confirm: Flag.Boolean("confirm").pipe(Flag.withDescription("Actually delete eligible records"), Flag.withDefault(false)),
+          },
+        }),
+      ],
+    }),
     Spec.make("team", {
       description: "Inspect CCcode agent teams (local state)",
       commands: [

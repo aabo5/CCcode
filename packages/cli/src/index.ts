@@ -63,6 +63,12 @@ const Handlers = Runtime.handlers(Commands, {
     list: () => import("./commands/handlers/team/list"),
     status: () => import("./commands/handlers/team/status"),
   },
+  audit: {
+    list: () => import("./commands/handlers/audit/list"),
+    show: () => import("./commands/handlers/audit/show"),
+    verify: () => import("./commands/handlers/audit/verify"),
+    purge: () => import("./commands/handlers/audit/purge"),
+  },
   uninstall: () => import("./commands/handlers/uninstall"),
   acp: () => import("./commands/handlers/acp"),
   api: () => import("./commands/handlers/api"),

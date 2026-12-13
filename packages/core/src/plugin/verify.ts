@@ -24,6 +24,7 @@ import { Effect, Option, Schema } from "effect"
 import path from "node:path"
 import { Permission } from "../permission.js"
 import { intersectRules, presetForRole } from "../permission/presets.js"
+import { recordAuditEffect } from "../audit-runtime.js"
 
 export const PLUGIN_ID = "cccode.verify"
 
@@ -149,11 +150,21 @@ export const Plugin = define({
 
     const fingerprintNow = () => Effect.promise(() => gitFingerprint(String(ctx.location.directory)))
 
-    const refreshAndGate = Effect.fn("VerifyPlugin.refreshAndGate")(function* (subjectID: string) {
+    const refreshAndGate = Effect.fn("VerifyPlugin.refreshAndGate")(function* (subjectID: string, actor = "verify") {
       const svc = requirement()
       const state = yield* fingerprintNow()
       yield* Effect.sync(() => svc.markStale(subjectID, state))
-      return yield* Effect.sync(() => svc.evaluateGate(subjectID))
+      const gate = yield* Effect.sync(() => svc.evaluateGate(subjectID))
+      yield* recordAuditEffect(global.state, {
+        category: "verification",
+        action: "gate_evaluated",
+        actor,
+        target: subjectID,
+        decision: gate.outcome === "verified_complete" ? "approved" : "blocked",
+        result: gate.outcome,
+        reason: gate.reasons.slice(0, 3).join("; "),
+      })
+      return gate
     })
 
     // ------------------------------------------------------------------ tools
@@ -335,6 +346,17 @@ export const Plugin = define({
                   "verify_run",
                 ),
               )
+              yield* recordAuditEffect(global.state, {
+                category: "verification",
+                action: "verify_run",
+                actor: String(context.sessionID),
+                sessionID: String(context.sessionID),
+                target: subjectID,
+                permission: "verify.run",
+                decision: evidence.result === "pass" ? "approved" : "blocked",
+                result: `${evidence.result} exit=${outcome.code}`,
+                reason: command.slice(0, 200),
+              })
               return toolResult({ evidence, timedOut: outcome.timedOut })
             }),
           ),
@@ -435,6 +457,15 @@ export const Plugin = define({
                 .prompt({ sessionID: reviewer.id, text: prompt, delivery: "steer" })
                 .pipe(Effect.catchCause((cause) => Effect.logWarning("reviewer prompt delivery failed", { cause })))
                 .pipe(Effect.asVoid)
+              yield* recordAuditEffect(global.state, {
+                category: "verification",
+                action: "review_spawned",
+                actor: String(context.sessionID),
+                sessionID: String(context.sessionID),
+                target: subjectID,
+                relatedID: String(reviewer.id),
+                decision: "approved",
+              })
               return toolResult({ reviewerSessionID: String(reviewer.id), subjectID, requirements: requirements.map((r) => r.id) })
             }),
           ),

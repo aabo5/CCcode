@@ -1,7 +1,7 @@
 export * as ModelPolicy from "./model-policy.js"
 
 import { makeLocationNode } from "@opencode/util/effect/app-node"
-import { Context, Effect, Layer, Schema } from "effect"
+import { Context, Effect, Layer, Option, Schema } from "effect"
 import {
   classifyTask,
   costEligible,
@@ -20,7 +20,9 @@ import {
   type TaskFeatures,
 } from "@cccode/model-policy"
 import { envValue } from "@opencode/util/brand"
+import { Global } from "@opencode/util/global"
 import { App } from "./app.js"
+import { recordAuditEffect } from "./audit-runtime.js"
 import { KV } from "./kv.js"
 
 /**
@@ -184,6 +186,7 @@ const make = (inputCfg: PolicyConfig) =>
         { channel: channel ?? "unknown" },
       )
     const kv = yield* KV.Service
+    const globalSvc = Option.getOrUndefined(yield* Effect.serviceOption(Global.Service))
     const plans = new Map<string, InternalPlan>()
     const verdicts = new Map<string, { readonly eligible: boolean; readonly reason: string; readonly at: number }>()
 
@@ -242,6 +245,18 @@ const make = (inputCfg: PolicyConfig) =>
         const listCurrent = Array.isArray(current) ? (current as AuditEntry[]) : []
         yield* kv.set(AUDIT_KEY, [...listCurrent, entry].slice(-200) as never)
       }).pipe(Effect.ignore)
+      // Stage 6: mirror consequential decisions into the hash-chained
+      // audit log (best effort; KV audit above remains the fallback).
+      if (globalSvc)
+        yield* recordAuditEffect(globalSvc.state, {
+          category: "model_policy",
+          action: entry.action,
+          actor: "model-policy",
+          sessionID: entry.sessionID,
+          target: entry.ref,
+          reason: entry.reason,
+          decision: entry.action === "canary_blocked" ? "blocked" : entry.action === "unavailable" ? "deny" : "info",
+        })
     })
 
     const writeHealth = Effect.fn("ModelPolicy.writeHealth")(function* (ref: RefLike, record: HealthRecord) {

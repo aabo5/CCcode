@@ -40,6 +40,7 @@ import { existsSync } from "node:fs"
 import path from "node:path"
 import { Permission } from "../permission.js"
 import { intersectRules, presetForRole } from "../permission/presets.js"
+import { recordAuditEffect } from "../audit-runtime.js"
 import { gitFingerprint, openVerifyAt } from "./verify.js"
 
 export const PLUGIN_ID = "cccode.team"
@@ -559,6 +560,17 @@ export const Plugin = define({
               yield* Effect.sync(() =>
                 svc.updateMemberActivity(teamID, memberName, { executionStatus: taskID ? "running" : "idle", status: taskID ? "busy" : "ready" }),
               )
+              yield* recordAuditEffect(global.state, {
+                category: "team",
+                action: "member_spawned",
+                actor: String(context.sessionID),
+                sessionID: String(context.sessionID),
+                teamID,
+                target: memberName,
+                permission: "team.spawn",
+                decision: "approved",
+                result: role,
+              })
               return toolResult({ member: memberName, sessionID: String(session.id), role, agent: agentID, worktreeDir, worktreeBranch, taskID, teamID })
             }),
           ),
@@ -584,6 +596,16 @@ export const Plugin = define({
                   content: String(input.content),
                 }),
               )
+              yield* recordAuditEffect(global.state, {
+                category: "team",
+                action: "message_sent",
+                actor: String(context.sessionID),
+                actorRole: caller.name,
+                sessionID: String(context.sessionID),
+                teamID,
+                target: messages.map((m) => m.recipientName).join(","),
+                result: `${messages.length} recipient(s)`,
+              })
               for (const message of messages) {
                 const recipientSession =
                   message.recipientName === LEAD_NAME
@@ -958,6 +980,17 @@ export const Plugin = define({
               if (merge.code !== 0) {
                 yield* Effect.promise(() => git(projectDirectory, ["merge", "--abort"]).catch(() => ({ code: 1, stdout: "", stderr: "" })))
                 yield* Effect.sync(() => svc.decideProposal(caller, proposal.id, "failed"))
+                yield* recordAuditEffect(global.state, {
+                  category: "team",
+                  action: "integration_failed",
+                  actor: String(context.sessionID),
+                  sessionID: String(context.sessionID),
+                  teamID,
+                  target: proposal.id,
+                  permission: "team.merge",
+                  decision: "blocked",
+                  result: "merge aborted; worktrees preserved",
+                })
                 return toolResult({
                   merged: false,
                   proposalID: proposal.id,
@@ -966,6 +999,17 @@ export const Plugin = define({
                 })
               }
               yield* Effect.sync(() => svc.decideProposal(caller, proposal.id, "merged"))
+              yield* recordAuditEffect(global.state, {
+                category: "team",
+                action: "integration_merged",
+                actor: String(context.sessionID),
+                sessionID: String(context.sessionID),
+                teamID,
+                target: proposal.branch,
+                permission: "team.merge",
+                decision: "approved",
+                relatedID: proposal.id,
+              })
               const newHead = yield* gitState(projectDirectory)
               // Mark member complete-ish: shutdown requested state preserved for cleanup tool.
               return toolResult({ merged: true, proposalID: proposal.id, branch: proposal.branch, targetHead: newHead.head })
@@ -1020,6 +1064,16 @@ export const Plugin = define({
                   /* unreachable states surface via status tool */
                 }
               }
+              yield* recordAuditEffect(global.state, {
+                category: "team",
+                action: "team_archived",
+                actor: String(context.sessionID),
+                sessionID: String(context.sessionID),
+                teamID,
+                permission: "team.purge",
+                decision: "approved",
+                result: `worktrees removed: ${removed.length}`,
+              })
               return toolResult({ archived: true, removedWorktrees: removed })
             }),
           ),
