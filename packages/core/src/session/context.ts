@@ -84,7 +84,11 @@ export interface Interface {
   readonly attachmentPaths: (messages: ReadonlyArray<SessionMessage.Info>) => Effect.Effect<AttachmentPaths | undefined>
   readonly resolveModel: (
     session: SessionSchema.Info,
-    request: { readonly kind: SessionRequestKind; readonly agent: Agent.ID },
+    request: {
+      readonly kind: SessionRequestKind
+      readonly agent: Agent.ID
+      readonly features?: import("@cccode/model-policy").TaskFeatures
+    },
   ) => Effect.Effect<SessionRunnerModel.Resolved, SessionRunnerModel.Error>
   /** Selects auxiliary title capabilities without instruction or tool preflight. */
   readonly selectTitle: (session: SessionSchema.Info) => Effect.Effect<
@@ -134,7 +138,11 @@ const layer = Layer.effect(
 
     const resolveModel = (
       session: SessionSchema.Info,
-      request: { readonly kind: SessionRequestKind; readonly agent: Agent.ID },
+      request: {
+        readonly kind: SessionRequestKind
+        readonly agent: Agent.ID
+        readonly features?: import("@cccode/model-policy").TaskFeatures
+      },
     ) => models.resolve(session, model.available, request).pipe(Effect.map(signatures.apply))
 
     const selectTitle = Effect.fn("SessionContext.selectTitle")(function* (session: SessionSchema.Info) {
@@ -277,7 +285,15 @@ const layer = Layer.effect(
     })
 
     const load = Effect.fn("SessionContext.load")(function* (selection: Selection) {
-      const model = yield* resolveModel(selection.session, { kind: "primary", agent: selection.agent.id })
+      const model = yield* resolveModel(selection.session, {
+        kind: "primary",
+        agent: selection.agent.id,
+        features: {
+          agentID: selection.agent.id,
+          toolCount: selection.tools.definitions.length,
+          estimatedTokens: selection.session.tokens.input,
+        },
+      })
       const history = yield* SessionHistory.entriesForRunner(
         db,
         selection.session.id,

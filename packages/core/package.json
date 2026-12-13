@@ -129,6 +129,7 @@
     "miniflare": "4.20260708.1"
   },
   "dependencies": {
+    "@cccode/model-policy": "workspace:*",
     "@ai-sdk/provider": "3.0.19",
     "@effect/platform-node": "catalog:",
     "@effect/platform-node-shared": "catalog:",

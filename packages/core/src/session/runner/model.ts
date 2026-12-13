@@ -9,6 +9,8 @@ import { Agent } from "../../agent.js"
 import { Identity } from "../../identity.js"
 import { Integration } from "../../integration.js"
 import { ModelResolver } from "../../model-resolver.js"
+import { ModelPolicy } from "../../model-policy.js"
+import type { TaskFeatures } from "@cccode/model-policy"
 import { PluginHooks } from "../../plugin/hooks.js"
 import { Provider } from "../../provider.js"
 import { SessionSchema } from "../schema.js"
@@ -35,8 +37,18 @@ export class ModelUnavailableError extends Schema.TaggedError<ModelUnavailableEr
     return `Model unavailable: ${this.providerID}/${this.modelID}`
   }
 }
-export type Error = ModelNotSelectedError | ModelUnavailableError | ModelResolver.Error
+export class FreeModelsUnavailableError extends Schema.TaggedError<FreeModelsUnavailableError>()(
+  "SessionRunnerModel.FreeModelsUnavailableError",
+  { sessionID: SessionSchema.ID, reasons: Schema.Array(Schema.String) },
+) {
+  override get message() {
+    return `No eligible free model is available for session ${this.sessionID}: ${this.reasons.join("; ")}`
+  }
+}
+export type Error = ModelNotSelectedError | ModelUnavailableError | FreeModelsUnavailableError | ModelPolicy.BlockedError | ModelResolver.Error
 export type Resolved = ModelResolver.Resolved
+
+const refKeyOf = (providerID: string, id: string) => `${providerID}/${id}`
 
 export interface Interface {
   readonly select: (
@@ -50,7 +62,7 @@ export interface Interface {
   readonly resolve: (
     session: SessionSchema.Info,
     available: () => Effect.Effect<ReadonlyArray<Model.Info>>,
-    request: { readonly kind: SessionRequestKind; readonly agent: Agent.ID },
+    request: { readonly kind: SessionRequestKind; readonly agent: Agent.ID; readonly features?: TaskFeatures },
   ) => Effect.Effect<Resolved, Error>
 }
 
@@ -92,6 +104,7 @@ const layer = Layer.effect(
     const store = yield* SessionStore.Service
     const providers = yield* Provider.Service
     const identities = yield* Identity.Service
+    const policy = yield* ModelPolicy.Service
     // Location plugins populate and filter the catalog asynchronously during layer startup.
     const select = Effect.fn("SessionRunnerModel.select")(function* (
       session: SessionSchema.Info,
@@ -126,10 +139,45 @@ const layer = Layer.effect(
       select,
       resolve: Effect.fn("SessionRunnerModel.resolve")(function* (session, available, request) {
         const selected = yield* select(session, available)
-        const ref = Model.Ref.make({
+        const requestedRef = Model.Ref.make({
           providerID: selected.info.providerID,
           id: selected.info.id,
           ...(selected.variant === undefined ? {} : { variant: selected.variant }),
+        })
+        // The model policy owns ordering and the free-only canary. In strict
+        // mode the plan starts at the requested model only when it is
+        // eligible; otherwise it starts at the best eligible free model.
+        // Every attempt re-resolves through here, so the canary below runs
+        // before any request is built, on retries and fallbacks alike.
+        const catalog = yield* available()
+        const plan = yield* policy.plan({
+          sessionID: session.id,
+          kind: request.kind,
+          agent: request.agent,
+          requested: requestedRef,
+          requestedInfo: selected.info,
+          catalog: () => Effect.succeed(catalog),
+          features: request.features,
+        })
+        const current = plan.current ?? plan.candidates[0]
+        if (!current) {
+          const reasons = plan.rejected.slice(0, 10).map((r) => `${r.ref.providerID}/${r.ref.id}: ${r.reason}`)
+          if (plan.rejected.length > 10) reasons.push(`and ${plan.rejected.length - 10} more rejected models`)
+          return yield* new FreeModelsUnavailableError({
+            sessionID: session.id,
+            reasons: reasons.length ? reasons : ["no free model is currently eligible"],
+          })
+        }
+        const candidateVariant =
+          current.variant !== undefined
+            ? Model.VariantID.make(current.variant)
+            : refKeyOf(current.ref.providerID, current.ref.id) === refKeyOf(requestedRef.providerID, requestedRef.id)
+              ? selected.variant
+              : undefined
+        const ref = Model.Ref.make({
+          providerID: Provider.ID.make(current.ref.providerID),
+          id: Model.ID.make(current.ref.id),
+          ...(candidateVariant === undefined ? {} : { variant: candidateVariant }),
         })
         const model = (yield* hooks.trigger("session", "experimental.model.resolve", {
           sessionID: session.id,
@@ -137,12 +185,23 @@ const layer = Layer.effect(
           kind: request.kind,
           model: ref,
         })).model
-        if (model.providerID === ref.providerID && model.id === ref.id && model.variant === ref.variant)
-          return yield* resolver.resolveModel(selected.info, selected.variant)
-        // Same provider only: the model may be hidden from the picker, and its credentials and hooks stay the selection's.
-        const resolved = model.providerID === ref.providerID ? yield* resolver.resolve(model) : undefined
-        if (resolved) return resolved
-        return yield* new ModelUnavailableError({ providerID: model.providerID, modelID: model.id })
+        const inPlan = plan.candidates.some(
+          (c) => c.ref.providerID === model.providerID && c.ref.id === model.id,
+        )
+        // Same provider only, unless the hook picked another candidate already in the plan.
+        if (model.providerID !== ref.providerID && !inPlan)
+          return yield* new ModelUnavailableError({ providerID: model.providerID, modelID: model.id })
+        const variant =
+          model.providerID === ref.providerID && model.id === ref.id ? (model.variant ?? candidateVariant) : model.variant
+        const hookedInfo = catalog.find((m) => m.providerID === model.providerID && m.id === model.id)
+        if (hookedInfo) {
+          yield* policy.assertEligible({ ref: model, model: hookedInfo })
+          return yield* resolver.resolveModel(hookedInfo, variant)
+        }
+        const resolved = yield* resolver.resolve(model)
+        if (!resolved) return yield* new ModelUnavailableError({ providerID: model.providerID, modelID: model.id })
+        yield* policy.assertEligible({ ref: resolved.ref, cost: resolved.cost })
+        return resolved
       }),
     })
   }),
@@ -151,5 +210,5 @@ const layer = Layer.effect(
 export const node = makeLocationNode({
   service: Service,
   layer,
-  deps: [ModelResolver.node, Agent.node, PluginHooks.node, SessionStore.node, Provider.node, Identity.node],
+  deps: [ModelResolver.node, ModelPolicy.node, Agent.node, PluginHooks.node, SessionStore.node, Provider.node, Identity.node],
 })

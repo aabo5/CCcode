@@ -55,6 +55,7 @@ interface Input {
     cause: AIError,
     error: SessionError.Error,
     retry: boolean,
+    outputStarted: boolean,
   ) => Effect.Effect<{ readonly retry: false } | SessionRunnerRetry.Decision>
   readonly recoverContinuation: boolean
   /** A tool whose successful call ends this turn without another model step. */
@@ -351,6 +352,7 @@ export const make = Effect.gen(function* () {
                   llmFailure,
                   llmError,
                   llmFailure.isRetryable || (recorded.outputStarted && isInterruptedStream(llmFailure)),
+                  recorded.outputStarted,
                 ),
               )
             : undefined

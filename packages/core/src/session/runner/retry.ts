@@ -3,10 +3,13 @@ export * as SessionRunnerRetry from "./retry.js"
 import { AIError } from "@opencode/ai/effect"
 import { Agent } from "@opencode/schema/agent"
 import { Model } from "@opencode/schema/model"
+import { Provider } from "@opencode/schema/provider"
 import { SessionError } from "@opencode/schema/session-error"
-import { Clock, Duration, Effect } from "effect"
+import { Clock, Duration, Effect, Option } from "effect"
+import { classifyFailure } from "@cccode/model-policy"
 import { Bus } from "../../bus.js"
 import { ModelRetry } from "../../model-retry.js"
+import { ModelPolicy } from "../../model-policy.js"
 import type { PluginHooks } from "../../plugin/hooks.js"
 import { SessionEvent } from "../event.js"
 import { SessionMessage } from "../message.js"
@@ -19,17 +22,22 @@ interface Input {
   readonly model: Model.Ref
   readonly hook: (event: PluginHooks.Domains["session"]["retry"]) => Effect.Effect<void>
   readonly retry: boolean
+  /** True once the attempt streamed any output; fallback switching is only safe before output. */
+  readonly outputStarted?: boolean
 }
 
 export interface Decision {
   readonly retry: true
   readonly attempt: number
   readonly delay: number
+  /** Next free-model candidate when the policy advanced the plan for this retry. */
+  readonly fallback?: { readonly ref: Model.Ref; readonly reason: string }
 }
 
 export const policy = (sessionID: SessionSchema.ID) =>
   Effect.gen(function* () {
     const decide = yield* ModelRetry.policy
+    const modelPolicy = Option.getOrUndefined(yield* Effect.serviceOption(ModelPolicy.Service))
     return (input: Input) =>
       Effect.gen(function* () {
         const next = yield* decide(input)
@@ -48,7 +56,39 @@ export const policy = (sessionID: SessionSchema.ID) =>
           Number.isFinite(event.decision.delay) && event.decision.delay >= 0
             ? Math.ceil(event.decision.delay)
             : next.delay
-        return { retry: true as const, attempt: next.attempt, delay: normalized }
+        // Free-model fallback: classify the failure, record health, and —
+        // only before any output streamed — advance the session plan to the
+        // next eligible free candidate. The next attempt re-resolves through
+        // SessionRunnerModel, which re-runs the paid canary on the candidate.
+        let fallback: Decision["fallback"]
+        let delay = normalized
+        if (modelPolicy) {
+          const reason = input.cause.reason
+          const failure = classifyFailure({
+            tag: reason._tag,
+            status: reason.http?.status,
+            code: "code" in reason && typeof reason.code === "string" ? reason.code : undefined,
+            message: reason.message,
+            retryAfterMs:
+              "retryAfterMs" in reason && typeof reason.retryAfterMs === "number" ? reason.retryAfterMs : undefined,
+          })
+          if (input.outputStarted) {
+            yield* modelPolicy.recordFailure({ ref: input.model, failure })
+          } else {
+            const advanced = yield* modelPolicy.advance({ sessionID, kind: "primary", failed: input.model, failure })
+            if (advanced) {
+              fallback = {
+                ref: Model.Ref.make({
+                  providerID: Provider.ID.make(advanced.candidate.ref.providerID),
+                  id: Model.ID.make(advanced.candidate.ref.id),
+                }),
+                reason: advanced.reason,
+              }
+              delay = failure.kind === "rate_limit" || failure.kind === "quota" ? 0 : Math.min(normalized, 2_000)
+            }
+          }
+        }
+        return { retry: true as const, attempt: next.attempt, delay, ...(fallback ? { fallback } : {}) }
       })
   })
 

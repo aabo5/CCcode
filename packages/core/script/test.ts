@@ -34,6 +34,8 @@ async function createIsolatedEnv(prefix: string) {
     OPENCODE_CONFIG_DIR: path.join(home, ".config", "opencode"),
     OPENCODE_CONFIG: undefined,
     OPENCODE_CONFIG_CONTENT: undefined,
+    // Baseline fixtures use fake/local models; strict free-only is tested explicitly.
+    CCCODE_FREE_ONLY: "0",
     TMPDIR: temporary,
     ...(process.platform === "win32" ? { USERPROFILE: home, TMP: temporary, TEMP: temporary } : {}),
   }

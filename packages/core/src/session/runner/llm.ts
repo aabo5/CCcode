@@ -2,7 +2,7 @@ export * as SessionRunnerLLM from "./llm.js"
 
 import { Message } from "@opencode/ai/effect"
 import { and, desc, eq, inArray, sql } from "drizzle-orm"
-import { Cause, Effect, Exit, FiberMap, Layer } from "effect"
+import { Cause, Clock, Effect, Exit, FiberMap, Layer } from "effect"
 import { Database } from "../../database/database.js"
 import { Bus } from "../../bus.js"
 import { CodeModeAgents } from "../../codemode/agents.js"
@@ -42,6 +42,7 @@ import { PersistentPty } from "../../persistent-pty/index.js"
 import { ToolOutput } from "../../tool-output.js"
 import { Plugin } from "../../plugin.js"
 import { PluginHooks } from "../../plugin/hooks.js"
+import { ModelPolicy } from "../../model-policy.js"
 
 const MAX_MEDIA_RECOVERIES = 4
 
@@ -76,6 +77,7 @@ const layer = Layer.effect(
     const repl = yield* CodeModeRepl.Service
     const mediaLimits = yield* MediaLimit.Service
     const signatures = yield* ThinkingSignature.Service
+    const modelPolicy = yield* ModelPolicy.Service
     // Title generation starts once input is visible and must not delay model execution.
     const titles = yield* FiberMap.make<SessionSchema.ID, void, never>()
 
@@ -353,6 +355,7 @@ const layer = Layer.effect(
             })),
           )
         const activeCwd = yield* cwd.current(sessionID)
+        const attemptStartedAt = yield* Clock.currentTimeMillis
         const outcome = yield* steps
           .attempt({
             isLocationClosed: lifecycle.isClosed,
@@ -372,7 +375,7 @@ const layer = Layer.effect(
             ...(endsTurnTool === undefined ? {} : { endsTurnTool }),
             ...(stepLimitReached ? { lastStep: true } : {}),
             retryAttempt,
-            retry: (cause, error, proposed) =>
+            retry: (cause, error, proposed, outputStarted) =>
               retry.decide({
                 cause,
                 error,
@@ -380,6 +383,7 @@ const layer = Layer.effect(
                 model: loaded.model.ref,
                 hook: prepared.retry,
                 retry: proposed,
+                outputStarted,
               }),
             recoverContinuation,
             recoverOverflow: Effect.suspend(() =>
@@ -411,6 +415,14 @@ const layer = Layer.effect(
         retryAttempt = undefined
         const completed = yield* SessionStep.Outcome.$match(outcome, {
           Completed: Effect.fnUntraced(function* (outcome) {
+            yield* modelPolicy
+              .noteSuccess({
+                sessionID,
+                kind: "primary",
+                ref: loaded.model.ref,
+                latencyMs: Math.max(0, (yield* Clock.currentTimeMillis) - attemptStartedAt),
+              })
+              .pipe(Effect.ignore)
             // The Session is about to go idle, which leaves the background summary time to finish.
             if (!outcome.needsContinuation)
               yield* compaction.precompute(
@@ -420,6 +432,14 @@ const layer = Layer.effect(
           }),
           Retry: Effect.fnUntraced(function* (outcome) {
             retryAttempt = outcome.decision.attempt
+            if (outcome.decision.fallback) {
+              const next = outcome.decision.fallback.ref
+              yield* bus.publish(SessionEvent.Synthetic, {
+                sessionID,
+                text: `Switched to free model ${next.providerID}/${next.id} (${outcome.decision.fallback.reason}). Conversation history is preserved; no tool calls were repeated.`,
+                description: "Model fallback (free-only)",
+              })
+            }
             yield* retry
               .wait({
                 decision: outcome.decision,
@@ -564,6 +584,7 @@ export const node = makeLocationNode({
     SessionCompaction.node,
     Plugin.node,
     PluginHooks.node,
+    ModelPolicy.node,
     Job.node,
     SessionTitle.node,
     MediaLimit.node,

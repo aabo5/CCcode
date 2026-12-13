@@ -21,6 +21,8 @@ import { Integration } from "./integration.js"
 import { Capabilities, Compatibility, ID, Info, Model, Ref, VariantID } from "./model.js"
 import type { RuntimeInfo } from "./model.js"
 import { Npm } from "@opencode/util/npm"
+import { envValue } from "@opencode/util/brand"
+import { costIsFree } from "@cccode/model-policy"
 import { isRecord } from "@opencode/util/record"
 import { Provider } from "./provider.js"
 import { ProviderPackages } from "./provider-packages.js"
@@ -669,6 +671,16 @@ export const layer = Layer.effect(
         (model) => model.providerID === ref.providerID && model.id === ref.id,
       )
       if (!found) return undefined
+      // Paid-request canary for media/decision models: in strict free-only
+      // mode, only verifiably zero-priced catalog entries may resolve.
+      const freeOnly = !["0", "false", "off", "no"].includes((envValue(process.env, "FREE_ONLY") ?? "true").toLowerCase())
+      if (freeOnly && !costIsFree(found.cost))
+        return yield* new ModelConfigurationError({
+          providerID: found.providerID,
+          modelID: found.id,
+          package: found.package ?? "unknown",
+          detail: "free-only policy: model pricing is not verifiably free",
+        })
       const entrypoint = kind === "transcription" ? transcriptionEntrypoints.get(found.package ?? "") : undefined
       const info = entrypoint ? { ...found, package: entrypoint } : found
       // `@opencode/ai` exports no protocol modules, so a protocol without an entrypoint can't be loaded.
