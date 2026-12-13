@@ -8,8 +8,12 @@ import { chmod, mkdir, rm, utimes } from "node:fs/promises"
 import path from "node:path"
 
 // Packs the built CLI (dist/) into npm tarballs in dist/npm and standalone archives in dist/archives at
-// the repository root. The release workflow signs the macOS and Windows packages and archives afterwards.
+// the repository root. The public distribution is the unscoped `cccode` npm package with unscoped
+// platform packages (`cccode-windows-x64`, `cccode-linux-x64`, ...) as optional dependencies.
+// Only runtime-tested targets are included in the initial release; other built
+// targets stay out of the public package until they pass runtime smoke tests.
 const dir = path.resolve(import.meta.dir, "..")
+const repoRoot = path.resolve(dir, "../..")
 const root = path.join(dir, "dist")
 process.chdir(dir)
 await mkdir(npmDir, { recursive: true })
@@ -17,11 +21,15 @@ await mkdir(archiveDir, { recursive: true })
 
 await packDistribution({
   root,
-  name: pkg.name,
+  name: "cccode",
+  description: "CCcode — the free-model AI coding agent",
   command: "cccode",
   legacyCommands: ["opencode", "cccode2", "opencode2"],
   binary: "cccode",
-  packagePrefix: "@opencode/cli-",
+  packagePrefix: "cccode-",
+  supportedTargets: new Set(["windows-x64", "linux-x64"]),
+  os: ["linux", "win32"],
+  cpu: ["x64"],
   archive: (target) => target.startsWith("linux-"),
 })
 if (existsSync(path.join(root, "node"))) {
@@ -39,17 +47,25 @@ if (existsSync(path.join(root, "node"))) {
 async function packDistribution(input: {
   root: string
   name: string
+  description?: string
   command: string
   legacyCommands?: readonly string[]
   binary: string
   packagePrefix: string
+  supportedTargets?: ReadonlySet<string>
+  os?: readonly string[]
+  cpu?: readonly string[]
   archive: (target: string) => boolean
 }) {
   const binaries: Record<string, string> = {}
+  const directories = new Map<string, string>()
   for (const filepath of new Bun.Glob("*/package.json").scanSync({ cwd: input.root })) {
     const item = await Bun.file(`${input.root}/${filepath}`).json()
     if (!item.name.startsWith(input.packagePrefix)) continue
+    const target = item.name.slice(input.packagePrefix.length)
+    if (input.supportedTargets && !input.supportedTargets.has(target)) continue
     binaries[item.name] = item.version
+    directories.set(item.name, path.dirname(filepath))
   }
   console.log(input.name, "binaries", binaries)
   const versions = new Set(Object.values(binaries))
@@ -60,6 +76,13 @@ async function packDistribution(input: {
 
   await $`mkdir -p ${input.root}/${input.name}/bin`
   await $`cp ./script/postinstall.mjs ${input.root}/${input.name}/postinstall.mjs`
+  // Every published tarball ships the license texts its binary is distributed under.
+  await $`cp ${path.join(repoRoot, "LICENSE")} ${input.root}/${input.name}/LICENSE`
+  await $`cp ${path.join(repoRoot, "THIRD_PARTY_NOTICES.md")} ${input.root}/${input.name}/THIRD_PARTY_NOTICES.md`
+  if (existsSync(path.join(dir, "npm-readme.md")))
+    await $`cp ./npm-readme.md ${input.root}/${input.name}/README.md`
+  for (const directory of directories.values())
+    await $`cp ${path.join(repoRoot, "LICENSE")} ${path.join(input.root, directory, "LICENSE")}`
   await Bun.file(`${input.root}/${input.name}/bin/${input.command}.exe`).write(
     [
       `echo "Error: ${input.name}'s postinstall script was not run." >&2`,
@@ -81,10 +104,10 @@ async function packDistribution(input: {
         ...(input.command !== input.binary ? { cccodeSourceBinary: input.binary } : {}),
         scripts: { postinstall: "node ./postinstall.mjs" },
         version,
+        ...(input.description ? { description: input.description } : {}),
         license: pkg.license,
-        repository: { type: "git", url: "git+https://github.com/anomalyco/opencode.git" },
-        os: ["darwin", "linux", "win32"],
-        cpu: ["arm64", "x64"],
+        os: input.os ?? ["darwin", "linux", "win32"],
+        cpu: input.cpu ?? ["arm64", "x64"],
         optionalDependencies: binaries,
       },
       null,
@@ -92,18 +115,16 @@ async function packDistribution(input: {
     ),
   )
 
-  await Promise.all(Object.keys(binaries).map((name) => pack(`${input.root}/${name.replace("@opencode/", "")}`)))
+  await Promise.all(
+    Object.keys(binaries).map((name) => pack(path.join(input.root, directories.get(name)!))),
+  )
   await pack(`${input.root}/${input.name}`)
   await Promise.all(
     Object.keys(binaries)
       .map((name) => name.slice(input.packagePrefix.length))
       .filter(input.archive)
       .map((target) =>
-        archive(
-          path.join(input.root, `${input.packagePrefix.replace("@opencode/", "")}${target}`, "bin"),
-          target,
-          input.binary,
-        ),
+        archive(path.join(input.root, directories.get(`${input.packagePrefix}${target}`)!, "bin"), target, input.binary),
       ),
   )
 }

@@ -27,7 +27,12 @@ const sourceBinary = platform === "windows" ? `${sourceCommand}.exe` : sourceCom
 const targetBinary = path.resolve(directory, packageJson.bin[command])
 const dependencies = packageJson.optionalDependencies ?? {}
 const base = Object.keys(dependencies).find((name) => name.endsWith(`-${platform}-${arch}`))
-if (!base) throw new Error(`CCcode does not provide a binary for ${platform}-${arch}`)
+if (!base)
+  throw new Error(
+    `CCcode does not provide a binary for ${platform}-${arch}. ` +
+      `Supported platforms: ${Object.keys(dependencies).join(", ")}. ` +
+      `Install CCcode with "npm install -g cccode" on a supported platform (Windows x64 or Linux x64/glibc).`,
+  )
 
 function supportsAvx2() {
   if (arch !== "x64") return false
@@ -108,20 +113,48 @@ function packageNames() {
   return [...names, ...emulated].filter((name) => dependencies[name])
 }
 
-function copyBinary(source) {
+// Stage the candidate next to the target, verify it, then swap it into place.
+// An interrupted install never leaves a truncated binary at the target path,
+// and an existing installation stays intact until the replacement is verified.
+function stageBinary(source) {
   if (!fs.existsSync(source)) throw new Error(`Binary not found at ${source}`)
   fs.mkdirSync(path.dirname(targetBinary), { recursive: true })
-  if (fs.existsSync(targetBinary)) {
-    try {
-      fs.unlinkSync(targetBinary)
-    } catch {}
-  }
+  const temp = `${targetBinary}.tmp-${process.pid}`
   try {
-    fs.linkSync(source, targetBinary)
+    fs.unlinkSync(temp)
+  } catch {}
+  try {
+    fs.linkSync(source, temp)
   } catch {
-    fs.copyFileSync(source, targetBinary)
+    fs.copyFileSync(source, temp)
   }
-  fs.chmodSync(targetBinary, 0o755)
+  fs.chmodSync(temp, 0o755)
+  return temp
+}
+
+function replaceTarget(temp) {
+  try {
+    fs.renameSync(temp, targetBinary)
+    return
+  } catch {}
+  // Windows cannot replace a file that is open elsewhere; remove, then move.
+  try {
+    fs.unlinkSync(targetBinary)
+  } catch {}
+  fs.renameSync(temp, targetBinary)
+}
+
+function installBinary(source) {
+  const temp = stageBinary(source)
+  try {
+    if (!verifyBinaryFile(temp)) throw new Error(`Staged binary at ${temp} cannot run on this system`)
+    replaceTarget(temp)
+  } catch (error) {
+    try {
+      fs.unlinkSync(temp)
+    } catch {}
+    throw error
+  }
 }
 
 function resolveBinary(name) {
@@ -134,7 +167,7 @@ function resolveBinary(name) {
 }
 
 function installPackage(name) {
-  const temp = fs.mkdtempSync(path.join(os.tmpdir(), "opencode-install-"))
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), "cccode-install-"))
   try {
     const result = childProcess.spawnSync(
       npm[0],
@@ -153,23 +186,23 @@ function installPackage(name) {
       { stdio: "inherit", windowsHide: true },
     )
     if (result.status !== 0) return false
-    copyBinary(path.join(temp, "node_modules", name, "bin", sourceBinary))
+    installBinary(path.join(temp, "node_modules", name, "bin", sourceBinary))
     return true
   } finally {
     fs.rmSync(temp, { recursive: true, force: true })
   }
 }
 
-function verifyBinary() {
+function verifyBinaryFile(file) {
   return (
-    childProcess.spawnSync(targetBinary, ["--version"], {
+    childProcess.spawnSync(file, ["--version"], {
       stdio: "ignore",
       windowsHide: true,
     }).status === 0
   )
 }
 
-// Bun, which runs OpenCode, cannot start without these, so every binary would crash with "Illegal instruction".
+// Bun, which runs CCcode, cannot start without these, so every binary would crash with "Illegal instruction".
 function missingCpuFeatures() {
   if (arch !== "x64") return
   if (platform === "linux") {
@@ -194,20 +227,20 @@ function main() {
   const missing = missingCpuFeatures()
   if (missing)
     throw new Error(
-      `This CPU is not supported: OpenCode needs an x86-64 CPU with ${missing}. See https://opencode.ai/docs/troubleshooting#illegal-instruction-at-startup`,
+      `This CPU is not supported: CCcode needs an x86-64 CPU with ${missing} (the binary would crash with an illegal instruction otherwise).`,
     )
   const names = packageNames()
   for (const name of names) {
     try {
-      copyBinary(resolveBinary(name))
-      if (verifyBinary()) return
+      installBinary(resolveBinary(name))
+      return
     } catch {
-      if (installPackage(name) && verifyBinary()) return
+      if (installPackage(name)) return
     }
   }
 
   throw new Error(
-    `Failed to install OpenCode. Try manually installing ${names.map((name) => JSON.stringify(name)).join(" or ")}.`,
+    `Failed to install CCcode. Try manually installing ${names.map((name) => JSON.stringify(name)).join(" or ")}.`,
   )
 }
 

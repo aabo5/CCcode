@@ -1,6 +1,6 @@
 import { Global } from "@opencode/util/global"
 import { AppProcess } from "@opencode/util/process"
-import { allConfigNames, legacySlug, slug, updateFeedURL } from "@opencode/util/brand"
+import { allConfigNames, envValue, legacySlug, slug, updateFeedURL } from "@opencode/util/brand"
 import { EffectFlock } from "@opencode/util/effect-flock"
 import { OPENCODE_ARTIFACT, OPENCODE_CHANNEL, OPENCODE_LOCAL, OPENCODE_VERSION } from "../version"
 import { Context, Duration, Effect, FileSystem, Layer, Option, Ref, Schema } from "effect"
@@ -10,7 +10,13 @@ import path from "node:path"
 import { stripVTControlCharacters } from "node:util"
 import { RetainedImage } from "./retained-image"
 import { action, parseReleaseVersion, type Policy } from "./updater-action"
-import { parseChecksumSidecar, sha256Hex, validateReleaseMetadata, verifyChecksum } from "./update-verify"
+import {
+  parseChecksumSidecar,
+  sha256Hex,
+  validateReleaseMetadata,
+  verifyChecksum,
+  verifyEd25519Signature,
+} from "./update-verify"
 import { errorMessage } from "../util/error"
 
 export const methods = ["curl", "npm", "pnpm", "bun", "yarn", "vp", "brew", "winget"] as const
@@ -157,7 +163,9 @@ const make = Effect.gen(function* () {
       .readFileString(path.join(directory, "package.json"))
       .pipe(Effect.flatMap((text) => Effect.try(() => JSON.parse(text))))
     // Source invocations run inside Bun or Node, which may themselves be npm packages.
-    if (!/^@opencode(?:-ai)?\/cli(?:-node)?$/.test(manifest.name)) return
+    // The published `cccode` package is unscoped; `@cccode/cli` and the legacy
+    // `@opencode/cli` spellings cover scoped/source installs.
+    if (!/^(cccode|@cccode\/cli(?:-node)?|@opencode(?:-ai)?\/cli(?:-node)?)$/.test(manifest.name)) return
     if (Object.values(manifest.bin ?? {}).some((bin) => path.resolve(directory, bin) === executable))
       return manifest.name
   }).pipe(Effect.orElseSucceed(() => undefined))
@@ -354,7 +362,7 @@ const make = Effect.gen(function* () {
           retry: "Try again in a few minutes.",
         }),
       )
-    const data: { version?: string; metadata?: { package?: string }; versions?: { stable?: string } } =
+    const data: { version?: string; metadata?: { package?: string; signature?: string }; versions?: { stable?: string } } =
       yield* Effect.tryPromise({
         try: () => response.json(),
         catch: (cause) =>
@@ -379,7 +387,13 @@ const make = Effect.gen(function* () {
       )
     // Stage 7: never act on unverified release metadata — the package must
     // be a CCcode distribution package and the version must not regress.
-    const validation = validateReleaseMetadata({ version, packageName, currentVersion: OPENCODE_VERSION })
+    const validation = validateReleaseMetadata({
+      version,
+      packageName,
+      currentVersion: OPENCODE_VERSION,
+      signature: data.metadata?.signature,
+      publicKey: envValue(process.env, "UPDATE_PUBLIC_KEY"),
+    })
     if (!validation.ok)
       return yield* Effect.fail(
         new UpgradeError({
@@ -566,6 +580,27 @@ const make = Effect.gen(function* () {
                 retry: "Configure a trusted CCcode update feed that publishes install.sha256, then run cccode upgrade again.",
               }),
             )
+          // When an update public key is configured the sidecar itself must be
+          // signed; a checksum an attacker can rewrite proves nothing alone.
+          const updatePublicKey = envValue(process.env, "UPDATE_PUBLIC_KEY")
+          if (updatePublicKey) {
+            const signature = yield* Effect.promise(async () => {
+              try {
+                const response = await fetch(`${feed}/v2/install.sha256.sig`, { signal: AbortSignal.timeout(10_000) })
+                return response.ok ? (await response.text()).trim() : undefined
+              } catch {
+                return undefined
+              }
+            })
+            if (!signature || !verifyEd25519Signature(expected, signature, updatePublicKey))
+              return yield* Effect.fail(
+                new UpgradeError({
+                  title: "Could not verify the CCcode installer",
+                  detail: "The update feed did not publish a valid signature for the installer checksum (install.sha256.sig).",
+                  retry: "Configure a trusted CCcode update feed that signs install.sha256, then run cccode upgrade again.",
+                }),
+              )
+          }
           const installerBytes = yield* Effect.promise(() => Bun.file(installer).arrayBuffer())
           if (!verifyChecksum(new Uint8Array(installerBytes), expected))
             return yield* Effect.fail(

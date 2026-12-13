@@ -9,8 +9,17 @@
  *    a downgrade from the running version,
  *  - curl installers must match the SHA-256 sidecar (`install.sha256`)
  *    published by the feed; a missing or mismatching sidecar aborts.
+ *  - when an Ed25519 update public key is configured
+ *    (`CCCODE_UPDATE_PUBLIC_KEY`, base64 SPKI DER), release metadata and
+ *    the installer sidecar must additionally carry valid signatures;
+ *    a checksum alone is not trusted when verification is configured,
+ *    because an attacker who can rewrite the feed can rewrite both.
+ *    The signed metadata message is `<package>@<version>` and the signed
+ *    sidecar message is the lowercase SHA-256 hex digest; signatures are
+ *    raw Ed25519 over those UTF-8 bytes, base64-encoded. Operators sign
+ *    with any Ed25519 tool, e.g. `openssl pkeyutl -sign -rawin`.
  */
-import { createHash, timingSafeEqual } from "node:crypto"
+import { createHash, createPublicKey, timingSafeEqual, verify } from "node:crypto"
 import { parseReleaseVersion } from "./updater-action"
 
 export function parseVersionParts(input: string): [number, number, number] | undefined {
@@ -51,12 +60,30 @@ export function compareVersions(a: string, b: string): number | undefined {
   return 0
 }
 
-const ALLOWED_PACKAGE = /^(@cccode\/|@opencode\/cli($|-))/ 
+const ALLOWED_PACKAGE =
+  /^(@cccode\/|cccode($|-(linux|windows|darwin)-(x64|arm64)(-(baseline|musl|baseline-musl))?$)|@opencode\/cli($|-))/
 
 export interface ReleaseMetadataInput {
   readonly version: string
   readonly packageName: string
   readonly currentVersion: string
+  /** Base64 raw Ed25519 signature over `${packageName}@${version}`. */
+  readonly signature?: string
+  /** Base64 SPKI DER Ed25519 public key. When set, `signature` is required and must verify. */
+  readonly publicKey?: string
+}
+
+export function releaseSignatureMessage(packageName: string, version: string): string {
+  return `${packageName}@${version}`
+}
+
+export function verifyEd25519Signature(message: string, signatureBase64: string, publicKeyBase64: string): boolean {
+  try {
+    const key = createPublicKey({ key: Buffer.from(publicKeyBase64, "base64"), format: "der", type: "spki" })
+    return verify(null, Buffer.from(message, "utf8"), key, Buffer.from(signatureBase64.trim(), "base64"))
+  } catch {
+    return false
+  }
 }
 
 export type ReleaseValidation = { ok: true } | { ok: false; reason: string }
@@ -75,6 +102,12 @@ export function validateReleaseMetadata(input: ReleaseMetadataInput): ReleaseVal
       ok: false,
       reason: `release version ${input.version} is older than the running version ${input.currentVersion} (downgrade refused)`,
     }
+  if (input.publicKey) {
+    if (!input.signature)
+      return { ok: false, reason: "release metadata carries no signature, but CCCODE_UPDATE_PUBLIC_KEY is configured" }
+    if (!verifyEd25519Signature(releaseSignatureMessage(input.packageName, input.version), input.signature, input.publicKey))
+      return { ok: false, reason: "release metadata signature does not verify against CCCODE_UPDATE_PUBLIC_KEY" }
+  }
   return { ok: true }
 }
 

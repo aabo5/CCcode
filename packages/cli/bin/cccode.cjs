@@ -38,7 +38,11 @@ const sourceCommand = nodeBuild ? "cccode2-node" : "cccode"
 const cached = path.join(scriptDir, `.${command}`)
 const platform = { darwin: "darwin", linux: "linux", win32: "windows" }[os.platform()] || os.platform()
 const arch = { x64: "x64", arm64: "arm64", arm: "arm" }[os.arch()] || os.arch()
-const base = `@opencode/cli${nodeBuild ? "-node" : ""}-` + platform + "-" + arch
+// Published `cccode` platform packages are unscoped (`cccode-<platform>-<arch>`);
+// the legacy scoped names remain as fallbacks for older installs.
+const bases = nodeBuild
+  ? [`@opencode/cli-node-${platform}-${arch}`]
+  : [`cccode-${platform}-${arch}`, `@opencode/cli-${platform}-${arch}`]
 const binary = platform === "windows" ? `${sourceCommand}.exe` : sourceCommand
 
 function supportsAvx2() {
@@ -80,7 +84,7 @@ function supportsAvx2() {
   return false
 }
 
-const names = (() => {
+function candidates(base) {
   if (nodeBuild) return [base]
   const baseline = arch === "x64" && !supportsAvx2()
   if (platform === "linux") {
@@ -106,7 +110,9 @@ const names = (() => {
       : [base, `${base}-musl`]
   }
   return arch === "x64" ? (baseline ? [`${base}-baseline`, base] : [base, `${base}-baseline`]) : [base]
-})()
+}
+
+const names = [...new Set(bases.flatMap(candidates))]
 
 function findBinary(startDir) {
   let current = startDir

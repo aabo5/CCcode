@@ -154,8 +154,11 @@ const shellConfigs = Effect.fnUntraced(function* (home: string) {
 function cleanShellConfig(content: string) {
   const lines = content.split("\n")
   const entry = (line: string) =>
-    /^(?:export PATH=|fish_add_path\s)/.test(line.trim()) && line.includes(".opencode/bin")
+    /^(?:export PATH=|fish_add_path\s)/.test(line.trim()) && (line.includes(".cccode/bin") || line.includes(".opencode/bin"))
   return lines
-    .filter((line, index) => !entry(line) && !(line.trim() === "# opencode" && entry(lines[index + 1] ?? "")))
+    .filter(
+      (line, index) =>
+        !entry(line) && !((line.trim() === "# cccode" || line.trim() === "# opencode") && entry(lines[index + 1] ?? "")),
+    )
     .join("\n")
 }

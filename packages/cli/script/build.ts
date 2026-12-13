@@ -258,14 +258,17 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
   verifySimulationGraph(simulationInputs)
   await NativeArch.verify(path.join(outdir, name, "bin", item.os === "win32" ? `${binary}.exe` : binary), item.arch)
 
+  // Distribution package names are the unscoped CCcode platform packages
+  // (e.g. `cccode-windows-x64`), matching the public `cccode` npm package's
+  // optionalDependencies. The directory keeps the upstream `cli-*` name.
   await Bun.write(
     path.join(outdir, name, "package.json"),
     JSON.stringify(
       {
-        name: `@opencode/${name}`,
+        name: target,
         version: Script.version,
+        description: `CCcode CLI binary for ${item.os}-${item.arch}${item.avx2 === false ? "-baseline" : ""}${item.abi ? `-${item.abi}` : ""}`,
         license: "MIT",
-        repository: { type: "git", url: "git+https://github.com/anomalyco/opencode.git" },
         os: [item.os],
         cpu: [item.arch],
       },

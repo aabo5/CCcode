@@ -7,6 +7,7 @@ import { expect, spyOn, test } from "bun:test"
 import { Effect, FileSystem, Layer, PlatformError, Stream } from "effect"
 import { ChildProcessSpawner } from "effect/process"
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
+import { createHash } from "node:crypto"
 import path from "node:path"
 import { Updater } from "../src/services/updater"
 import { testEffect } from "../../core/test/lib/effect"
@@ -51,6 +52,9 @@ function fixture(
         JSON.stringify({ name, bin: { opencode: "bin/opencode" } }),
       )
     const requests: string[] = []
+    // The curl download stub writes these bytes; the feed mock signs them with a
+    // matching SHA-256 sidecar so the Stage 7 sidecar verification can pass.
+    const installerBytes = "cccode-test-installer"
     // The updater uses global fetch; scope this replacement to each install test.
     // Stage 1: CCcode update checks fail closed without a configured feed, so
     // point the brand feed at the mocked fetch for the duration of the test.
@@ -64,6 +68,8 @@ function fixture(
               const url = input instanceof Request ? input.url : input.toString()
               requests.push(url)
               if (new URL(url).hostname === "formulae.brew.sh") return Response.json({ versions: { stable: "2.0.21" } })
+              if (url.endsWith("/v2/install.sha256"))
+                return new Response(`${createHash("sha256").update(installerBytes).digest("hex")}  install\n`)
               return Response.json({ version: "2.3.4", metadata: { package: releasePackage } })
             },
             { preconnect: fetch.preconnect },
@@ -137,6 +143,7 @@ function fixture(
                 ? { stdout: Buffer.from(`${path.join(git, "mingw64", "libexec", "git-core")}\n`) }
                 : respond({ command: command.command, args })
               if (result.error) return Effect.fail(result.error)
+              if (command.command === "curl" && (result.exitCode ?? 0) === 0) writeFileSync(args[2]!, installerBytes)
               // Successful installs replace the running copy, which the updater verifies afterwards.
               const installed = args.find((arg) => arg.startsWith(`${name}@`))?.slice(name.length + 1)
               if (!formula && !executableOverride && installed && (result.exitCode ?? 0) === 0)
@@ -335,6 +342,16 @@ it.live("vp force-installs a renamed V2 package that replaces the existing binar
   }),
 )
 
+it.live("detects and upgrades the published unscoped cccode npm package", () =>
+  Effect.gen(function* () {
+    const test = yield* fixture(() => ({}), "cccode")
+    yield* test.updater.upgrade("npm", "v2.3.4")
+    expect(test.commands).toEqual([
+      ["npm", "install", "--global", ...test.prefixArgs, "--allow-scripts=cccode", "--force", "cccode@2.3.4"],
+    ])
+  }),
+)
+
 it.live("vp removes the package from its managed global store", () =>
   Effect.gen(function* () {
     const test = yield* fixture()
@@ -483,14 +500,17 @@ it.live("Homebrew Core installs are refused for CCcode instead of upgrading the 
   Effect.gen(function* () {
     const test = yield* fixture(() => ({}), "@opencode/cli", false, "anomalyco/tap/opencode-v2", "opencode")
     expect(yield* test.updater.method()).toBe("brew")
-    // Version checks resolve through the configured CCcode feed...
-    expect(yield* test.updater.latest()).toBe("2.3.4")
-    // ...but upgrading the legacy Core formula install is refused.
+    // Version checks resolve through the configured CCcode feed, whose tap
+    // package metadata is not a CCcode distribution package and is refused...
+    const latest = yield* test.updater.latest().pipe(Effect.flip)
+    expect(latest.message).toContain("cannot trust")
+    // ...and upgrading the legacy Core formula install is refused outright.
     const error = yield* test.updater.upgrade("brew", "2.3.4").pipe(Effect.flip)
     expect(error.message).toContain("not published as the Homebrew Core `opencode` formula")
     expect(test.commands).toEqual([])
-    // An explicitly selected method keeps its own release source.
-    expect(yield* test.updater.latest("npm")).toBe("2.3.4")
+    // An explicitly selected method keeps its own release source (also refused here).
+    const npmLatest = yield* test.updater.latest("npm").pipe(Effect.flip)
+    expect(npmLatest.message).toContain("cannot trust")
     expect(test.requests).toEqual([
       "https://updates.example.com/update/api/local/cli/homebrew?current=local",
       "https://updates.example.com/update/api/local/cli/npm?current=local",
@@ -498,13 +518,18 @@ it.live("Homebrew Core installs are refused for CCcode instead of upgrading the 
   }),
 )
 ;["opencode-v2", "opencode-beta"].forEach((formula) => {
-  it.live(`Homebrew tap installs of ${formula} use the published tap formula`, () =>
+  it.live(`Homebrew tap installs of ${formula} are refused for CCcode`, () =>
     Effect.gen(function* () {
       const test = yield* fixture(() => ({}), "@opencode/cli", false, `anomalyco/tap/${formula}`, formula)
       expect(yield* test.updater.method()).toBe("brew")
-      expect(yield* test.updater.latest()).toBe("2.3.4")
-      yield* test.updater.upgrade("brew", "2.3.4")
-      expect(test.commands).toEqual([["brew", "upgrade", `anomalyco/tap/${formula}`]])
+      // The tap formula is an upstream OpenCode package; upgrading it would
+      // replace CCcode with OpenCode, so release metadata naming it is refused
+      // before any brew command runs.
+      const latest = yield* test.updater.latest().pipe(Effect.flip)
+      expect(latest.message).toContain("cannot trust")
+      const error = yield* test.updater.upgrade("brew", "2.3.4").pipe(Effect.flip)
+      expect(error.message).toContain("cannot trust")
+      expect(test.commands).toEqual([])
       expect(test.requests).toEqual([
         "https://updates.example.com/update/api/local/cli/homebrew?current=local",
         "https://updates.example.com/update/api/local/cli/homebrew?current=local",
@@ -696,7 +721,7 @@ windows("windows leaves a source checkout's runtime alone", () =>
     const test = yield* fixture(() => {
       expect(links(layout.cache)).toEqual([])
       return {}
-    }, "not-opencode")
+    }, "not-opencode", false, "@opencode/cli")
     layout.cache = test.global.cache
     yield* test.updater.upgrade("bun", "2.3.4")
     expect(test.commands).toHaveLength(1)
