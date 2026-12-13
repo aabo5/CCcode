@@ -1,0 +1,24 @@
+{
+  "product": "CCcode",
+  "stage": 0,
+  "baseline": {
+    "name": "OpenCode",
+    "version": "2.5.1",
+    "commit": "1bd6c99484c787138ee5055d111d6cd1f4b83e9e",
+    "branch": "dev",
+    "remote": "https://github.com/anomalyco/opencode.git",
+    "license": "MIT",
+    "rollbackTag": "cccode-baseline-2.5.1"
+  },
+  "development": {
+    "branch": "cccode-stage-0",
+    "cloneSource": "research/opencode (local, read-only)",
+    "push": "disabled in Stage 0 (upstream/research push URLs set to no-push://disabled-stage0)"
+  },
+  "syncPolicy": [
+    "Keep upstream history; do not rewrite",
+    "Record upstream tag/commit here before every sync",
+    "Run bun run check and package tests after every sync",
+    "Never merge upstream automatically"
+  ]
+}

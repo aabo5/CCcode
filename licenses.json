@@ -1,0 +1,87 @@
+{
+  "generatedFor": "CCcode Stage 0 component register",
+  "note": "Stage 0 tree contains only the OpenCode baseline. Future components must flip to included only with their full license text vendored and a passing SBOM check.",
+  "components": [
+    {
+      "name": "opencode",
+      "version": "2.5.1",
+      "commit": "1bd6c99484c787138ee5055d111d6cd1f4b83e9e",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2025 opencode",
+      "disposition": "included-engine",
+      "stage0Status": "present-in-tree"
+    },
+    {
+      "name": "checkpoint-orchestrator",
+      "version": "2.0.0",
+      "commit": "26becb2c8237001ddb341347d0582b9e318e1d4d",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Evan",
+      "disposition": "approved-for-port-stage-3",
+      "stage0Status": "not-copied"
+    },
+    {
+      "name": "opencode-ensemble",
+      "version": "0.21.5",
+      "commit": "f52c2afa305777b43026b1cdbc04502defa1a7fd",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 opencode-ensemble contributors",
+      "disposition": "approved-for-port-stage-4-v2-only",
+      "stage0Status": "not-copied"
+    },
+    {
+      "name": "opencode-background-tasks",
+      "version": "0.3.0",
+      "commit": "122738a987e9159e9eb2f8aece5d2dd884616c1d",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 PrismKitty",
+      "disposition": "approved-for-port-stage-5-tui-source-only",
+      "stage0Status": "not-copied"
+    },
+    {
+      "name": "opencode-resume-checkpoint",
+      "version": "0.1.0",
+      "commit": "83245f419f77bc26bdaef991f54b71a13fc58471",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 engida32",
+      "disposition": "ideas-only",
+      "stage0Status": "not-copied"
+    },
+    {
+      "name": "opencode-agent-memory",
+      "version": "2.6.0",
+      "commit": "fa796e046f4f908434963083a1f62cd5f0f9d9ef",
+      "license": "MIT (asserted in repo)",
+      "copyright": "Copyright (c) 2025 Josh Thomas (LICENSE); README credits Joshua David Thomas, maintained by Angelo Pantano",
+      "disposition": "blocked-provenance-no-copy",
+      "stage0Status": "not-copied"
+    },
+    {
+      "name": "opencode-model-router",
+      "version": "1.0.0",
+      "commit": "38679b61f0752c1f5d04afb2cc192929bbb9aec0",
+      "license": "none",
+      "copyright": "unknown (no license file)",
+      "disposition": "blocked-no-license-clean-room-ideas-only",
+      "stage0Status": "not-copied"
+    },
+    {
+      "name": "oh-my-openagent",
+      "version": "5.1.107",
+      "commit": "1ec5efbae71ee291ce3cbf7e7505c092787a3805",
+      "license": "SUL-1.0",
+      "copyright": "code-yeongyu / oh-my-openagent contributors",
+      "disposition": "blocked-sul-do-not-copy",
+      "stage0Status": "not-copied"
+    },
+    {
+      "name": "Zoo-Code",
+      "version": "roo-code fork",
+      "commit": "18e05e1337c7aa9e08604f5694e465c5d8b61fa7",
+      "license": "Apache-2.0",
+      "copyright": "Zoo Code / Roo Code contributors",
+      "disposition": "rejected-architecture-not-included",
+      "stage0Status": "not-copied"
+    }
+  ]
+}

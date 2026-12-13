@@ -1,0 +1,68 @@
+name: cccode-check
+
+# Stage 0 governance workflow. Mirrors the baseline `check`/`check-test`
+# split for the CCcode branch: lint + official-tsc typecheck, then unit
+# tests for the frozen baseline packages. Hosted runs start only after a
+# push is approved; Stage 0 results were produced by running the same
+# commands locally (see docs/cccode/STAGE0.md).
+
+on:
+  push:
+    branches: [cccode-stage-0]
+  pull_request:
+    branches: [cccode-stage-0, dev]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ format('{0}-{1}', github.workflow, github.ref) }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: lint + typecheck (tsc)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - name: Setup Bun (installs dependencies)
+        uses: ./.github/actions/setup-bun
+
+      - name: Lint
+        run: bun run lint
+
+      # CI keeps the official TypeScript compiler as the source of truth;
+      # local development uses `bun run check` (bun check).
+      - name: Typecheck (TypeScript 7.1)
+        run: bun run typecheck:tsc
+
+  unit:
+    name: unit (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - name: Setup Bun (installs dependencies)
+        uses: ./.github/actions/setup-bun
+
+      - name: Configure git identity
+        run: |
+          git config --global user.email "bot@opencode.ai"
+          git config --global user.name "opencode"
+
+      - name: Run baseline unit tests (core, server, cli, tui)
+        timeout-minutes: 30
+        env:
+          OPENCODE_EXPERIMENTAL_DISABLE_FILEWATCHER: ${{ runner.os == 'Windows' && 'true' || 'false' }}
+        run: bun turbo test --filter=@opencode/core --filter=@opencode/server --filter=@opencode/cli --filter=@opencode/tui --concurrency=3
