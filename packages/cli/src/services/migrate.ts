@@ -1,4 +1,4 @@
-import { copyFile, lstat, mkdir, readdir, rename, unlink } from "node:fs/promises"
+import { copyFile, link, lstat, mkdir, readdir, rename, unlink } from "node:fs/promises"
 import { randomUUID } from "node:crypto"
 import path from "node:path"
 import { legacySibling } from "@opencode/util/brand"
@@ -108,7 +108,22 @@ async function migratePair(pair: MigrationPair, errors: MigrationResult["errors"
       try {
         await mkdir(destination, { recursive: true })
         await copyFile(from, temp)
-        await rename(temp, to)
+        // Land the file with link(2) semantics: it fails atomically with
+        // EEXIST instead of overwriting when the destination appeared
+        // after the exists check above (concurrent run), which keeps the
+        // never-overwrite guarantee true rather than check-then-act.
+        // Filesystems without hardlinks fall back to rename.
+        try {
+          await link(temp, to)
+          await unlink(temp)
+        } catch (cause) {
+          if ((cause as NodeJS.ErrnoException).code === "EEXIST") {
+            result.skippedExisting++
+            await unlink(temp).catch(() => undefined)
+            continue
+          }
+          await rename(temp, to)
+        }
         const stat = await lstat(to)
         result.copied++
         result.bytes += stat.size
