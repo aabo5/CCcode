@@ -249,6 +249,7 @@
       "dependencies": {
         "@ai-sdk/provider": "3.0.19",
         "@cccode/model-policy": "workspace:*",
+        "@cccode/team": "workspace:*",
         "@effect/platform-node": "catalog:",
         "@effect/platform-node-shared": "catalog:",
         "@effect/sql-sqlite-bun": "catalog:",
