@@ -10,6 +10,7 @@ import path from "node:path"
 import { stripVTControlCharacters } from "node:util"
 import { RetainedImage } from "./retained-image"
 import { action, parseReleaseVersion, type Policy } from "./updater-action"
+import { parseChecksumSidecar, sha256Hex, validateReleaseMetadata, verifyChecksum } from "./update-verify"
 import { errorMessage } from "../util/error"
 
 export const methods = ["curl", "npm", "pnpm", "bun", "yarn", "vp", "brew", "winget"] as const
@@ -376,6 +377,17 @@ const make = Effect.gen(function* () {
           retry: "Try again in a few minutes.",
         }),
       )
+    // Stage 7: never act on unverified release metadata — the package must
+    // be a CCcode distribution package and the version must not regress.
+    const validation = validateReleaseMetadata({ version, packageName, currentVersion: OPENCODE_VERSION })
+    if (!validation.ok)
+      return yield* Effect.fail(
+        new UpgradeError({
+          title: "Could not read the CCcode update information",
+          detail: `The update service returned release information CCcode cannot trust: ${validation.reason}`,
+          retry: "Configure a trusted CCcode update feed (CCCODE_UPDATE_URL), then run cccode upgrade again.",
+        }),
+      )
     return { package: packageName, version }
   })
 
@@ -534,6 +546,35 @@ const make = Effect.gen(function* () {
             title: "Could not download the CCcode installer",
             retry: "Check your network, then run cccode upgrade again.",
           })
+          // Stage 7: verify the downloaded installer against the feed's
+          // SHA-256 sidecar before executing it. Missing/mismatching
+          // checksums abort the upgrade (fail closed).
+          const sidecar = yield* Effect.promise(async () => {
+            try {
+              const response = await fetch(`${feed}/v2/install.sha256`, { signal: AbortSignal.timeout(10_000) })
+              return response.ok ? await response.text() : undefined
+            } catch {
+              return undefined
+            }
+          })
+          const expected = sidecar ? parseChecksumSidecar(sidecar) : undefined
+          if (!expected)
+            return yield* Effect.fail(
+              new UpgradeError({
+                title: "Could not verify the CCcode installer",
+                detail: "The update feed did not publish a SHA-256 checksum for the installer.",
+                retry: "Configure a trusted CCcode update feed that publishes install.sha256, then run cccode upgrade again.",
+              }),
+            )
+          const installerBytes = yield* Effect.promise(() => Bun.file(installer).arrayBuffer())
+          if (!verifyChecksum(new Uint8Array(installerBytes), expected))
+            return yield* Effect.fail(
+              new UpgradeError({
+                title: "Could not verify the CCcode installer",
+                detail: `Downloaded installer checksum (${sha256Hex(new Uint8Array(installerBytes))}) does not match the feed checksum (${expected}).`,
+                retry: "Do not run the downloaded installer. Check your network/feed, then run cccode upgrade again.",
+              }),
+            )
           return yield* retaining(
             method,
             runUpgrade({
