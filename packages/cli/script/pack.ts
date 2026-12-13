@@ -181,5 +181,8 @@ async function writeDeterministicTarGz(source: string, name: string, output: str
     if (padding.length) yield padding
     yield Buffer.alloc(1024)
   }
-  await pipeline(Readable.from(contents()), createGzip({ mtime: 0 }), createWriteStream(output))
+  // Node's zlib accepts `mtime` at runtime (verified zero in the gzip header)
+  // but this repo's @types/node version does not declare it yet.
+  const gzipOptions = { mtime: 0 } as unknown as Parameters<typeof createGzip>[0]
+  await pipeline(Readable.from(contents()), createGzip(gzipOptions), createWriteStream(output))
 }
