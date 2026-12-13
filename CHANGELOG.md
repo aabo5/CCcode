@@ -2,6 +2,40 @@
 
 Release notes for OpenCode V2, newest first.
 
+## CCcode
+
+CCcode is a fork of OpenCode 2.5.1; entries below summarize CCcode changes
+per stage (details in `docs/cccode/STAGE*.md`). The first public CCcode
+release has not been published yet; version remains `2.5.1` with CCcode
+build metadata in release provenance.
+
+- **Stage 7 (release engineering):** reproducible single-target builds
+  verified byte-identical at a fixed path; SHA-256 checksums + provenance
+  staging script; fail-closed optional minisign signing; manual-only
+  release workflow (no auto-publish); dependency license inventory (1082
+  packages); `cccode db backup|check`; pre-migration database backups;
+  verified update metadata/installer checksums; installation/security docs.
+- **Stage 6 (security):** permission presets intersected with parent scope;
+  structured provenance; hash-chained audit log + `cccode audit` commands;
+  safe retention/purge; checkpoint-save redaction gap closed.
+- **Stage 5 (verification + background):** evidence-based completion gate
+  with code-state fingerprinting integrated into `/goal` and team tasks;
+  independent reviewer sessions; native background-task sidebar, shell
+  panel, and `/background` page.
+- **Stage 4 (teams):** multi-agent orchestration in `team.db` — lifecycle,
+  dependency-gated task board, provenance-framed messaging, isolated
+  worktrees with branch preservation, approval-gated integration.
+- **Stage 3 (checkpoints):** durable task journal in `checkpoint.db`,
+  side-effect classification, safe recovery planner, compaction integration;
+  production free-only bypass removed (dev/test only).
+- **Stage 2 (model intelligence):** free-only eligibility/ranking/health,
+  cross-provider pre-output fallback, paid-request canary,
+  `cccode models --free/--why`.
+- **Stage 1 (rebrand):** `cccode` identity/paths/config with legacy
+  OpenCode discovery and copy-only `cccode migrate`.
+- **Stage 0 (governance):** baseline freeze, license audit, rollback tag
+  `cccode-baseline-2.5.1`.
+
 ## v2.5.1 — 2026-12-09
 
 ### Highlights

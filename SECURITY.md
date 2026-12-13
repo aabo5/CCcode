@@ -1,5 +1,21 @@
 # Security
 
+## CCcode
+
+CCcode-specific security properties (see `docs/cccode/STAGE6.md` for the full
+model): production builds enforce free-only model selection and the
+paid-request canary on every model path (the bypass exists only on
+local/dev channels and in tests); consequential actions are recorded in a
+hash-chained local audit log (`cccode audit verify`); untrusted content
+(tool output, web/MCP content, agent messages, evidence) is framed with
+provenance and never grants permissions; secrets are redacted before
+persistence (best-effort, documented limits). Updates are fail-closed
+without a configured CCcode feed and verify checksums before execution.
+
+Report CCcode security issues privately to the maintainers (do not open a
+public issue with exploit details). The upstream OpenCode guidance below
+also applies where CCcode inherits behavior.
+
 ## IMPORTANT
 
 We do not accept AI generated security reports. We receive a large number of
