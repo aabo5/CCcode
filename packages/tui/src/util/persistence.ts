@@ -46,10 +46,11 @@ function serialized(filePath: string, write: () => Promise<void>) {
 }
 
 // Windows refuses to rename onto a file that is open, as it briefly is while another TUI reloads it.
+// The lock can outlast a few hundred ms under load (antivirus, indexer), so retry for up to ~2s.
 async function replace(source: string, target: string, attempt = 0): Promise<void> {
   return rename(source, target).catch(async (error) => {
-    if (attempt >= 20 || !["EPERM", "EACCES", "EBUSY"].includes(error?.code)) throw error
-    await Bun.sleep(10)
+    if (attempt >= 100 || !["EPERM", "EACCES", "EBUSY"].includes(error?.code)) throw error
+    await Bun.sleep(20)
     return replace(source, target, attempt + 1)
   })
 }
