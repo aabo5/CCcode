@@ -268,7 +268,7 @@ async function snapshot(home: Home) {
             auth:
               info.password === undefined
                 ? undefined
-                : { type: "basic", username: "cccode", password: info.password },
+                : { type: "basic", username: "opencode", password: info.password },
           }),
           signal: AbortSignal.timeout(1_000),
         })
