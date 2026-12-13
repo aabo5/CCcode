@@ -89,16 +89,26 @@ jobs:
           echo "$dest/$folder" >> "$GITHUB_PATH"
           "$dest/$folder/rg" --version || "$dest/$folder/rg.exe" --version
 
+      # The cli suite spawns real server subprocesses with settle deadlines;
+      # running it concurrently with the other suites starves those starts
+      # on shared runners (upstream check-test likewise runs packages
+      # sequentially). Run the rest together, then cli alone.
       - name: Run baseline unit tests (core, server, cli, tui, cccode packages)
-        timeout-minutes: 30
+        timeout-minutes: 45
         env:
           OPENCODE_EXPERIMENTAL_DISABLE_FILEWATCHER: ${{ runner.os == 'Windows' && 'true' || 'false' }}
-        run: >-
-          bun turbo test --filter=@opencode/core --filter=@opencode/server
-          --filter=@opencode/cli --filter=@opencode/tui
-          --filter=@cccode/model-policy --filter=@cccode/team
-          --filter=@cccode/verify --filter=@cccode/audit --filter=@cccode/brand
-          --concurrency=3 --continue
+        shell: bash
+        run: |
+          set +e
+          bun turbo test --filter=@opencode/core --filter=@opencode/server \
+            --filter=@opencode/tui \
+            --filter=@cccode/model-policy --filter=@cccode/team \
+            --filter=@cccode/verify --filter=@cccode/audit --filter=@cccode/brand \
+            --concurrency=3 --continue
+          a=$?
+          bun turbo test --filter=@opencode/cli --concurrency=1
+          b=$?
+          if [ "$a" -ne 0 ] || [ "$b" -ne 0 ]; then exit 1; fi
 
   packaging:
     name: packaging syntax (npm installers)
