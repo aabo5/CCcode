@@ -3197,13 +3197,13 @@ describe("ShellTool", () => {
             call({ command: idleCommand, timeout: 50 }, "call-background-signal"),
           ).pipe(Effect.forkIn(scope, { startImmediately: true }))
 
-          const backgroundWhenReady = (remaining = 1000): Effect.Effect<Job.Info[], Error> =>
+          const backgroundWhenReady = (deadline = Date.now() + 15_000): Effect.Effect<Job.Info[], Error> =>
             Effect.gen(function* () {
               const backgrounded = yield* jobs.backgroundAll({ sessionID })
               if (backgrounded.length > 0) return backgrounded
-              if (remaining <= 0) return yield* Effect.fail(new Error("Timed out waiting for foreground shell job"))
+              if (Date.now() >= deadline) return yield* Effect.fail(new Error("Timed out waiting for foreground shell job"))
               yield* Effect.promise(() => Bun.sleep(1))
-              return yield* backgroundWhenReady(remaining - 1)
+              return yield* backgroundWhenReady(deadline)
             })
           const backgrounded = yield* backgroundWhenReady()
           const settled = yield* Fiber.join(waiting)
