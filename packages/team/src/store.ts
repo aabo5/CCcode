@@ -10,7 +10,7 @@
  * SQL stays within SQLite 3.39.4.
  */
 import { chmodSync, existsSync, mkdirSync, statSync } from "node:fs"
-import { dirname } from "node:path"
+import { basename, dirname, join } from "node:path"
 import { CONNECTION_PRAGMAS, LATEST_SCHEMA_VERSION, MIGRATIONS } from "./schema.js"
 import type {
   IntegrationProposal,
@@ -203,7 +203,19 @@ export class TeamStore {
     return Number(row?.user_version ?? 0)
   }
 
+  /** Stage 7: consistent pre-migration backup (VACUUM INTO cannot run inside the migration transaction). A failure aborts migration fail-closed. */
+  private backupBeforeMigration(): void {
+    if (isMemoryPath(this.dbPath) || !existsSync(this.dbPath)) return
+    const current = this.schemaVersion
+    if (current <= 0 || current >= LATEST_SCHEMA_VERSION) return
+    const dir = join(dirname(this.dbPath), "backups")
+    mkdirSync(dir, { recursive: true, mode: 0o700 })
+    const stamp = new Date().toISOString().replace(/[:.]/g, "-")
+    const target = join(dir, `${basename(this.dbPath)}.v${current}.${stamp}.bak`)
+    this.db.exec(`VACUUM INTO '${target.replaceAll("'", "''")}'`)
+  }
   private applyMigrations(): void {
+    this.backupBeforeMigration()
     this.transaction(() => {
       let current = this.schemaVersion
       for (const migration of MIGRATIONS) {

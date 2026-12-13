@@ -44,7 +44,7 @@ async function open(dbPath: string) {
 
 const data = (partial: Partial<CheckpointData> = {}): CheckpointData => ({
   version: 3,
-  updatedAt: new Date().toISOString(),
+  updatedAt: "2026-01-01T00:00:00.000Z",
   task: { title: "Ship it", objective: "Do the thing", status: "in_progress" },
   summary: "halfway",
   currentPlan: ["step 1"],
@@ -97,6 +97,9 @@ describe("checkpoint schema and migrations", () => {
 
     const { store } = await open(dbPath)
     expect(store.schemaVersion).toBe(3)
+    // Stage 7: a pre-migration backup of the v1 file was taken first.
+    const backups = fs.readdirSync(path.join(path.dirname(dbPath), "backups"))
+    expect(backups.some((name) => name.includes("checkpoint.db.v1.") && name.endsWith(".bak"))).toBe(true)
     expect(store.loadCheckpoint("ses_one")?.data.task?.objective).toBe("keep me")
     // v3 journal tables exist and work after the interrupted upgrade.
     store.startExecution({

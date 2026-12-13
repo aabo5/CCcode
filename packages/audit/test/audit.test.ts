@@ -4,6 +4,7 @@ import os from "node:os"
 import path from "node:path"
 import { DatabaseSync } from "node:sqlite"
 import { AuditService } from "../src/service.js"
+import { backupSqliteDatabase } from "../src/backup.js"
 import { AuditStore } from "../src/store.js"
 import { planRetention, type RetentionCandidate } from "../src/retention.js"
 import { provenance, renderProvenanceBlock, trustForSource } from "../src/provenance.js"
@@ -97,6 +98,20 @@ describe("audit log", () => {
     expect(a.service.verify().checked).toBe(3)
     a.store.close()
     storeB.close()
+  })
+
+  test("VACUUM INTO backup is a consistent, verifiable copy", async () => {
+    const dbPath = tmpDB()
+    const { store, service } = await setup(dbPath)
+    service.record({ category: "system", action: "boot", actor: "system" })
+    store.close()
+    const backupDir = path.join(path.dirname(dbPath), "backups")
+    const target = await backupSqliteDatabase(dbPath, backupDir, 1)
+    expect(fs.existsSync(target)).toBe(true)
+    const restored = await AuditStore.open(target, { readOnly: true })
+    expect(restored.query()).toHaveLength(1)
+    expect(new AuditService(restored).verify().ok).toBe(true)
+    restored.close()
   })
 
   test("read-only open refuses writes and missing files", async () => {

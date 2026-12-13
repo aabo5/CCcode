@@ -22,7 +22,7 @@ export * as CheckpointStoreModule from "./store.js"
  *  - SQL stays within SQLite 3.39.4.
  */
 import { chmodSync, existsSync, mkdirSync, statSync } from "node:fs"
-import { dirname } from "node:path"
+import { basename, dirname, join } from "node:path"
 import { CONNECTION_PRAGMAS, LATEST_SCHEMA_VERSION, MIGRATIONS } from "./schema.js"
 import {
   emptyRuntime,
@@ -245,6 +245,17 @@ export class CheckpointStore {
     return Number(row?.user_version ?? 0)
   }
 
+  /** Stage 7: consistent pre-migration backup (VACUUM INTO cannot run inside the migration transaction). A failure aborts migration fail-closed. */
+  private backupBeforeMigration(): void {
+    if (isMemoryPath(this.dbPath) || !existsSync(this.dbPath)) return
+    const current = this.schemaVersion
+    if (current <= 0 || current >= LATEST_SCHEMA_VERSION) return
+    const dir = join(dirname(this.dbPath), "backups")
+    mkdirSync(dir, { recursive: true, mode: 0o700 })
+    const stamp = new Date().toISOString().replace(/[:.]/g, "-")
+    const target = join(dir, `${basename(this.dbPath)}.v${current}.${stamp}.bak`)
+    this.db.exec(`VACUUM INTO '${target.replaceAll("'", "''")}'`)
+  }
   private applyMigrations(): void {
     // The entire upgrade runs inside one BEGIN IMMEDIATE transaction that
     // re-reads `user_version` after acquiring the write lock. Two processes
@@ -253,6 +264,10 @@ export class CheckpointStore {
     // replays `CREATE TABLE` and dies. One transaction also means a
     // multi-step upgrade is all-or-nothing: an interrupted migration leaves
     // the previous version intact for the next open to finish.
+    // Stage 7: a consistent VACUUM INTO backup of the pre-migration file is
+    // taken first (outside the transaction — VACUUM cannot run inside one);
+    // a backup failure aborts migration instead of proceeding unprotected.
+    this.backupBeforeMigration()
     this.transaction(() => {
       let current = this.schemaVersion
       for (const migration of MIGRATIONS) {
