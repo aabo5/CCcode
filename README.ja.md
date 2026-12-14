@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/cccode-cli"><img alt="npm バージョン" src="https://img.shields.io/npm/v/cccode-cli?style=flat-square"></a>
-  <a href="https://github.com/aabo5/CCcode/releases/tag/v2.5.2"><img alt="GitHub リリース" src="https://img.shields.io/github/v/release/aabo5/CCcode?style=flat-square&label=release"></a>
+  <a href="https://github.com/aabo5/CCcode/releases/tag/v2.5.3"><img alt="GitHub リリース" src="https://img.shields.io/github/v/release/aabo5/CCcode?style=flat-square&label=release"></a>
   <a href="https://github.com/aabo5/CCcode/actions/workflows/cccode-check.yml"><img alt="CI ステータス" src="https://img.shields.io/github/actions/workflow/status/aabo5/CCcode/cccode-check.yml?style=flat-square&branch=final-readiness&label=CI"></a>
   <img alt="ライセンス: MIT" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square">
 </p>
@@ -77,7 +77,7 @@ npm install -g cccode-cli
 ### 2. インストールを検証
 
 ```bash
-cccode --version   # 期待される出力: cccode v2.5.2
+cccode --version   # 期待される出力: cccode v2.5.3
 ```
 
 ### 3. CCcode を起動
@@ -115,7 +115,7 @@ npm uninstall -g cccode-cli     # CCcode のデータは自分で削除しない
 
 ### リリースアーティファクトとソースからのビルド
 
-[GitHub の v2.5.2 リリース](https://github.com/aabo5/CCcode/releases/tag/v2.5.2)から
+[GitHub の v2.5.2 リリース](https://github.com/aabo5/CCcode/releases/tag/v2.5.3)から
 ランチャー/プラットフォーム tarball と `SHA256SUMS.txt`、`provenance.json`
 をダウンロードし、チェックサムを検証して、npm で tarball をインストール
 してください。完全なガイド（検証済みチェックサム、対応プラットフォーム

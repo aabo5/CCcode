@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/cccode-cli"><img alt="npm sürümü" src="https://img.shields.io/npm/v/cccode-cli?style=flat-square"></a>
-  <a href="https://github.com/aabo5/CCcode/releases/tag/v2.5.2"><img alt="GitHub sürümü" src="https://img.shields.io/github/v/release/aabo5/CCcode?style=flat-square&label=release"></a>
+  <a href="https://github.com/aabo5/CCcode/releases/tag/v2.5.3"><img alt="GitHub sürümü" src="https://img.shields.io/github/v/release/aabo5/CCcode?style=flat-square&label=release"></a>
   <a href="https://github.com/aabo5/CCcode/actions/workflows/cccode-check.yml"><img alt="CI durumu" src="https://img.shields.io/github/actions/workflow/status/aabo5/CCcode/cccode-check.yml?style=flat-square&branch=final-readiness&label=CI"></a>
   <img alt="Lisans: MIT" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square">
 </p>
@@ -77,7 +77,7 @@ npm install -g cccode-cli
 ### 2. Kurulumu doğrulayın
 
 ```bash
-cccode --version   # beklenen çıktı: cccode v2.5.2
+cccode --version   # beklenen çıktı: cccode v2.5.3
 ```
 
 ### 3. CCcode’yi çalıştırın
@@ -117,7 +117,7 @@ npm uninstall -g cccode-cli     # CCcode verileriniz, kendiniz silmediğiniz sü
 ### Sürüm artefaktları ve kaynaktan derleme
 
 Başlatıcı/platform tarball’larını `SHA256SUMS.txt` ve `provenance.json`
-ile birlikte [GitHub v2.5.2 sürümünden](https://github.com/aabo5/CCcode/releases/tag/v2.5.2)
+ile birlikte [GitHub v2.5.2 sürümünden](https://github.com/aabo5/CCcode/releases/tag/v2.5.3)
 indirin, sağlama toplamlarını doğrulayın ve tarball’ları npm ile kurun.
 Tam kılavuz — doğrulanmış sağlama toplamları, desteklenen platform
 matrisi, ilk çalıştırma notları ve kaynaktan derleme —

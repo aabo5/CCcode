@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/cccode-cli"><img alt="npm verzija" src="https://img.shields.io/npm/v/cccode-cli?style=flat-square"></a>
-  <a href="https://github.com/aabo5/CCcode/releases/tag/v2.5.2"><img alt="GitHub izdanje" src="https://img.shields.io/github/v/release/aabo5/CCcode?style=flat-square&label=release"></a>
+  <a href="https://github.com/aabo5/CCcode/releases/tag/v2.5.3"><img alt="GitHub izdanje" src="https://img.shields.io/github/v/release/aabo5/CCcode?style=flat-square&label=release"></a>
   <a href="https://github.com/aabo5/CCcode/actions/workflows/cccode-check.yml"><img alt="CI status" src="https://img.shields.io/github/actions/workflow/status/aabo5/CCcode/cccode-check.yml?style=flat-square&branch=final-readiness&label=CI"></a>
   <img alt="Licenca: MIT" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square">
 </p>
@@ -77,7 +77,7 @@ npm install -g cccode-cli
 ### 2. Provjera instalacije
 
 ```bash
-cccode --version   # očekivani izlaz: cccode v2.5.2
+cccode --version   # očekivani izlaz: cccode v2.5.3
 ```
 
 ### 3. Pokretanje CCcodea
@@ -117,7 +117,7 @@ npm uninstall -g cccode-cli     # tvoji CCcode podaci se zadržavaju osim ako ih
 ### Artefakti izdanja i izgradnja iz izvora
 
 Preuzmi tarballove pokretača/platforme zajedno sa `SHA256SUMS.txt` i
-`provenance.json` iz [GitHub izdanja v2.5.2](https://github.com/aabo5/CCcode/releases/tag/v2.5.2),
+`provenance.json` iz [GitHub izdanja v2.5.2](https://github.com/aabo5/CCcode/releases/tag/v2.5.3),
 provjeri kontrolne zbrojeve i instaliraj tarballove putem npm-a. Potpuni
 vodič — provjereni zbrojevi, matrica platformi, napomene o prvom pokretanju
 i izgradnja iz izvora — nalazi se u **[INSTALLATION.md](INSTALLATION.md)**.

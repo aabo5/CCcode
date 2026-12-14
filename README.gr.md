@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/cccode-cli"><img alt="Έκδοση npm" src="https://img.shields.io/npm/v/cccode-cli?style=flat-square"></a>
-  <a href="https://github.com/aabo5/CCcode/releases/tag/v2.5.2"><img alt="Κυκλοφορία GitHub" src="https://img.shields.io/github/v/release/aabo5/CCcode?style=flat-square&label=release"></a>
+  <a href="https://github.com/aabo5/CCcode/releases/tag/v2.5.3"><img alt="Κυκλοφορία GitHub" src="https://img.shields.io/github/v/release/aabo5/CCcode?style=flat-square&label=release"></a>
   <a href="https://github.com/aabo5/CCcode/actions/workflows/cccode-check.yml"><img alt="Κατάσταση CI" src="https://img.shields.io/github/actions/workflow/status/aabo5/CCcode/cccode-check.yml?style=flat-square&branch=final-readiness&label=CI"></a>
   <img alt="Άδεια: MIT" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square">
 </p>
@@ -77,7 +77,7 @@ npm install -g cccode-cli
 ### 2. Επαλήθευση της εγκατάστασης
 
 ```bash
-cccode --version   # αναμενόμενη έξοδος: cccode v2.5.2
+cccode --version   # αναμενόμενη έξοδος: cccode v2.5.3
 ```
 
 ### 3. Εκτέλεση του CCcode
@@ -117,7 +117,7 @@ npm uninstall -g cccode-cli     # τα δεδομένα CCcode σας διατη
 ### Αρχεία κυκλοφορίας & δόμηση από τον πηγαίο κώδικα
 
 Κατεβάστε τα tarball εκκινητή/πλατφόρμας μαζί με τα `SHA256SUMS.txt` και
-`provenance.json` από την [κυκλοφορία v2.5.2 στο GitHub](https://github.com/aabo5/CCcode/releases/tag/v2.5.2),
+`provenance.json` από την [κυκλοφορία v2.5.2 στο GitHub](https://github.com/aabo5/CCcode/releases/tag/v2.5.3),
 επαληθεύστε τα checksums και εγκαταστήστε τα tarball με npm. Ο πλήρης
 οδηγός — επαληθευμένα checksums, πίνακας υποστηριζόμενων πλατφορμών,
 σημειώσεις πρώτης εκτέλεσης και δόμηση από πηγαίο κώδικα — βρίσκεται στο

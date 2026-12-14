@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/cccode-cli"><img alt="npm সংস্করণ" src="https://img.shields.io/npm/v/cccode-cli?style=flat-square"></a>
-  <a href="https://github.com/aabo5/CCcode/releases/tag/v2.5.2"><img alt="GitHub রিলিজ" src="https://img.shields.io/github/v/release/aabo5/CCcode?style=flat-square&label=release"></a>
+  <a href="https://github.com/aabo5/CCcode/releases/tag/v2.5.3"><img alt="GitHub রিলিজ" src="https://img.shields.io/github/v/release/aabo5/CCcode?style=flat-square&label=release"></a>
   <a href="https://github.com/aabo5/CCcode/actions/workflows/cccode-check.yml"><img alt="CI অবস্থা" src="https://img.shields.io/github/actions/workflow/status/aabo5/CCcode/cccode-check.yml?style=flat-square&branch=final-readiness&label=CI"></a>
   <img alt="লাইসেন্স: MIT" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square">
 </p>
@@ -77,7 +77,7 @@ npm install -g cccode-cli
 ### 2. ইনস্টলেশন যাচাই করুন
 
 ```bash
-cccode --version   # প্রত্যাশিত আউটপুট: cccode v2.5.2
+cccode --version   # প্রত্যাশিত আউটপুট: cccode v2.5.3
 ```
 
 ### 3. CCcode চালান
@@ -115,7 +115,7 @@ npm uninstall -g cccode-cli     # নিজে মুছে না ফেলল�
 
 ### রিলিজ আর্টিফ্যাক্ট ও সোর্স থেকে বিল্ড
 
-[GitHub v2.5.2 রিলিজ](https://github.com/aabo5/CCcode/releases/tag/v2.5.2) থেকে লঞ্চার/প্ল্যাটফর্ম
+[GitHub v2.5.2 রিলিজ](https://github.com/aabo5/CCcode/releases/tag/v2.5.3) থেকে লঞ্চার/প্ল্যাটফর্ম
 tarball-এর সাথে `SHA256SUMS.txt` এবং `provenance.json` ডাউনলোড করুন,
 চেকসাম যাচাই করুন, তারপর npm দিয়ে tarball ইনস্টল করুন। সম্পূর্ণ
 গাইড — যাচাইকৃত চেকসাম, সমর্থিত প্ল্যাটফর্ম টেবিল, প্রথম রানের নোট
