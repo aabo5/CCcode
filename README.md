@@ -15,7 +15,7 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/cccode-cli"><img alt="npm version" src="https://img.shields.io/npm/v/cccode-cli?style=flat-square"></a>
-  <a href="https://github.com/aabo5/CCcode/releases/tag/v2.5.4"><img alt="GitHub release" src="https://img.shields.io/github/v/release/aabo5/CCcode?style=flat-square&label=release"></a>
+  <a href="https://github.com/aabo5/CCcode/releases/tag/v2.5.5"><img alt="GitHub release" src="https://img.shields.io/github/v/release/aabo5/CCcode?style=flat-square&label=release"></a>
   <a href="https://github.com/aabo5/CCcode/actions/workflows/cccode-check.yml"><img alt="CI status" src="https://img.shields.io/github/actions/workflow/status/aabo5/CCcode/cccode-check.yml?style=flat-square&branch=final-readiness&label=CI"></a>
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square">
 </p>
@@ -81,7 +81,7 @@ npm install -g cccode-cli
 ### 2. Verify the installation
 
 ```bash
-cccode --version   # expected: cccode v2.5.4
+cccode --version   # expected: cccode v2.5.5
 ```
 
 ### 3. Run CCcode
@@ -120,7 +120,7 @@ npm uninstall -g cccode-cli     # your CCcode data is kept unless you delete it
 ### Release artifacts & build from source
 
 Download the launcher/platform tarballs plus `SHA256SUMS.txt` and
-`provenance.json` from the [v2.5.2 GitHub release](https://github.com/aabo5/CCcode/releases/tag/v2.5.4),
+`provenance.json` from the [v2.5.2 GitHub release](https://github.com/aabo5/CCcode/releases/tag/v2.5.5),
 verify the checksums, then install the tarballs with npm. For the full
 guide — verified checksums, supported-platform matrix, first-run notes,
 and building from source — see **[INSTALLATION.md](INSTALLATION.md)**.

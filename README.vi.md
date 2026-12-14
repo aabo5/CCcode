@@ -15,7 +15,7 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/cccode-cli"><img alt="Phiên bản npm" src="https://img.shields.io/npm/v/cccode-cli?style=flat-square"></a>
-  <a href="https://github.com/aabo5/CCcode/releases/tag/v2.5.4"><img alt="Bản phát hành GitHub" src="https://img.shields.io/github/v/release/aabo5/CCcode?style=flat-square&label=release"></a>
+  <a href="https://github.com/aabo5/CCcode/releases/tag/v2.5.5"><img alt="Bản phát hành GitHub" src="https://img.shields.io/github/v/release/aabo5/CCcode?style=flat-square&label=release"></a>
   <a href="https://github.com/aabo5/CCcode/actions/workflows/cccode-check.yml"><img alt="Trạng thái CI" src="https://img.shields.io/github/actions/workflow/status/aabo5/CCcode/cccode-check.yml?style=flat-square&branch=final-readiness&label=CI"></a>
   <img alt="Giấy phép: MIT" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square">
 </p>
@@ -81,7 +81,7 @@ npm install -g cccode-cli
 ### 2. Xác minh cài đặt
 
 ```bash
-cccode --version   # đầu ra mong đợi: cccode v2.5.4
+cccode --version   # đầu ra mong đợi: cccode v2.5.5
 ```
 
 ### 3. Chạy CCcode
@@ -121,7 +121,7 @@ npm uninstall -g cccode-cli     # dữ liệu CCcode của bạn được giữ 
 ### Artifact phát hành và dựng từ mã nguồn
 
 Tải các tarball trình khởi chạy/nền tảng cùng với `SHA256SUMS.txt` và
-`provenance.json` từ [bản phát hành v2.5.2 trên GitHub](https://github.com/aabo5/CCcode/releases/tag/v2.5.4),
+`provenance.json` từ [bản phát hành v2.5.2 trên GitHub](https://github.com/aabo5/CCcode/releases/tag/v2.5.5),
 xác minh tổng kiểm tra rồi cài các tarball bằng npm. Hướng dẫn đầy đủ —
 tổng kiểm tra đã xác minh, bảng nền tảng được hỗ trợ, ghi chú lần chạy đầu
 tiên và dựng từ mã nguồn — có trong **[INSTALLATION.md](INSTALLATION.md)**.
