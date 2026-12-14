@@ -68,8 +68,14 @@ export function updateFeedURL(env: Env = process.env): string | undefined {
   return trimmed.length ? trimmed : undefined
 }
 
+/**
+ * Outbound HTTP client identity. This stays the protocol identity (`opencode/...`) rather than the
+ * CCcode product slug: provider gateways key free-tier eligibility and quotas on it (Zen rejects
+ * non-OpenCode user agents with a free-usage-limit error even for signed-in accounts), the same way
+ * the protocol username remains `opencode`. Product branding lives in the app name, paths, and UI.
+ */
 export function userAgent(channel: string, version: string, appName: string): string {
-  return `${slug}/${channel}/${version}/${appName}`
+  return `${legacySlug}/${channel}/${version}/${appName}`
 }
 
 /**

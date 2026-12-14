@@ -72,6 +72,7 @@ describe("paths & user agent", () => {
   })
 
   test("user agent uses the slug", () => {
-    expect(userAgent("dev", "1.2.3", "cccode")).toBe("cccode/dev/1.2.3/cccode")
+    // The wire identity stays the protocol slug: provider gateways key free-tier eligibility on it.
+    expect(userAgent("dev", "1.2.3", "cccode")).toBe("opencode/dev/1.2.3/cccode")
   })
 })
