@@ -1,26 +1,28 @@
 # CCcode — Final Production Readiness
 
-**Date:** 2026-12-13
+**Date:** 2026-12-14
 **Branch:** `final-readiness` (from approved Stage 7 HEAD `81e584c55a`)
 **Baseline tag:** `cccode-baseline-2.5.1` (preserved)
-**Scope:** implementation, distribution, testing, and release validation.
-Nothing was published, pushed, signed with production credentials, or
-uploaded to any public registry. Public-publish readiness was validated
-with identical tarballs served from a loopback-only registry.
+**Scope:** implementation, distribution, testing, release validation, and
+public publication.
+Public distribution is live (2026-12-14): npm `cccode-cli@2.5.2` plus
+`cccode-windows-x64@2.5.2` / `cccode-linux-x64@2.5.2`, GitHub release
+`v2.5.2`, and a signed update feed on GitHub Pages
+(`https://aabo5.github.io/CCcode`).
 
 ---
 
 ## 1. Verdict
 
-**READY WITH EXPLICIT PLATFORM LIMITATIONS**
+**DISTRIBUTION COMPLETE — READY WITH EXPLICIT PLATFORM LIMITATIONS**
 
 The product is fully validated on the supported platforms below
-(Windows x64, Linux x64/glibc). Unsupported platforms are excluded from
-the initial release rather than advertised unverified. Before public
-announcement, the operator must complete the external release actions in
-§12 (npm publish under the `cccode` name, production signing key +
-hosted update feed, legal-review sign-off). No code changes are required
-for those steps.
+(Windows x64, Linux x64/glibc), and distribution is live: npm
+`cccode-cli@2.5.2`, platform packages at `2.5.2`, GitHub release
+`v2.5.2`, and the signed Pages update feed. Unsupported platforms are
+excluded from the initial release rather than advertised unverified.
+The only remaining external item is legal-review sign-off (§12); no code
+changes are required for it.
 
 Installation, launch, the full CLI, live coding workflows, database
 persistence, and security checks pass on both supported platforms.
@@ -30,10 +32,11 @@ persistence, and security checks pass on both supported platforms.
 OpenCode 2.5.1 remains the engine. CCcode adds, at the product boundary
 and in dedicated packages:
 
-- **Distribution:** unscoped npm package `cccode` (launcher + postinstall)
-  with unscoped platform packages `cccode-<target>` as optional
-  dependencies. The postinstall stages the platform binary next to the
-  target, verifies it runs (`--version`), and only then swaps it in.
+- **Distribution:** unscoped npm package `cccode-cli` (launcher +
+  postinstall) with unscoped platform packages `cccode-<target>` as
+  optional dependencies. The postinstall stages the platform binary next
+  to the target, verifies it runs (`--version`), and only then swaps it
+  in.
 - **Model policy** (`@cccode/model-policy`): production free-only
   eligibility (catalog zero-cost or active zero-factor promotion),
   ranking/health, and the paid-request canary at the central resolver.
@@ -70,39 +73,45 @@ runtime (found and fixed during this stage; CI builds Linux on Ubuntu).
 ## 4. Installation (verified)
 
 ```bash
-npm install -g cccode
-cccode --version   # cccode v2.5.1
+npm install -g cccode-cli
+cccode --version   # cccode v2.5.2
 cccode --help
 cccode
 ```
 
-Verified exactly in this environment against a loopback Verdaccio
-registry serving the identical tarballs that would be published
-(`npm install -g cccode --registry http://127.0.0.1:4873`):
+Verified from the public npm registry with the published 2.5.2 tarballs
+(registry integrity matched the locally verified SHA-512 hashes):
 
 - Windows: fresh prefix + isolated HOME + fresh npm cache; postinstall
-  replaced the placeholder with the real 278,578,176-byte binary;
-  `cccode`, `cccode2`, `opencode`, `opencode2` shims all created;
-  uninstall removed the command; reinstall restored it.
-- Linux (Docker, no Bun): same flow; session/DB/audit commands pass;
-  uninstall (`removed 2 packages`) and reinstall pass.
+  swapped in the 278,580,224-byte binary; `cccode`, `cccode2`,
+  `opencode`, `opencode2` shims created; `cccode upgrade` detected the
+  npm method and reported 2.5.2 already installed; uninstall/reinstall
+  pass.
+- Linux (Docker, no Bun): same flow; session/DB/audit/stats/service
+  commands pass; `cccode upgrade` detected npm, then curl after the
+  signed installer was used; uninstall removed the command and shims.
+- Update feed: Pages metadata signature, installer SHA-256 sidecar, and
+  sidecar signature all verify against the embedded Ed25519 key.
 
-The package name `cccode` was unpublished on the public registry at
-validation time (404), as were `cccode-windows-x64` /
-`cccode-linux-x64`. Public visibility begins only when the operator
-publishes (§12) — this stage deliberately did not publish.
+The bare `cccode` name was rejected by npm (`403 Package name too
+similar to existing package cc-code`). The published launcher is
+therefore `cccode-cli`; the command name remains `cccode`.
 
 Newer npm versions may warn `install-scripts` blocked; documented remedy:
-`npm install -g --allow-scripts=cccode cccode` (see `INSTALLATION.md`).
+`npm install -g --allow-scripts=cccode-cli cccode-cli` (see
+`INSTALLATION.md`).
 
 ## 5. npm package architecture
 
-- `cccode@2.5.1` — contains `bin/cccode.exe` placeholder,
+- `cccode-cli@2.5.2` — contains `bin/cccode.exe` placeholder,
   `postinstall.mjs`, `package.json` (bin: cccode + legacy aliases;
   `os: [linux, win32]`, `cpu: [x64]`; optionalDependencies on both
   platform packages), `LICENSE`, `THIRD_PARTY_NOTICES.md`, `README.md`.
-- `cccode-windows-x64@2.5.1` / `cccode-linux-x64@2.5.1` — contain
+- `cccode-windows-x64@2.5.2` / `cccode-linux-x64@2.5.2` — contain
   `bin/cccode[.exe]`, `package.json` (name/os/cpu), `LICENSE`.
+- The orphan `cccode@2.5.1` package published before the rename remains
+  on the registry but is not part of the 2.5.2 distribution; the updater
+  still recognizes it for upgrades.
 - Postinstall: detects OS/arch/glibc-musl/AVX2, stages candidates,
   version-verifies the staged binary, then renames it into place;
   unsupported platform/CPU errors are explicit. No unverified downloads:
@@ -157,13 +166,16 @@ this environment (recorded as Partially verified in §13).
 bun install --frozen-lockfile
 bun run check
 # per-target builds (always set version/channel; build Linux on Linux):
-OPENCODE_VERSION=2.5.1 OPENCODE_CHANNEL=latest OPENCODE_TARGET=windows-x64 \
+OPENCODE_VERSION=2.5.2 OPENCODE_CHANNEL=latest OPENCODE_TARGET=windows-x64 \
   bun run --cwd packages/cli script/build.ts --single --outdir=dist-win
-OPENCODE_VERSION=2.5.1 OPENCODE_CHANNEL=latest OPENCODE_TARGET=linux-x64 \
+OPENCODE_VERSION=2.5.2 OPENCODE_CHANNEL=latest OPENCODE_TARGET=linux-x64 \
   bun run --cwd packages/cli script/build.ts --single --outdir=dist-linux
 # merge cli-windows-x64/ and cli-linux-x64/ into packages/cli/dist/, then:
 bun run --cwd packages/cli pack
-bun script/release-artifacts.ts --dist dist/npm --version 2.5.1 --channel stable
+# stage only the release version in a clean directory before hashing:
+bun script/release-artifacts.ts --dist dist/release --version 2.5.2 --channel stable
+# publish platform packages first, then the launcher, then regenerate the feed:
+#   RELEASE_KEY_PATH=<ed25519 pem> bun script/sign-update-feed.ts --version 2.5.2
 ```
 
 CI: `.github/workflows/cccode-check.yml` (push/PR: lint + tsc typecheck,
@@ -247,11 +259,14 @@ external verification scripts), not taken from the agent's explanation.
   Hosted CI on GitHub runners (ubuntu+windows) remains the authoritative
   environment and is an external action (§12).
 - **Hosted CI (after push to github.com/aabo5/CCcode):** `cccode-check`
-  run 49152005415 at `40459b59b0` — **all jobs pass**: lint + official-tsc
+  run 49216613740 at `863fa96790` — **all jobs pass**: lint + official-tsc
   typecheck ✓, unit (ubuntu-latest) ✓, unit (windows-latest) ✓,
   packaging syntax ✓. Earlier hosted runs exposed and drove fixes for
   D-020…D-022 below; the Windows-host discrepancies above did not occur
-  on the GitHub runners once those fixes landed.
+  on the GitHub runners once those fixes landed. Run 49220328479 at
+  `8022830a96` failed only on the Windows core shell timing flake
+  (D-025); the assertion was normalized and the final docs commit is the
+  authoritative run.
 - Targeted suites run during defect fixing: `update-verify`,
   `upgrade`, `updater-install` (58 pass / 4 skip after fixes),
   gui-plugins ssh/wsl bootstrap, desktop electron config tests.
@@ -271,65 +286,65 @@ external verification scripts), not taken from the agent's explanation.
 - macOS/ARM/musl/baseline: **not verified, not published** (§3).
 - Performance (this host, 12 GB RAM, Intel x64): `--version` ≈0.4s idle
   (≈2–3s while test suites ran concurrently — load noted, no target
-  claimed); `--help` similar; binary sizes: Windows 278,578,176 B,
+  claimed); `--help` similar; binary sizes: Windows 278,580,224 B,
   Linux 276,560,048 B (native build); tarballs ≈134–136 MB compressed;
   `db backup` of fresh stores sub-second. Single-run samples only —
   no stability claim beyond these observations.
-- Final tarball SHA-256 hashes (rebuilt from this branch's HEAD,
-  including brand-string fixes; Linux binary unchanged from the native
-  Docker build):
-  - `cccode-2.5.1.tgz` — `dfad45622a6ad505470c9c7e9eedb668fe90cf24c9945606a8727539bd9d45eb` (6,602 B)
-  - `cccode-linux-x64-2.5.1.tgz` — `92b03c6f44304da7c6b08d1cca0fa2b397837c46756cdd7e9630de6898f93e57` (134,535,343 B)
-  - `cccode-windows-x64-2.5.1.tgz` — `18a46de406cafc73b42574003bcda0bcc37aa82ae5a5faee6d1bafc70ba3b5f6` (136,050,143 B)
-  - Standalone `cccode-linux-x64.tar.gz` archive also produced
-    deterministically (entry mode 0755, uid/gid 0, mtime 0).
-  After the final rebuild, both platform installs were re-verified from
-  the loopback registry (Windows: install + `Uninstall CCcode` banner;
-  Linux: full smoke incl. session list, DB backup, uninstall/reinstall).
+- Final 2.5.2 SHA-256 hashes (published to npm and attached to GitHub
+  release `v2.5.2`):
+  - `cccode-cli-2.5.2.tgz` — `a3022149e0d5ca43ce2f5f99ca5c157b58dfa26de3a44885a0ec3c5ed58d2b6f` (6,608 B)
+  - `cccode-linux-x64-2.5.2.tgz` — `291f0f98cc5718d62dd6ee07d8fc78ad1bf5d37d077f95406e88727cbee83b8c` (134,536,220 B)
+  - `cccode-windows-x64-2.5.2.tgz` — `6713e93f4d96ad6c9862f652f95d08d91ff513e0c19fb17be173762b7e7d6ece` (136,050,014 B)
+  - Standalone `cccode-linux-x64.tar.gz` — `9ec1010d850bf7644acec952c69bc308474f6f50be6bea9ac71c21d85943091c` (137,317,576 B), produced deterministically (entry mode 0755, uid/gid 0, mtime 0).
+  Registry SHA-512 integrity for all three npm tarballs matched the
+  locally verified files byte-for-byte. Both platform installs were
+  re-verified from the public registry after publication (Windows:
+  install + upgrade detection; Linux: full smoke incl. session list, DB
+  backup, uninstall, signed curl installer).
 
-## 12. External requirements (operator actions before public announcement)
+## 12. External requirements (status)
 
-These are gated by §16 of the mission and were **not** performed:
-
-1. **Publish npm packages** with an account owning the names:
-   `cccode@2.5.1`, `cccode-windows-x64@2.5.1`, `cccode-linux-x64@2.5.1`
-   (names verified unpublished on 2026-12-13). Publish platform packages
-   first, then `cccode`. Until then, `npm install -g cccode` from the
-   public registry cannot work; the identical tarballs were verified via
-   a loopback registry.
-2. **Production signing:** generate an Ed25519/minisign key pair, store
-   the secret in CI secrets (`RELEASE_SIGNING_KEY`), publish the public
-   key, and re-run the manual release workflow with signing enabled.
-   Desktop Authenticode/notarization likewise needs maintainer
-   certificates (desktop is excluded from the initial release).
-3. **Hosted update feed:** deploy a CCcode feed
-   (`CCCODE_UPDATE_URL`) serving `/update/api/...`, `/v2/install`,
-   `install.sha256` (+ `.sig` and `metadata.signature` +
-   `CCCODE_UPDATE_PUBLIC_KEY` distribution if signature enforcement is
-   enabled). The updater is fail-closed until then.
-4. **Legal review sign-off:** MPL-2.0 native components and CC-BY-SA
-   test-data handling in `docs/cccode/DEPENDENCY_LICENSES.md`, plus the
-   assembled MIT grant wording. Engineering inventory/notices are
-   complete; the legal confirmation is external.
-5. ~~Push branch + hosted CI confirmation~~ — **done:** `final-readiness`
-   is pushed to github.com/aabo5/CCcode (default branch) and hosted
-   `cccode-check` is green (`40459b59b0`, run 49152005415). A manual
-   staging run of `cccode-release.yml` remains optional operator work
-   before publishing. Excluded research repositories
-   (opencode-model-router, oh-my-openagent, Zoo-Code, agent-memory)
-   remain out of all artifacts regardless.
+1. **Publish npm packages — done (2026-12-14).**
+   `cccode-cli@2.5.2`, `cccode-windows-x64@2.5.2`, and
+   `cccode-linux-x64@2.5.2` are live on the public registry under
+   `aa.bo5`; platform packages were published first. The bare `cccode`
+   name is unavailable (`403 Package name too similar to existing
+   package cc-code`), so the launcher is `cccode-cli` (D-023). The old
+   `cccode@2.5.1` package remains orphaned and is not referenced by the
+   2.5.2 feed.
+2. **Production signing — done for CLI distribution.** The update feed,
+   installer SHA-256 sidecar, and metadata are signed with Ed25519
+   (`MCowBQYDK2VwAyEA25f30eXlJykElwnv6khxx5mHdkjUaRv6xMsUPt1wHEE=`);
+   the private key is held offline outside the repository and CI. The
+   desktop app remains excluded from the initial release and still
+   needs maintainer Authenticode/notarization certificates.
+3. **Hosted update feed — done.** `https://aabo5.github.io/CCcode`
+   serves `/update/api/latest/cli/npm`, `/v2/install`,
+   `install.sha256`, and `install.sha256.sig` from the `docs/` Pages
+   root. Live HTTPS verification passed for 2.5.2.
+4. **Legal review sign-off — remains external.** MPL-2.0 native
+   components and CC-BY-SA test-data handling in
+   `docs/cccode/DEPENDENCY_LICENSES.md`, plus the assembled MIT grant
+   wording. Engineering inventory/notices are complete; legal
+   confirmation has not been claimed here.
+5. **Push + release — done.** `final-readiness` is the default branch at
+   github.com/aabo5/CCcode; GitHub release `v2.5.2` carries the launcher,
+   both platform tarballs, the standalone Linux archive,
+   `SHA256SUMS.txt`, and `provenance.json`. Excluded research
+   repositories (opencode-model-router, oh-my-openagent, Zoo-Code,
+   agent-memory) remain out of all artifacts.
 
 ## 13. Defect ledger
 
 | ID | Severity | Defect | Disposition |
 |---|---|---|---|
 | D-001 | low (test env) | `upgrade` tests time out under bare `bun test` concurrency (cold-cache CLI subprocesses); pass with the package's own flags (`--parallel=2 --no-isolate`) | Documented; no code change |
-| D-002 | critical | npm distribution used upstream-owned `@opencode/cli*` names; `npm install -g cccode` impossible | **Fixed:** unscoped `cccode` + `cccode-<target>` build/pack/launchers/postinstall |
+| D-002 | critical | npm distribution used upstream-owned `@opencode/cli*` names; `npm install -g cccode` impossible | **Fixed:** unscoped `cccode-cli` launcher + `cccode-<target>` platform packages (bare `cccode` rejected by npm, D-023) |
 | D-003 | critical | Root `install` script `--version` path resolved upstream `@opencode`/`@opencode-ai` packages | **Fixed:** resolves only `cccode-<target>`; feed naming anything else refused |
 | D-004 | high | SSH remote bootstrap fetched upstream `@opencode/cli-<target>` tarballs and used `opencode` binary/cache paths | **Fixed:** `cccode-<target>` archives, `cccode` binary/paths (legacy discovery fallback kept) |
 | D-005 | high | WSL bootstrap and SSH installer branch curled the upstream OpenCode installer | **Fixed:** WSL uses CCcode npm archive/local binary; SSH installer branch fails closed |
-| D-006 | high | Updater did not recognize the published `cccode` package (install-method detection) | **Fixed:** regex + regression test |
-| D-007 | medium | Release-metadata allowlist rejected `cccode`; checksum-only trust | **Fixed:** strict `cccode`/`cccode-<target>` allowlist + optional Ed25519 signature verification (+ tests, openssl smoke) |
+| D-006 | high | Updater did not recognize the published launcher package (install-method detection) | **Fixed:** recognizes `cccode-cli` and legacy `cccode` + regression tests |
+| D-007 | medium | Release-metadata allowlist rejected the published launcher name; checksum-only trust | **Fixed:** strict `cccode-cli`/legacy `cccode`/`cccode-<target>` allowlist + mandatory Ed25519 signature verification |
 | D-008 | medium | Postinstall copied in place (interruption could corrupt) and said "OpenCode" | **Fixed:** stage → verify → rename swap; CCcode messages |
 | D-009 | medium | README/INSTALLATION instructed upstream curl/brew/npm installs and claimed unverified platforms | **Fixed:** docs rewritten to verified npm flow + supported platforms |
 | D-010 | medium | `cccode-check.yml` triggered only on stale stage branches; CCcode package tests not in CI | **Fixed:** final-readiness triggers, expanded filters, packaging job |
@@ -345,19 +360,21 @@ These are gated by §16 of the mission and were **not** performed:
 | D-020 | high (CI) | Hosted unit runners have no `rg` on PATH, so source-run search/service tests fell through to a runtime ripgrep download blocked by the test network guard | **Fixed:** workflow installs pinned checksum-verified ripgrep 16.0.0 onto PATH before tests |
 | D-021 | high (test, genuine) | Stage 1 rebrand changed service-lifecycle test's basic-auth username to `cccode`; server and all clients use protocol username `opencode`, so `/api/info` always 401'd and the suite could never settle on Linux (Windows skips it) | **Fixed:** test uses protocol username; verified in Docker (5/5) and hosted Ubuntu green |
 | D-022 | medium (CI robustness) | Windows hosted flakes: shell-timeout test 200ms < pwsh cold start; daemon-background poll exhausted iterations; team/verify 5s default timeouts; atomic-rename EPERM retry window ~200ms; parallel suite load | **Fixed:** 5s shell timeout, deadline-based waits, 30s test timeouts for DB-backed CCcode suites, ~2s rename retry, sequential Windows phase 1 + cli alone on both OSes |
+| D-023 | high (distribution) | Bare npm name `cccode` rejected at publish time: `403 Package name too similar to existing package cc-code` | **Fixed:** launcher published as `cccode-cli`; pack/postinstall/updater/feed signer/installer/docs updated; legacy `cccode` still accepted for upgrades |
+| D-024 | low (release tooling) | Optional-flag parsing returned `args[0]` when a flag was absent, so the feed signer wrote metadata into a stray `--version` directory | **Fixed:** absent flag now returns `undefined`; stray output removed; 2.5.2 feed re-signed and signature-verified |
+| D-025 | low (CI test) | Windows core shell test required the fully-stopped interruption message, but the result can legitimately say `; it is still being stopped` while termination completes | **Fixed:** assertion normalizes the optional stopping suffix; final hosted run is authoritative |
 
 No unresolved critical or high-severity product defects remain.
-Verification status summary: **Verified** — npm install/uninstall/reinstall
-(Win+Linux), full CLI helps, core functional commands, live coding tasks
-A–F, free-only eligibility, DB backup/check, migration, serve smoke,
-signing-verification code paths (ephemeral key), artifact staging.
-**Partially verified** — interactive TUI TTY driving (suites + serve UI
-instead), team/checkpoint live multi-agent sessions (suites + binary
-empty-states instead), update lifecycle across a real published feed
-(mechanism-level tests instead). **Not verified** — macOS/ARM/musl/
+Verification status summary: **Verified** — public-registry npm
+install/uninstall/reinstall (Win+Linux), upgrade detection via npm and
+curl, signed Pages feed and installer verification, full CLI helps, core
+functional commands, live coding tasks A–F, free-only eligibility, DB
+backup/check, migration, serve smoke, artifact staging, GitHub release
+assets. **Partially verified** — interactive TUI TTY driving (suites +
+serve UI instead), team/checkpoint live multi-agent sessions (suites +
+binary empty-states instead). **Not verified** — macOS/ARM/musl/
 baseline/desktop builds (excluded, §3). **Blocked by external
-requirements** — public registry publish, production signing keys,
-hosted feed, legal sign-off (§12).
+requirements** — legal sign-off only (§12).
 
 ## 14. Reproduction
 
@@ -369,8 +386,12 @@ bun turbo test --filter=@opencode/core --filter=@opencode/server \
   --filter=@cccode/model-policy --filter=@cccode/team \
   --filter=@cccode/verify --filter=@cccode/audit --filter=@cccode/brand
 # builds + pack: see §7 (Linux build must run on Linux)
-# install smoke: publish the three tarballs to any scratch registry, then
-#   npm install -g cccode --registry <scratch> && cccode --version
+# install smoke against the published registry:
+npm install -g cccode-cli && cccode --version && cccode upgrade
+# signed installer smoke (Linux):
+curl -fsSL https://aabo5.github.io/CCcode/v2/install | bash
+# GitHub release assets and checksums:
+#   https://github.com/aabo5/CCcode/releases/tag/v2.5.2
 # live coding tasks (§8): set OPENROUTER_API_KEY, pick a model from
 #   cccode models --free, run in disposable git repos, verify with node --test
 ```
