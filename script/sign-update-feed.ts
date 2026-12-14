@@ -21,7 +21,10 @@ import { mkdir, readFile, writeFile } from "node:fs/promises"
 import path from "node:path"
 
 const args = process.argv.slice(2)
-const value = (flag: string) => args[args.indexOf(flag) + 1]
+const value = (flag: string) => {
+  const index = args.indexOf(flag)
+  return index === -1 ? undefined : args[index + 1]
+}
 const root = path.resolve(import.meta.dir, "..")
 const out = path.resolve(root, value("--out") ?? "docs")
 const version =
@@ -58,4 +61,4 @@ await writeFile(path.join(out, "v2/install"), installer)
 await writeFile(path.join(out, "v2/install.sha256"), `${hex}  install\n`)
 await writeFile(path.join(out, "v2/install.sha256.sig"), `${signed(hex)}\n`)
 
-console.log(`feed for cccode@${version} written to ${out} (public key ${publicKey.export({ format: "der", type: "spki" }).toString("base64")})`)
+console.log(`feed for cccode-cli@${version} written to ${out} (public key ${publicKey.export({ format: "der", type: "spki" }).toString("base64")})`)

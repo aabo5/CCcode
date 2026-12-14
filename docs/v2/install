@@ -22,8 +22,8 @@ Options:
         --no-modify-path    Don't modify shell config files (.zshrc, .bashrc, etc.)
 
 Examples:
-    curl -fsSL https://cccode.invalid/v2/install | bash
-    curl -fsSL https://cccode.invalid/v2/install | bash -s -- --version 0.0.0-beta-17236
+    curl -fsSL https://aabo5.github.io/CCcode/v2/install | bash
+    curl -fsSL https://aabo5.github.io/CCcode/v2/install | bash -s -- --version 0.0.0-beta-17236
     ./install --binary /path/to/cccode
 EOF
 }
@@ -195,9 +195,9 @@ else
         exit 1
     fi
 
-    # Published CCcode packages are unscoped: `cccode` (launcher) and
+    # Published CCcode packages are unscoped: `cccode-cli` (launcher) and
     # `cccode-<target>` (platform binaries). Never resolve upstream OpenCode
-    # packages; a feed naming anything other than `cccode` is refused.
+    # packages; a feed naming anything other than `cccode-cli` is refused.
     resolve_npm_registry() {
         local configured="${NPM_CONFIG_REGISTRY:-${npm_config_registry:-}}"
         while [[ "$configured" == */ ]]; do
@@ -229,8 +229,8 @@ else
                 echo -e "${RED}Failed to fetch version information${NC}"
                 exit 1
             fi
-            if [ "$package" != "cccode" ]; then
-                echo -e "${RED}Refusing to install: update feed named package '$package', expected 'cccode'.${NC}"
+            if [ "$package" != "cccode-cli" ]; then
+                echo -e "${RED}Refusing to install: update feed named package '$package', expected 'cccode-cli'.${NC}"
                 exit 1
             fi
         else
@@ -239,7 +239,7 @@ else
             metadata=$(curl -fsSL "$npm_registry/cccode-$target/latest" || true)
             specific_version=$(echo "$metadata" | grep -o '"version":"[^"]*"' | head -n 1 | sed 's/.*"version":"\([^"]*\)".*/\1/')
             if [ -z "$specific_version" ]; then
-                echo -e "${RED}Failed to resolve the latest CCcode version from $npm_registry. Install with: npm install -g cccode${NC}"
+                echo -e "${RED}Failed to resolve the latest CCcode version from $npm_registry. Install with: npm install -g cccode-cli${NC}"
                 exit 1
             fi
         fi
@@ -253,7 +253,7 @@ else
     http_status=$(curl -sL --connect-timeout 10 -o /dev/null -w "%{http_code}" "$npm_registry/cccode-$target/$specific_version" || true)
 
     if [ "$http_status" = "404" ]; then
-        echo -e "${RED}Error: CCcode ${specific_version} is not available for $target. Supported targets: linux-x64 (glibc) and windows-x64. Install with: npm install -g cccode${NC}"
+        echo -e "${RED}Error: CCcode ${specific_version} is not available for $target. Supported targets: linux-x64 (glibc) and windows-x64. Install with: npm install -g cccode-cli${NC}"
         echo -e "${MUTED}Available versions: https://www.npmjs.com/package/$package_name?activeTab=versions${NC}"
         exit 1
     fi

@@ -1,7 +1,7 @@
 {
-  "version": "2.5.1",
+  "version": "2.5.2",
   "metadata": {
-    "package": "cccode",
-    "signature": "t4w3IBDiWGKSwAwv3BNjKnWwXSfUHkn+rhNI3e8p70Do27qmna0bRqRDmBz6sKUbbK7W0dbMJWwB03fo18mgBA=="
+    "package": "cccode-cli",
+    "signature": "KPzdKyGMz5h+0F/F2jOZjkKAYK+cbUSsIK2EOdpMjN3b9rXD3YB/TlAHiZXtA9NemDJulIXVR42Lzcp5kkdqAg=="
   }
 }
