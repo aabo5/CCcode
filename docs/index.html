@@ -8,7 +8,7 @@
 <meta property="og:title" content="CCcode — the free-model coding agent">
 <meta property="og:description" content="Only verified free models. Proof before “done”. Runs in your terminal.">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#0f110f">
+<meta name="theme-color" content="#141110">
 <script>try{if(localStorage.getItem("cccode-theme")==="light")document.documentElement.dataset.theme="light";}catch(e){}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,6 +28,7 @@
       <a href="#features">Features</a>
       <a href="#install">Install</a>
       <a href="#commands">Commands</a>
+      <a href="#screenshots">Screenshots</a>
       <a href="#prove">Verify</a>
     </nav>
     <div class="head-actions">
@@ -45,6 +46,7 @@
     <a href="#features">Features</a>
     <a href="#install">Install</a>
     <a href="#commands">Commands</a>
+      <a href="#screenshots">Screenshots</a>
     <a href="#prove">Verify</a>
     <a href="https://github.com/aabo5/CCcode" target="_blank" rel="noopener">GitHub ↗</a>
   </nav>
@@ -55,6 +57,14 @@
   <section class="hero wrap">
     <div class="hero-copy">
       <p class="hero-tag"><span class="tag-dot" aria-hidden="true"></span> free-model coding agent · MIT</p>
+      <pre class="hero-art" aria-hidden="true"><span class="ha-a"> ███         █████████    █████████  </span><span>                      █████</span>
+<span class="ha-a">░░░███      ███░░░░░███  ███░░░░░███ </span><span>                     ░░███</span>
+<span class="ha-a">  ░░░███   ███     ░░░  ███     ░░░  </span><span> ██████   ██████   ███████   ██████</span>
+<span class="ha-a">    ░░░███░███         ░███          </span><span>███░░███ ███░░███ ███░░███  ███░░███</span>
+<span class="ha-a">     ███░ ░███         ░███         ░</span><span>███ ░░░ ░███ ░███░███░███ ░████████</span>
+<span class="ha-a">   ███░   ░░███     ███░░███     ███░</span><span>███  ███░███░███ ░███░███ ░████</span>
+<span class="ha-a"> ███░      ░░█████████  ░░█████████ ░</span><span>░██████ ░░██████ ░░████████░ ██████</span>
+<span class="ha-a">░░░         ░░░░░░░░░    ░░░░░░░░░   </span><span>░░░░░░   ░░░░░░   ░░░░░░░░  ░░░░░░</span></pre>
       <h1>The <span class="nowrap">free-model</span> coding agent for your terminal.</h1>
       <p class="hero-sub">CCcode works in your shell, only ever picks verified free models, and proves its work before it says done.</p>
       <div class="hero-ctas">
@@ -77,7 +87,7 @@
       <div class="term" role="img" aria-label="CCcode terminal session: running cccode, asking it to fix failing tests, checkpoint saved, tests pass with evidence recorded.">
         <div class="term-bar" aria-hidden="true">
           <span class="term-title">~/your-project — cccode</span>
-          <span class="term-ver">v2.5.2</span>
+          <span class="term-ver">v2.5.3</span>
         </div>
         <div class="term-body" id="heroTerm" aria-hidden="true">
           <div class="t-line t-cmd"><span class="t-prompt">$</span> <span class="t-type" data-type="cccode">cccode</span><span class="t-cursor"></span></div>
@@ -99,7 +109,20 @@
   <div class="wrap"><p class="fact-strip">npm <b>cccode-cli</b><span aria-hidden="true">·</span> command <b>cccode</b><span aria-hidden="true">·</span> fork of OpenCode 2.5.1 (MIT)<span aria-hidden="true">·</span> legacy <b>opencode</b> aliases kept</p></div>
 
   <!-- FEATURES -->
-  <section class="section wrap" id="features">
+  <section class="section wrap shots" id="screenshots">
+  <h2>Screenshots</h2>
+  <p class="section-sub">The real CLI, in the ember theme.</p>
+  <figure>
+    <img src="assets/cccode-install.png" alt="CCcode terminal showing the wordmark, npm install, version check, audit and team commands" loading="lazy">
+    <figcaption>Install with npm, verify, and check audit/team state.</figcaption>
+  </figure>
+  <figure>
+    <img src="assets/cccode-help.png" alt="cccode --help output listing subcommands" loading="lazy">
+    <figcaption>The full command surface: <code>cccode --help</code>.</figcaption>
+  </figure>
+</section>
+
+<section class="section wrap" id="features">
     <div class="sec-grid">
       <div class="sec-head">
         <h2>Free-only,<br>by construction.</h2>
@@ -206,7 +229,7 @@
 
       <div class="ipanel" id="ipanel-verify" role="tabpanel" aria-labelledby="itab-verify" tabindex="0" hidden>
         <div class="code-row" data-copy-wrap>
-          <code><span class="c-prompt">$</span> cccode --version <span class="c-dim"># expected: cccode v2.5.2</span></code>
+          <code><span class="c-prompt">$</span> cccode --version <span class="c-dim"># expected: cccode v2.5.3</span></code>
           <button class="copy-btn copy-btn-dark" data-copy="cccode --version" aria-label="Copy verify command"><span class="copy-label">Copy</span></button>
         </div>
         <div class="code-row" data-copy-wrap>
@@ -265,7 +288,7 @@
     <nav class="foot-col" aria-label="Project">
       <h3>Project</h3>
       <a href="https://github.com/aabo5/CCcode" target="_blank" rel="noopener">GitHub ↗</a>
-      <a href="https://github.com/aabo5/CCcode/releases/tag/v2.5.2" target="_blank" rel="noopener">Release v2.5.2 ↗</a>
+      <a href="https://github.com/aabo5/CCcode/releases/tag/v2.5.3" target="_blank" rel="noopener">Release v2.5.3 ↗</a>
       <a href="https://github.com/aabo5/CCcode/blob/main/INSTALLATION.md" target="_blank" rel="noopener">Installation ↗</a>
       <a href="https://www.npmjs.com/package/cccode-cli" target="_blank" rel="noopener">npm: cccode-cli ↗</a>
     </nav>
@@ -274,6 +297,7 @@
       <a href="#features">Features</a>
       <a href="#install">Install</a>
       <a href="#commands">Commands</a>
+      <a href="#screenshots">Screenshots</a>
       <a href="#prove">Verify</a>
     </nav>
     <div class="foot-col foot-note">

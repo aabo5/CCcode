@@ -1,23 +1,23 @@
 :root{
-  --paper:#0f110f;
-  --paper-2:#171a17;
-  --surface:#191c19;
-  --ink:#e9e9db;
-  --ink-2:#c2c2b2;
-  --muted:#97978a;
-  --line:rgba(233,233,219,.17);
-  --line-soft:rgba(233,233,219,.09);
-  --accent:#e58a4d;
-  --accent-bright:#e58a4d;
-  --on-accent:#171310;
-  --term:#0a0c0a;
-  --term-2:#121412;
-  --term-line:rgba(244,244,239,.14);
-  --term-text:#d9d9cd;
-  --term-dim:#9a9a8d;
-  --term-ok:#a3c48a;
-  --term-warn:#e2a55e;
-  --term-accent:#e58a4d;
+  --paper:#141110;
+  --paper-2:#1b1714;
+  --surface:#1f1a15;
+  --ink:#ede3d3;
+  --ink-2:#cbbfa9;
+  --muted:#9a8b7a;
+  --line:rgba(237,227,211,.17);
+  --line-soft:rgba(237,227,211,.09);
+  --accent:#ff8a3d;
+  --accent-bright:#ff8a3d;
+  --on-accent:#141110;
+  --term:#100d0b;
+  --term-2:#171310;
+  --term-line:rgba(237,227,211,.14);
+  --term-text:#ede3d3;
+  --term-dim:#9a8b7a;
+  --term-ok:#7ee0a3;
+  --term-warn:#ffb37c;
+  --term-accent:#ff8a3d;
   --sans:"Space Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --body:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
@@ -25,16 +25,16 @@
   --wrap:1240px;
 }
 :root[data-theme="light"]{
-  --paper:#f4f4ef;
-  --paper-2:#ecece3;
-  --surface:#fbfbf7;
-  --ink:#161613;
-  --ink-2:#3d3d37;
-  --muted:#5f5f56;
-  --line:rgba(22,22,19,.16);
-  --line-soft:rgba(22,22,19,.09);
-  --accent:#a63e06;
-  --accent-bright:#c8500f;
+  --paper:#fffaf2;
+  --paper-2:#f7f0e3;
+  --surface:#fffdf8;
+  --ink:#1c1712;
+  --ink-2:#57493a;
+  --muted:#8a7a66;
+  --line:rgba(28,23,18,.16);
+  --line-soft:rgba(28,23,18,.09);
+  --accent:#c85f14;
+  --accent-bright:#b34f12;
   --on-accent:#fff;
 }
 *{box-sizing:border-box}
@@ -249,3 +249,10 @@ code{font-family:var(--mono);font-size:.92em}
   .t-cursor{animation:none;opacity:1}
   .t-reveal{opacity:1 !important}
 }
+
+/* ---------- ember wordmark + screenshots ---------- */
+.hero-art{font-family:var(--mono);font-size:clamp(5px,1.05vw,12.5px);line-height:1.08;white-space:pre;color:var(--ink);margin:0 0 22px;overflow:hidden}
+.hero-art .ha-a{color:var(--accent-bright)}
+.shots figure{margin:0 0 26px}
+.shots img{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;display:block;background:var(--term)}
+.shots figcaption{color:var(--muted);font-size:14px;margin-top:8px}
