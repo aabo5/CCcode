@@ -157,7 +157,7 @@ no production key is configured in this repository. See
 
 ## Uninstalling
 
-`npm uninstall -g cccode` (or remove the binary/package and PATH
+`npm uninstall -g cccode-cli` (or remove the binary/package and PATH
 entries). Your data under `<state>/cccode`, `<data>/cccode`, and config
 dirs is **kept** unless you delete it yourself. For complete removal,
 delete those directories after backing up anything you need
