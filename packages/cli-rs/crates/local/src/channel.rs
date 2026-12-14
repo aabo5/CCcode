@@ -73,12 +73,14 @@ pub fn default_port(channel: &str, windows: bool) -> u16 {
     port
 }
 
+// Mirrors the TypeScript ServiceConfig ports. CCcode deliberately differs from upstream
+// OpenCode (0xc0de / 0x70de) so both background services can run side by side.
 fn channel_port(channel: &str) -> u16 {
     if shared(channel) {
-        return 0xc0de;
+        return 0xc0d3;
     }
     if channel == "local" {
-        return 0xc0df;
+        return 0xc0d4;
     }
     let prefix = u32::from_str_radix(&lock::hash(channel)[..8], 16).expect("sha1 hex");
     (10_000 + prefix % 50_000) as u16

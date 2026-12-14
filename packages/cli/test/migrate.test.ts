@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test"
+import { Database } from "bun:sqlite"
 import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
@@ -88,6 +89,60 @@ describe("legacy migration (copy-only)", () => {
     expect(sources).toEqual([])
     expect(skippedPairs.map((pair) => pair.kind)).toEqual(["config", "data", "state"])
     expect(skippedPairs[0]?.reason).toContain("no legacy")
+  })
+
+  test("imports legacy database credentials without overwriting existing rows", async () => {
+    const { root, legacy, current } = await fixture()
+    try {
+      const schema =
+        "CREATE TABLE credential (id TEXT PRIMARY KEY, integration_id TEXT, label TEXT, value TEXT, active INTEGER)"
+      const legacyDb = new Database(path.join(legacy.data, "opencode.db"))
+      legacyDb.exec(schema)
+      legacyDb
+        .query("INSERT INTO credential VALUES (?, ?, ?, ?, ?)")
+        .run("cred_legacy", "opencode", "Personal", "legacy-value", 1)
+      legacyDb
+        .query("INSERT INTO credential VALUES (?, ?, ?, ?, ?)")
+        .run("cred_shared", "opencode", "Shared", "legacy-shared", 1)
+      legacyDb.close()
+
+      await mkdir(current.data, { recursive: true })
+      const destDb = new Database(path.join(current.data, "cccode.db"))
+      destDb.exec(schema)
+      destDb
+        .query("INSERT INTO credential VALUES (?, ?, ?, ?, ?)")
+        .run("cred_shared", "opencode", "Shared", "existing-value", 1)
+      destDb.close()
+
+      const result = await migrateLegacy({ ...current, channel: "latest" })
+      expect(result.errors).toEqual([])
+      expect(result.credentials).toBe(1)
+
+      const check = new Database(path.join(current.data, "cccode.db"), { readonly: true })
+      const rows = check
+        .query("SELECT id, value FROM credential ORDER BY id")
+        .all() as { id: string; value: string }[]
+      check.close()
+      expect(rows).toEqual([
+        { id: "cred_legacy", value: "legacy-value" },
+        { id: "cred_shared", value: "existing-value" },
+      ])
+
+      // Idempotent: a second run imports nothing new and keeps both rows.
+      const again = await migrateLegacy({ ...current, channel: "latest" })
+      expect(again.credentials).toBe(0)
+      expect(again.errors).toEqual([])
+    } finally {
+      // Windows can briefly keep the just-closed sqlite files busy; retry the cleanup.
+      for (let attempt = 0; attempt < 5; attempt++) {
+        try {
+          await rm(root, { recursive: true, force: true })
+          break
+        } catch {
+          await Bun.sleep(100)
+        }
+      }
+    }
   })
 
   test("symlinks are skipped, not followed", async () => {

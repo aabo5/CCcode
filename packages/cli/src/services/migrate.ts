@@ -1,16 +1,24 @@
 import { copyFile, link, lstat, mkdir, readdir, rename, unlink } from "node:fs/promises"
+import { Database, type SQLQueryBindings } from "bun:sqlite"
 import { randomUUID } from "node:crypto"
 import path from "node:path"
-import { legacySibling } from "@opencode/util/brand"
+import { databaseFilename, legacySibling, legacySlug, slug } from "@opencode/util/brand"
+import { OPENCODE_CHANNEL } from "../version"
 
 /**
  * Copy-only migration from legacy OpenCode global directories into CCcode
  * directories. Originals are only ever read: existing destination files are
- * never overwritten, `auth.json` credential files are skipped (the user
- * signs in again instead of silently copying credentials), and symlinks are
- * skipped rather than followed outside the tree. Each file is copied to a
- * temporary sibling and renamed into place, so an interrupted run can be
- * resumed by simply running the migration again.
+ * never overwritten, legacy `auth.json` credential files are skipped, and
+ * symlinks are skipped rather than followed outside the tree. Each file is
+ * copied to a temporary sibling and renamed into place, so an interrupted
+ * run can be resumed by simply running the migration again.
+ *
+ * Current OpenCode builds store provider credentials as rows in the core
+ * database instead of `auth.json`, so the migration also imports missing
+ * `credential` rows from the legacy database into the CCcode database
+ * (row-level, never overwriting an existing credential). Without this,
+ * CCcode starts with no provider sign-ins and immediately exhausts
+ * unauthenticated free-tier limits that OpenCode - signed in - does not hit.
  */
 
 export type MigrationKind = "config" | "data" | "state"
@@ -37,6 +45,7 @@ export interface MigrationResult {
   readonly skippedExisting: number
   readonly skippedAuth: number
   readonly skippedSymlink: number
+  readonly credentials: number
 }
 
 export function legacyPairs(input: {
@@ -137,15 +146,65 @@ async function migratePair(pair: MigrationPair, errors: MigrationResult["errors"
   return result
 }
 
+async function importCredentials(
+  pair: MigrationPair,
+  channel: string,
+  errors: MigrationResult["errors"][number][],
+): Promise<number> {
+  const destName = databaseFilename(channel)
+  const legacyName = destName.startsWith(slug) ? `${legacySlug}${destName.slice(slug.length)}` : destName
+  const legacyDb = path.join(pair.from, legacyName)
+  const destDb = path.join(pair.to, destName)
+  if (!(await exists(legacyDb)) || !(await exists(destDb))) return 0
+  try {
+    const legacy = new Database(legacyDb, { readonly: true })
+    const dest = new Database(destDb)
+    try {
+      const columns = (db: Database) =>
+        (db.query("PRAGMA table_info(credential)").all() as { readonly name: string }[]).map((row) => row.name)
+      const shared = columns(legacy).filter((name) => columns(dest).includes(name))
+      if (!shared.includes("id")) return 0
+      const quoted = shared.map((name) => `"${name.replaceAll('"', '""')}"`).join(", ")
+      const rows = legacy
+        .query(`SELECT ${quoted} FROM credential`)
+        .all() as Record<string, SQLQueryBindings | null>[]
+      const found = dest.prepare("SELECT 1 FROM credential WHERE id = ?")
+      const insert = dest.prepare(
+        `INSERT INTO credential (${quoted}) VALUES (${shared.map(() => "?").join(", ")})`,
+      )
+      let imported = 0
+      dest.transaction(() => {
+        for (const row of rows) {
+          if (found.get(row.id)) continue
+          insert.run(...shared.map((name) => row[name] ?? null))
+          imported++
+        }
+      })()
+      return imported
+    } finally {
+      legacy.close()
+      dest.close()
+    }
+  } catch (cause) {
+    errors.push({ file: legacyDb, message: cause instanceof Error ? cause.message : String(cause) })
+    return 0
+  }
+}
+
 export async function migrateLegacy(input: {
   readonly config: string
   readonly data: string
   readonly state: string
+  readonly channel?: string
 }): Promise<MigrationResult> {
   const { sources, skippedPairs } = legacyPairs(input)
   const errors: MigrationResult["errors"][number][] = []
   const pairs: PairResult[] = []
   for (const pair of sources) pairs.push(await migratePair(pair, errors))
+  const data = sources.find((pair) => pair.kind === "data")
+  const credentials = data
+    ? await importCredentials(data, input.channel ?? OPENCODE_CHANNEL, errors)
+    : 0
   return {
     pairs,
     skippedPairs,
@@ -154,6 +213,7 @@ export async function migrateLegacy(input: {
     skippedExisting: pairs.reduce((sum, pair) => sum + pair.skippedExisting, 0),
     skippedAuth: pairs.reduce((sum, pair) => sum + pair.skippedAuth, 0),
     skippedSymlink: pairs.reduce((sum, pair) => sum + pair.skippedSymlink, 0),
+    credentials,
   }
 }
 

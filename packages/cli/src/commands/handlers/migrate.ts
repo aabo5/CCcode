@@ -11,8 +11,9 @@ export default Runtime.handler(
     process.stdout.write(
       "Copy-only migration from legacy OpenCode directories into CCcode directories.\n" +
         "Stop any running CCcode/OpenCode server first so databases are not copied mid-write.\n" +
-        "Existing CCcode files are never overwritten, auth.json credential files are skipped,\n" +
-        "and the original OpenCode data is left untouched.\n",
+        "Existing CCcode files are never overwritten, legacy auth.json files are skipped, and\n" +
+        "provider credentials stored in the OpenCode database are imported when missing.\n" +
+        "The original OpenCode data is left untouched.\n",
     )
     const result = yield* Effect.promise(() =>
       migrateLegacy({ config: global.config, data: global.data, state: global.state }),
@@ -28,7 +29,9 @@ export default Runtime.handler(
       process.stdout.write(`${skipped.kind}: skipped (${skipped.reason})\n`)
     }
     process.stdout.write(
-      `Done: copied ${result.copied} file(s); original OpenCode data was not modified.\n`,
+      `Done: copied ${result.copied} file(s)` +
+        `${result.credentials ? `, imported ${result.credentials} credential(s) from the legacy OpenCode database` : ""}` +
+        `; original OpenCode data was not modified.\n`,
     )
     if (result.errors.length) {
       for (const error of result.errors) process.stdout.write(`error: ${error.file}: ${error.message}\n`)
