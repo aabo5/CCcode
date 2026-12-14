@@ -1,17 +1,25 @@
+<pre align="center">
+                   ▄     
+█▀▀▀ █▀▀▀ █▀▀▀ █▀▀█ █▀▀▄ █▀▀█
+█░░░ █░░░ █░░░ █░░█ █░░█ █▀▀▀
+▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀
+</pre>
+
+<h1 align="center">CCcode</h1>
+
+<p align="center"><strong>Yalnızca ücretsiz modelleri kullanan yapay zekâ kodlama aracısı.</strong></p>
+
 <p align="center">
-  <a href="https://opencode.ai">
-    <picture>
-      <source srcset=".github/assets/logo-ornate-dark.svg" media="(prefers-color-scheme: dark)">
-      <source srcset=".github/assets/logo-ornate-light.svg" media="(prefers-color-scheme: light)">
-      <img src=".github/assets/logo-ornate-light.svg" alt="OpenCode logo">
-    </picture>
-  </a>
+  <a href="https://www.npmjs.com/package/cccode-cli"><img alt="npm sürümü" src="https://img.shields.io/npm/v/cccode-cli?style=flat-square"></a>
+  <a href="https://github.com/aabo5/CCcode/releases/tag/v2.5.2"><img alt="GitHub sürümü" src="https://img.shields.io/github/v/release/aabo5/CCcode?style=flat-square&label=release"></a>
+  <a href="https://github.com/aabo5/CCcode/actions/workflows/cccode-check.yml"><img alt="CI durumu" src="https://img.shields.io/github/actions/workflow/status/aabo5/CCcode/cccode-check.yml?style=flat-square&branch=final-readiness&label=CI"></a>
+  <img alt="Lisans: MIT" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square">
 </p>
-<p align="center">Açık kaynaklı yapay zeka kodlama asistanı.</p>
+
 <p align="center">
-  <a href="https://opencode.ai/discord"><img alt="Discord" src="https://img.shields.io/discord/1391832426048651334?style=flat-square&label=discord" /></a>
-  <a href="https://www.npmjs.com/package/@opencode/cli"><img alt="npm" src="https://img.shields.io/npm/v/@opencode/cli?style=flat-square" /></a>
-  <a href="https://github.com/anomalyco/opencode/actions/workflows/release.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/anomalyco/opencode/release.yml?style=flat-square&branch=dev" /></a>
+  CCcode, <a href="https://github.com/anomalyco/opencode">OpenCode</a> 2.5.1 (MIT) çatallamasıdır;<br>
+  ücretsiz model zorlaması, kalıcı kontrol noktaları, çok aracılı ekipler, kanıta dayalı doğrulama<br>
+  ve hash zincirli denetim günlüğü ekler. Birincil komut <code>cccode</code>’dur; eski <code>opencode</code>/<code>opencode2</code> komutları uyumluluk takma adları olarak kalır.
 </p>
 
 <p align="center">
@@ -39,76 +47,140 @@
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-[![OpenCode Terminal UI](services/site/public/v1/docs/assets/lander/screenshot.png)](https://opencode.ai)
+<p align="center">
+  <img src=".github/assets/cccode-install.png" alt="CCcode terminali: cccode-cli kurulumu ve CCcode komutlarının çalıştırılması" width="860">
+</p>
 
 ---
 
-### Kurulum
+## Kurulum
+
+CCcode, npm paketi **`cccode-cli`** olarak dağıtılır (yalın `cccode` adı
+npm üzerinde kullanılamaz). Desteklenen platformlar: AVX2 özellikli bir
+CPU üzerinde **Windows x64** ve **Linux x64 (glibc)**.
+
+### 1. npm ile kurulum (önerilen)
+
+Node.js/npm gereklidir. Bun, depo klonu veya derleyici gerekmez — npm
+yalnızca kurulum programını çalıştırır; o da platform ikilisini
+değiştirmeden önce çalışır durumda olduğunu doğrular.
 
 ```bash
-# YOLO
-curl -fsSL https://opencode.ai/v2/install | bash
-
-# Paket yöneticileri
-npm i -g @opencode/cli@latest      # veya bun/pnpm/yarn
-brew install anomalyco/tap/opencode-v2 # macOS ve Linux (önerilir, her zaman güncel)
-brew install opencode              # macOS ve Linux (resmi brew formülü, daha az güncellenir)
-sudo pacman -S opencode            # Arch Linux (Stable)
-paru -S opencode-beta              # Arch Linux (Latest from AUR)
-mise use -g opencode               # Tüm işletim sistemleri
-nix run github:anomalyco/opencode  # Nix
+npm install -g cccode-cli
 ```
 
 > [!TIP]
-> Kurulumdan önce 0.1.x'ten eski sürümleri kaldırın.
+> En yeni npm sürümlerinde kurulum, kurulum betiklerinin engellendiği
+> uyarısı verirse şu komutla yeniden çalıştırın:
+> `npm install -g --allow-scripts=cccode-cli cccode-cli`.
 
-### Masaüstü Uygulaması (BETA)
-
-OpenCode ayrıca masaüstü uygulaması olarak da mevcuttur. [opencode.ai/download](https://opencode.ai/download) adresinden indirebilirsiniz.
-
-| Platform              | İndirme                            |
-| --------------------- | ---------------------------------- |
-| macOS (Apple Silicon) | `opencode-desktop-mac-arm64.dmg`   |
-| macOS (Intel)         | `opencode-desktop-mac-x64.dmg`     |
-| Windows               | `opencode-desktop-win-x64.exe`     |
-| Linux                 | `.deb`, `.rpm` veya AppImage       |
+### 2. Kurulumu doğrulayın
 
 ```bash
-# macOS (Homebrew)
-brew install --cask opencode-desktop
+cccode --version   # beklenen çıktı: cccode v2.5.2
 ```
 
-#### Kurulum Dizini (Installation Directory)
+### 3. CCcode’yi çalıştırın
 
-Kurulum betiği, OpenCode'u `$HOME/.opencode/bin` dizinine kurar.
+```bash
+cd your-project
+cccode
+```
 
-### Ajanlar
+İlk açılışta en az bir **ücretsiz** modele sahip bir sağlayıcıyı
+yapılandırın. Üretim derlemeleri yalnızca ücretsiz model seçimini
+zorlar: ücretli ve maliyeti bilinmeyen modeller uygun değildir.
+Uygun modelleri görüntüleyin:
 
-OpenCode, `Tab` tuşuyla aralarında geçiş yapabileceğiniz iki yerleşik (built-in) ajan içerir.
+```bash
+cccode models --free
+cccode models --why provider/model   # her uygunluk kararını açıklar
+```
 
-- **build** - Varsayılan, geliştirme çalışmaları için tam erişimli ajan
-- **plan** - Analiz ve kod keşfi için salt okunur ajan
-  - Varsayılan olarak dosya düzenlemelerini reddeder
-  - Bash komutlarını çalıştırmadan önce izin ister
-  - Tanımadığınız kod tabanlarını keşfetmek veya değişiklikleri planlamak için ideal
+### Alternatif: curl kurulum programı (Linux)
 
-Ayrıca, karmaşık aramalar ve çok adımlı görevler için bir **genel** alt ajan bulunmaktadır.
-Bu dahili olarak kullanılır ve mesajlarda `@general` ile çağrılabilir.
+```bash
+curl -fsSL https://aabo5.github.io/CCcode/v2/install | bash
+```
 
-[Ajanlar](https://opencode.ai/docs/agents) hakkında daha fazla bilgi edinin.
+`~/.cccode/bin` altına kurulum yapar ve imzalı CCcode güncelleme
+akışıyla güncellenir. Windows’ta yukarıdaki npm kurulumunu kullanın.
 
-### Dokümantasyon
+### Güncelleme ve kaldırma
 
-OpenCode'u nasıl yapılandıracağınız hakkında daha fazla bilgi için [**dokümantasyonumuza göz atın**](https://opencode.ai/docs).
+```bash
+cccode upgrade                  # imzalı akış (npm veya curl kurulumları)
+npm install -g cccode-cli@latest
+npm uninstall -g cccode-cli     # CCcode verileriniz, kendiniz silmediğiniz sürece saklanır
+```
 
-### Katkıda Bulunma
+### Sürüm artefaktları ve kaynaktan derleme
 
-OpenCode'a katkıda bulunmak istiyorsanız, lütfen bir pull request göndermeden önce [katkıda bulunma dokümanlarımızı](./CONTRIBUTING.md) okuyun.
+Başlatıcı/platform tarball’larını `SHA256SUMS.txt` ve `provenance.json`
+ile birlikte [GitHub v2.5.2 sürümünden](https://github.com/aabo5/CCcode/releases/tag/v2.5.2)
+indirin, sağlama toplamlarını doğrulayın ve tarball’ları npm ile kurun.
+Tam kılavuz — doğrulanmış sağlama toplamları, desteklenen platform
+matrisi, ilk çalıştırma notları ve kaynaktan derleme —
+**[INSTALLATION.md](INSTALLATION.md)** içindedir.
 
-### OpenCode Üzerine Geliştirme
-
-OpenCode ile ilgili bir proje üzerinde çalışıyorsanız ve projenizin adının bir parçası olarak "opencode" kullanıyorsanız (örneğin, "opencode-dashboard" veya "opencode-mobile"), lütfen README dosyanıza projenin OpenCode ekibi tarafından geliştirilmediğini ve bizimle hiçbir şekilde bağlantılı olmadığını belirten bir not ekleyin.
+> [!NOTE]
+> Masaüstü uygulaması ilk CLI sürümünün parçası değildir (yükleyicileri
+> hâlâ üretim imzalama/noter tasdiki gerektirir). Yukarıdaki CLI’yi kullanın.
 
 ---
 
-**Topluluğumuza katılın** [Discord](https://discord.gg/opencode) | [X.com](https://x.com/opencode)
+## Özellikler
+
+- **Tasarımla yalnızca ücretsiz** — üretim derlemeleri yalnızca doğrulanmış
+  sıfır maliyetli modellere izin verir; uygunluk, promosyonlar ve
+  retler `cccode models --why` ile açıklanabilir.
+- **Kalıcı kontrol noktaları** — yan etki sınıflandırmalı görev günlükleri
+  ve kör tekrar yerine güvenli kurtarma.
+- **Çok aracılı ekipler** — bağımlılık kapılı görev grafikleri,
+  köken çerçeveli mesajlar, worktree izolasyonu ve kapılı birleştirmeler.
+- **Kanıta dayalı doğrulama** — gereksinim/kanıt kayıtları ve kod durumu
+  parmak iziyle desteklenen tamamlama kapıları.
+- **Denetim günlüğü** — izin ön ayarları, gizli veri gizleme ve denetim
+  kayıtlarını asla silmeyen saklama temizlikleriyle hash zincirli yerel
+  denetim izi.
+- **İmzalı güncellemeler** — güncelleme akışı ve kurulum programı Ed25519
+  ile imzalıdır ve uygulanmadan önce doğrulanır.
+
+## Komutlar
+
+<p align="center">
+  <img src=".github/assets/cccode-help.png" alt="cccode --help çıktısı" width="860">
+</p>
+
+| Komut | Ne yapar |
+|---|---|
+| `cccode models --free` | Uygun ücretsiz modelleri listeler |
+| `cccode audit list` / `verify` | Denetim günlüğünü inceler ve doğrular |
+| `cccode team list` / `status` | Aracı ekiplerini inceler |
+| `cccode db check` / `backup` | Tüm CCcode veritabanlarını denetler ve yedekler |
+| `cccode service status` | Arka plan sunucusunu gösterir |
+| `cccode upgrade` | İmzalı CCcode akışıyla günceller |
+| `cccode run "<mesaj>"` | Kabuktan tek seferlik görev çalıştırır |
+
+Tam komut başvurusu için `cccode --help` çalıştırın.
+
+---
+
+## Belgeler
+
+- **[INSTALLATION.md](INSTALLATION.md)** — kurulum, güncelleme, kaldırma ve kaynaktan derlemenin kesin kılavuzu
+- **[docs/cccode/FINAL_PRODUCTION_READINESS.md](docs/cccode/FINAL_PRODUCTION_READINESS.md)** — 2.5.2 sürüm doğrulama kaydı
+- **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)** — upstream ve bağımlılık bildirimleri
+
+## Katkı
+
+[GitHub](https://github.com/aabo5/CCcode) üzerinde sorunlar ve çekme
+istekleri memnuniyetle karşılanır. Çekme isteği göndermeden önce
+[CONTRIBUTING.md](CONTRIBUTING.md) dosyasını okuyun.
+
+## Lisans ve upstream
+
+CCcode MIT lisansıyla yayımlanır ([LICENSE](LICENSE) dosyasına bakın).
+[OpenCode](https://github.com/anomalyco/opencode) 2.5.1 (MIT) çatallamasıdır;
+iç `@opencode/*` paket adları uyumluluk için korunur. CCcode bağımsız bir
+projedir ve OpenCode ekibiyle ilişkisi yoktur.

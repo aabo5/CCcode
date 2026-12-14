@@ -1,17 +1,25 @@
+<pre align="center">
+                   ▄     
+█▀▀▀ █▀▀▀ █▀▀▀ █▀▀█ █▀▀▄ █▀▀█
+█░░░ █░░░ █░░░ █░░█ █░░█ █▀▀▀
+▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀
+</pre>
+
+<h1 align="center">CCcode</h1>
+
+<p align="center"><strong>무료 모델만 사용하는 AI 코딩 에이전트입니다.</strong></p>
+
 <p align="center">
-  <a href="https://opencode.ai">
-    <picture>
-      <source srcset=".github/assets/logo-ornate-dark.svg" media="(prefers-color-scheme: dark)">
-      <source srcset=".github/assets/logo-ornate-light.svg" media="(prefers-color-scheme: light)">
-      <img src=".github/assets/logo-ornate-light.svg" alt="OpenCode logo">
-    </picture>
-  </a>
+  <a href="https://www.npmjs.com/package/cccode-cli"><img alt="npm 버전" src="https://img.shields.io/npm/v/cccode-cli?style=flat-square"></a>
+  <a href="https://github.com/aabo5/CCcode/releases/tag/v2.5.2"><img alt="GitHub 릴리스" src="https://img.shields.io/github/v/release/aabo5/CCcode?style=flat-square&label=release"></a>
+  <a href="https://github.com/aabo5/CCcode/actions/workflows/cccode-check.yml"><img alt="CI 상태" src="https://img.shields.io/github/actions/workflow/status/aabo5/CCcode/cccode-check.yml?style=flat-square&branch=final-readiness&label=CI"></a>
+  <img alt="라이선스: MIT" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square">
 </p>
-<p align="center">오픈 소스 AI 코딩 에이전트.</p>
+
 <p align="center">
-  <a href="https://opencode.ai/discord"><img alt="Discord" src="https://img.shields.io/discord/1391832426048651334?style=flat-square&label=discord" /></a>
-  <a href="https://www.npmjs.com/package/@opencode/cli"><img alt="npm" src="https://img.shields.io/npm/v/@opencode/cli?style=flat-square" /></a>
-  <a href="https://github.com/anomalyco/opencode/actions/workflows/release.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/anomalyco/opencode/release.yml?style=flat-square&branch=dev" /></a>
+  CCcode는 <a href="https://github.com/anomalyco/opencode">OpenCode</a> 2.5.1(MIT)의 포크로,<br>
+  무료 모델 강제, 영속 체크포인트, 멀티 에이전트 팀, 증거 기반 검증,<br>
+  해시 체인 감사 로그를 추가했습니다. 기본 명령은 <code>cccode</code>이며 레거시 <code>opencode</code>/<code>opencode2</code> 별칭은 호환성용으로 유지됩니다.
 </p>
 
 <p align="center">
@@ -39,76 +47,134 @@
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-[![OpenCode Terminal UI](services/site/public/v1/docs/assets/lander/screenshot.png)](https://opencode.ai)
+<p align="center">
+  <img src=".github/assets/cccode-install.png" alt="CCcode 터미널: cccode-cli 설치 및 CCcode 명령 실행" width="860">
+</p>
 
 ---
 
-### 설치
+## 설치
+
+CCcode는 npm 패키지 **`cccode-cli`**로 배포됩니다(단독 `cccode` 이름은 npm에서
+사용할 수 없습니다). 지원 플랫폼은 AVX2 지원 CPU의 **Windows x64**와
+**Linux x64(glibc)**입니다.
+
+### 1. npm으로 설치(권장)
+
+Node.js/npm이 필요합니다. Bun, 저장소 복제, 컴파일러는 필요 없습니다. npm은
+설치 프로그램만 실행하며, 설치 프로그램은 플랫폼 바이너리를 교체하기 전에
+실행 가능 여부를 검증합니다.
 
 ```bash
-# YOLO
-curl -fsSL https://opencode.ai/v2/install | bash
-
-# 패키지 매니저
-npm i -g @opencode/cli@latest      # bun/pnpm/yarn 도 가능
-brew install anomalyco/tap/opencode-v2 # macOS 및 Linux (권장, 항상 최신)
-brew install opencode              # macOS 및 Linux (공식 brew formula, 업데이트 빈도 낮음)
-sudo pacman -S opencode            # Arch Linux (Stable)
-paru -S opencode-beta              # Arch Linux (Latest from AUR)
-mise use -g opencode               # 어떤 OS든
-nix run github:anomalyco/opencode  # Nix
+npm install -g cccode-cli
 ```
 
 > [!TIP]
-> 설치 전에 0.1.x 보다 오래된 버전을 제거하세요.
+> 최신 npm에서 설치 스크립트가 차단되었다는 경고가 나타나면 다음으로 다시
+> 실행하세요: `npm install -g --allow-scripts=cccode-cli cccode-cli`.
 
-### 데스크톱 앱 (BETA)
-
-OpenCode 는 데스크톱 앱으로도 제공됩니다. [opencode.ai/download](https://opencode.ai/download) 에서 다운로드하세요.
-
-| 플랫폼                | 다운로드                           |
-| --------------------- | ---------------------------------- |
-| macOS (Apple Silicon) | `opencode-desktop-mac-arm64.dmg`   |
-| macOS (Intel)         | `opencode-desktop-mac-x64.dmg`     |
-| Windows               | `opencode-desktop-win-x64.exe`     |
-| Linux                 | `.deb`, `.rpm`, 또는 AppImage      |
+### 2. 설치 확인
 
 ```bash
-# macOS (Homebrew)
-brew install --cask opencode-desktop
+cccode --version   # 예상 출력: cccode v2.5.2
 ```
 
-#### 설치 디렉터리
+### 3. CCcode 실행
 
-설치 스크립트는 OpenCode를 `$HOME/.opencode/bin`에 설치합니다.
+```bash
+cd your-project
+cccode
+```
 
-### Agents
+첫 실행 시 **무료** 모델이 최소 하나 이상 있는 공급자를 구성하세요. 프로덕션
+빌드는 무료 모델 선택만 강제합니다. 유료 모델과 비용을 알 수 없는 모델은
+대상에서 제외됩니다. 대상 모델 확인:
 
-OpenCode 에는 내장 에이전트 2개가 있으며 `Tab` 키로 전환할 수 있습니다.
+```bash
+cccode models --free
+cccode models --why provider/model   # 각 자격 판정 설명
+```
 
-- **build** - 기본값, 개발 작업을 위한 전체 권한 에이전트
-- **plan** - 분석 및 코드 탐색을 위한 읽기 전용 에이전트
-  - 기본적으로 파일 편집을 거부
-  - bash 명령 실행 전에 권한을 요청
-  - 낯선 코드베이스를 탐색하거나 변경을 계획할 때 적합
+### 대체 방법: curl 설치 프로그램(Linux)
 
-또한 복잡한 검색과 여러 단계 작업을 위한 **general** 서브 에이전트가 포함되어 있습니다.
-내부적으로 사용되며, 메시지에서 `@general` 로 호출할 수 있습니다.
+```bash
+curl -fsSL https://aabo5.github.io/CCcode/v2/install | bash
+```
 
-[agents](https://opencode.ai/docs/agents) 에 대해 더 알아보세요.
+`~/.cccode/bin`에 설치되며 CCcode 서명 업데이트 피드로 업데이트됩니다.
+Windows에서는 위의 npm 설치를 사용하세요.
 
-### 문서
+### 업데이트 및 제거
 
-OpenCode 설정에 대한 자세한 내용은 [**문서**](https://opencode.ai/docs) 를 참고하세요.
+```bash
+cccode upgrade                  # 서명된 업데이트 피드(npm 또는 curl 설치 공통)
+npm install -g cccode-cli@latest
+npm uninstall -g cccode-cli     # 직접 삭제하지 않는 한 CCcode 데이터는 유지됩니다
+```
 
-### 기여하기
+### 릴리스 아티팩트 및 소스에서 빌드
 
-OpenCode 에 기여하고 싶다면, Pull Request 를 제출하기 전에 [contributing docs](./CONTRIBUTING.md) 를 읽어주세요.
+[GitHub v2.5.2 릴리스](https://github.com/aabo5/CCcode/releases/tag/v2.5.2)에서
+런처/플랫폼 tarball과 `SHA256SUMS.txt`, `provenance.json`을 다운로드하고
+체크섬을 검증한 뒤 npm으로 tarball을 설치하세요. 전체 가이드(검증된
+체크섬, 지원 플랫폼 표, 첫 실행 참고 사항, 소스에서 빌드)는
+**[INSTALLATION.md](INSTALLATION.md)**를 참조하세요.
 
-### OpenCode 기반으로 만들기
-
-OpenCode 와 관련된 프로젝트를 진행하면서 이름에 "opencode"(예: "opencode-dashboard" 또는 "opencode-mobile") 를 포함한다면, README 에 해당 프로젝트가 OpenCode 팀이 만든 것이 아니며 어떤 방식으로도 우리와 제휴되어 있지 않다는 점을 명시해 주세요.
+> [!NOTE]
+> 데스크톱 앱은 초기 CLI 릴리스에 포함되지 않습니다(설치 관리자에게 프로덕션
+> 서명/공증이 아직 필요합니다). 위의 CLI를 사용하세요.
 
 ---
 
-**커뮤니티에 참여하기** [Discord](https://discord.gg/opencode) | [X.com](https://x.com/opencode)
+## 기능
+
+- **처음부터 무료만** — 프로덕션 빌드는 검증된 무비용 모델만 허용하며,
+  자격, 프로모션, 거부는 `cccode models --why`로 설명할 수 있습니다.
+- **영속 체크포인트** — 부작용 분류가 있는 작업 저널로 맹목적 재생 대신
+  안전한 복구를 제공합니다.
+- **멀티 에이전트 팀** — 의존성 게이트 작업 그래프, 출처 프레임 메시지,
+  worktree 격리, 게이트 병합.
+- **증거 기반 검증** — 요구사항/증거 기록과 코드 상태 지문을 뒷받침하는
+  완료 게이트.
+- **감사 로그** — 권한 프리셋, 시크릿 마스킹, 감사 기록을 절대 삭제하지
+  않는 보관 정리 기능을 갖춘 해시 체인 로컬 감사 추적.
+- **서명된 업데이트** — 업데이트 피드와 설치 프로그램은 Ed25519로 서명되어
+  적용 전에 검증됩니다.
+
+## 명령
+
+<p align="center">
+  <img src=".github/assets/cccode-help.png" alt="cccode --help 출력" width="860">
+</p>
+
+| 명령 | 설명 |
+|---|---|
+| `cccode models --free` | 대상 무료 모델 목록 |
+| `cccode audit list` / `verify` | 감사 로그 확인 및 검증 |
+| `cccode team list` / `status` | 에이전트 팀 확인 |
+| `cccode db check` / `backup` | 모든 CCcode 데이터베이스 검사 및 백업 |
+| `cccode service status` | 백그라운드 서버 표시 |
+| `cccode upgrade` | CCcode 서명 피드로 업데이트 |
+| `cccode run "<메시지>"` | 셸에서 일회성 작업 실행 |
+
+전체 명령 참조는 `cccode --help`를 실행하세요.
+
+---
+
+## 문서
+
+- **[INSTALLATION.md](INSTALLATION.md)** — 설치, 업데이트, 제거, 소스에서 빌드의 정확한 가이드
+- **[docs/cccode/FINAL_PRODUCTION_READINESS.md](docs/cccode/FINAL_PRODUCTION_READINESS.md)** — 2.5.2 릴리스 검증 기록
+- **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)** — 업스트림 및 종속성 고지
+
+## 기여
+
+[GitHub](https://github.com/aabo5/CCcode)에서 이슈와 풀 리퀘스트를 환영합니다.
+풀 리퀘스트를 제출하기 전에 [CONTRIBUTING.md](CONTRIBUTING.md)를 읽어 주세요.
+
+## 라이선스 및 업스트림
+
+CCcode는 MIT 라이선스로 배포됩니다([LICENSE](LICENSE) 참조). 이는
+[OpenCode](https://github.com/anomalyco/opencode) 2.5.1(MIT)의 포크이며,
+내부 `@opencode/*` 패키지 이름은 호환성을 위해 유지됩니다. CCcode는 독립
+프로젝트이며 OpenCode 팀과 제휴 관계가 없습니다.

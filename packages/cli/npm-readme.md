@@ -8,8 +8,13 @@ multi-agent teams, evidence-based verification, and audit logging.
 
 ```bash
 npm install -g cccode-cli
+cccode --version   # verify: cccode v2.5.2
 cccode
 ```
+
+Update with `cccode upgrade` (or `npm install -g cccode-cli@latest`) and
+remove with `npm uninstall -g cccode-cli`; your CCcode data is kept unless
+you delete it yourself.
 
 No development environment is required: the package installs a
 self-contained binary for your platform (`cccode-windows-x64` on Windows,

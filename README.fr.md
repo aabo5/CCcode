@@ -1,17 +1,25 @@
+<pre align="center">
+                   ▄     
+█▀▀▀ █▀▀▀ █▀▀▀ █▀▀█ █▀▀▄ █▀▀█
+█░░░ █░░░ █░░░ █░░█ █░░█ █▀▀▀
+▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀
+</pre>
+
+<h1 align="center">CCcode</h1>
+
+<p align="center"><strong>L’agent de codage IA qui n’utilise que des modèles gratuits.</strong></p>
+
 <p align="center">
-  <a href="https://opencode.ai">
-    <picture>
-      <source srcset=".github/assets/logo-ornate-dark.svg" media="(prefers-color-scheme: dark)">
-      <source srcset=".github/assets/logo-ornate-light.svg" media="(prefers-color-scheme: light)">
-      <img src=".github/assets/logo-ornate-light.svg" alt="Logo OpenCode">
-    </picture>
-  </a>
+  <a href="https://www.npmjs.com/package/cccode-cli"><img alt="Version npm" src="https://img.shields.io/npm/v/cccode-cli?style=flat-square"></a>
+  <a href="https://github.com/aabo5/CCcode/releases/tag/v2.5.2"><img alt="Release GitHub" src="https://img.shields.io/github/v/release/aabo5/CCcode?style=flat-square&label=release"></a>
+  <a href="https://github.com/aabo5/CCcode/actions/workflows/cccode-check.yml"><img alt="Statut CI" src="https://img.shields.io/github/actions/workflow/status/aabo5/CCcode/cccode-check.yml?style=flat-square&branch=final-readiness&label=CI"></a>
+  <img alt="Licence : MIT" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square">
 </p>
-<p align="center">L'agent de codage IA open source.</p>
+
 <p align="center">
-  <a href="https://opencode.ai/discord"><img alt="Discord" src="https://img.shields.io/discord/1391832426048651334?style=flat-square&label=discord" /></a>
-  <a href="https://www.npmjs.com/package/@opencode/cli"><img alt="npm" src="https://img.shields.io/npm/v/@opencode/cli?style=flat-square" /></a>
-  <a href="https://github.com/anomalyco/opencode/actions/workflows/release.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/anomalyco/opencode/release.yml?style=flat-square&branch=dev" /></a>
+  CCcode est un fork d’<a href="https://github.com/anomalyco/opencode">OpenCode</a> 2.5.1 (MIT) avec<br>
+  application des modèles gratuits, checkpoints durables, équipes multi-agents, vérification<br>
+  fondée sur les preuves et journal d’audit chaîné par hachage. La commande est <code>cccode</code> ; les alias hérités <code>opencode</code>/<code>opencode2</code> restent disponibles.
 </p>
 
 <p align="center">
@@ -39,76 +47,139 @@
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-[![OpenCode Terminal UI](services/site/public/v1/docs/assets/lander/screenshot.png)](https://opencode.ai)
+<p align="center">
+  <img src=".github/assets/cccode-install.png" alt="Terminal CCcode : installer cccode-cli et lancer des commandes CCcode" width="860">
+</p>
 
 ---
 
-### Installation
+## Installation
+
+CCcode est distribué sous le package npm **`cccode-cli`** (le nom simple
+`cccode` n’est pas disponible sur npm). Plateformes prises en charge :
+**Windows x64** et **Linux x64 (glibc)** sur un CPU compatible AVX2.
+
+### 1. Installer avec npm (recommandé)
+
+Vous avez besoin de Node.js/npm. Ni Bun, ni dépôt cloné, ni compilateur ne
+sont requis : npm exécute uniquement l’installateur, qui vérifie le
+binaire de votre plateforme avant de le remplacer.
 
 ```bash
-# YOLO
-curl -fsSL https://opencode.ai/v2/install | bash
-
-# Gestionnaires de paquets
-npm i -g @opencode/cli@latest      # ou bun/pnpm/yarn
-brew install anomalyco/tap/opencode-v2 # macOS et Linux (recommandé, toujours à jour)
-brew install opencode              # macOS et Linux (formule officielle brew, mise à jour moins fréquente)
-sudo pacman -S opencode            # Arch Linux (Stable)
-paru -S opencode-beta              # Arch Linux (Latest from AUR)
-mise use -g opencode               # n'importe quel OS
-nix run github:anomalyco/opencode  # Nix
+npm install -g cccode-cli
 ```
 
 > [!TIP]
-> Supprimez les versions antérieures à 0.1.x avant d'installer.
+> Sur les versions npm récentes, si l’installation avertit que les scripts
+> d’installation ont été bloqués, relancez avec
+> `npm install -g --allow-scripts=cccode-cli cccode-cli`.
 
-### Application de bureau (BETA)
-
-OpenCode est aussi disponible en application de bureau. Téléchargez-la depuis [opencode.ai/download](https://opencode.ai/download).
-
-| Plateforme            | Téléchargement                     |
-| --------------------- | ---------------------------------- |
-| macOS (Apple Silicon) | `opencode-desktop-mac-arm64.dmg`   |
-| macOS (Intel)         | `opencode-desktop-mac-x64.dmg`     |
-| Windows               | `opencode-desktop-win-x64.exe`     |
-| Linux                 | `.deb`, `.rpm`, ou AppImage        |
+### 2. Vérifier l’installation
 
 ```bash
-# macOS (Homebrew)
-brew install --cask opencode-desktop
+cccode --version   # attendu : cccode v2.5.2
 ```
 
-#### Répertoire d'installation
+### 3. Lancer CCcode
 
-Le script d'installation installe OpenCode dans `$HOME/.opencode/bin`.
+```bash
+cd your-project
+cccode
+```
 
-### Agents
+Lors du premier lancement, configurez un fournisseur avec au moins un
+modèle **gratuit**. Les builds de production imposent la sélection de
+modèles gratuits : les modèles payants et à coût inconnu sont inéligibles.
+Inspectez les modèles éligibles avec :
 
-OpenCode inclut deux agents intégrés que vous pouvez basculer avec la touche `Tab`.
+```bash
+cccode models --free
+cccode models --why provider/model   # explique chaque décision d’éligibilité
+```
 
-- **build** - Par défaut, agent avec accès complet pour le travail de développement
-- **plan** - Agent en lecture seule pour l'analyse et l'exploration du code
-  - Refuse les modifications de fichiers par défaut
-  - Demande l'autorisation avant d'exécuter des commandes bash
-  - Idéal pour explorer une base de code inconnue ou planifier des changements
+### Alternative : installateur curl (Linux)
 
-Un sous-agent **general** est aussi inclus pour les recherches complexes et les tâches en plusieurs étapes.
-Il est utilisé en interne et peut être invoqué via `@general` dans les messages.
+```bash
+curl -fsSL https://aabo5.github.io/CCcode/v2/install | bash
+```
 
-En savoir plus sur les [agents](https://opencode.ai/docs/agents).
+Il installe dans `~/.cccode/bin` et se met à jour via le flux signé de
+CCcode. Sous Windows, utilisez l’installation npm ci-dessus.
 
-### Documentation
+### Mettre à jour & désinstaller
 
-Pour plus d'informations sur la configuration d'OpenCode, [**consultez notre documentation**](https://opencode.ai/docs).
+```bash
+cccode upgrade                  # flux signé (installations npm ou curl)
+npm install -g cccode-cli@latest
+npm uninstall -g cccode-cli     # vos données CCcode sont conservées sauf suppression manuelle
+```
 
-### Contribuer
+### Artefacts de release & build depuis les sources
 
-Si vous souhaitez contribuer à OpenCode, lisez nos [docs de contribution](./CONTRIBUTING.md) avant de soumettre une pull request.
+Téléchargez les tarballs lanceur/plateforme ainsi que `SHA256SUMS.txt` et
+`provenance.json` depuis la [release GitHub v2.5.2](https://github.com/aabo5/CCcode/releases/tag/v2.5.2),
+vérifiez les sommes de contrôle, puis installez les tarballs avec npm. Le
+guide complet — sommes vérifiées, matrice des plateformes, notes de
+premier lancement et build depuis les sources — est dans **[INSTALLATION.md](INSTALLATION.md)**.
 
-### Construire avec OpenCode
-
-Si vous travaillez sur un projet lié à OpenCode et que vous utilisez "opencode" dans le nom du projet (par exemple, "opencode-dashboard" ou "opencode-mobile"), ajoutez une note dans votre README pour préciser qu'il n'est pas construit par l'équipe OpenCode et qu'il n'est pas affilié à nous.
+> [!NOTE]
+> L’application desktop ne fait pas partie de la release CLI initiale (ses
+> installateurs ont encore besoin d’une signature/notarisation de
+> production). Utilisez la CLI ci-dessus.
 
 ---
 
-**Rejoignez notre communauté** [Discord](https://discord.gg/opencode) | [X.com](https://x.com/opencode)
+## Fonctionnalités
+
+- **Gratuit uniquement, par construction** — les builds de production
+  n’autorisent que des modèles au coût nul vérifié ; l’éligibilité, les
+  promotions et les refus s’expliquent via `cccode models --why`.
+- **Checkpoints durables** — journaux de tâches avec classification des
+  effets de bord et reprise sûre au lieu d’une rejeu aveugle.
+- **Équipes multi-agents** — graphes de tâches dépendants, messages cadrés
+  par provenance, isolation par worktree et merges contrôlés.
+- **Vérification fondée sur les preuves** — portes de complétion adossées
+  à des enregistrements d’exigences/preuves et à l’empreinte de l’état du code.
+- **Journal d’audit** — piste d’audit locale chaînée par hachage, avec
+  préréglages de permissions, rédaction des secrets et purges de rétention
+  qui ne suppriment jamais les enregistrements d’audit.
+- **Mises à jour signées** — le flux de mise à jour et l’installateur sont
+  signés Ed25519 et vérifiés avant toute application.
+
+## Commandes
+
+<p align="center">
+  <img src=".github/assets/cccode-help.png" alt="Sortie de cccode --help" width="860">
+</p>
+
+| Commande | Rôle |
+|---|---|
+| `cccode models --free` | Liste les modèles gratuits éligibles |
+| `cccode audit list` / `verify` | Inspecte et vérifie le journal d’audit |
+| `cccode team list` / `status` | Inspecte les équipes d’agents |
+| `cccode db check` / `backup` | Vérifie et sauvegarde les bases CCcode |
+| `cccode service status` | Affiche le serveur d’arrière-plan |
+| `cccode upgrade` | Met à jour via le flux signé CCcode |
+| `cccode run "<message>"` | Exécute une tâche ponctuelle depuis le shell |
+
+Lancez `cccode --help` pour la référence complète des commandes.
+
+---
+
+## Documentation
+
+- **[INSTALLATION.md](INSTALLATION.md)** — guide exact d’installation, de mise à jour, de désinstallation et de build depuis les sources
+- **[docs/cccode/FINAL_PRODUCTION_READINESS.md](docs/cccode/FINAL_PRODUCTION_READINESS.md)** — dossier de validation de la release 2.5.2
+- **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)** — mentions upstream et dépendances
+
+## Contribuer
+
+Les issues et pull requests sont bienvenus sur [GitHub](https://github.com/aabo5/CCcode).
+Veuillez lire [CONTRIBUTING.md](CONTRIBUTING.md) avant de soumettre une pull request.
+
+## Licence & upstream
+
+CCcode est publié sous licence MIT (voir [LICENSE](LICENSE)). C’est un fork
+d’[OpenCode](https://github.com/anomalyco/opencode) 2.5.1 (MIT) ; les noms
+internes de packages `@opencode/*` sont conservés pour compatibilité.
+CCcode est un projet indépendant, sans affiliation avec l’équipe OpenCode.

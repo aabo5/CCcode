@@ -1,17 +1,25 @@
+<pre align="center">
+                   ▄     
+█▀▀▀ █▀▀▀ █▀▀▀ █▀▀█ █▀▀▄ █▀▀█
+█░░░ █░░░ █░░░ █░░█ █░░█ █▀▀▀
+▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀
+</pre>
+
+<h1 align="center">CCcode</h1>
+
+<p align="center"><strong>無料モデルだけを使う AI コーディングエージェント。</strong></p>
+
 <p align="center">
-  <a href="https://opencode.ai">
-    <picture>
-      <source srcset=".github/assets/logo-ornate-dark.svg" media="(prefers-color-scheme: dark)">
-      <source srcset=".github/assets/logo-ornate-light.svg" media="(prefers-color-scheme: light)">
-      <img src=".github/assets/logo-ornate-light.svg" alt="OpenCode logo">
-    </picture>
-  </a>
+  <a href="https://www.npmjs.com/package/cccode-cli"><img alt="npm バージョン" src="https://img.shields.io/npm/v/cccode-cli?style=flat-square"></a>
+  <a href="https://github.com/aabo5/CCcode/releases/tag/v2.5.2"><img alt="GitHub リリース" src="https://img.shields.io/github/v/release/aabo5/CCcode?style=flat-square&label=release"></a>
+  <a href="https://github.com/aabo5/CCcode/actions/workflows/cccode-check.yml"><img alt="CI ステータス" src="https://img.shields.io/github/actions/workflow/status/aabo5/CCcode/cccode-check.yml?style=flat-square&branch=final-readiness&label=CI"></a>
+  <img alt="ライセンス: MIT" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square">
 </p>
-<p align="center">オープンソースのAIコーディングエージェント。</p>
+
 <p align="center">
-  <a href="https://opencode.ai/discord"><img alt="Discord" src="https://img.shields.io/discord/1391832426048651334?style=flat-square&label=discord" /></a>
-  <a href="https://www.npmjs.com/package/@opencode/cli"><img alt="npm" src="https://img.shields.io/npm/v/@opencode/cli?style=flat-square" /></a>
-  <a href="https://github.com/anomalyco/opencode/actions/workflows/release.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/anomalyco/opencode/release.yml?style=flat-square&branch=dev" /></a>
+  CCcode は <a href="https://github.com/anomalyco/opencode">OpenCode</a> 2.5.1（MIT）のフォークで、<br>
+  無料モデルの強制、永続チェックポイント、マルチエージェントチーム、エビデンスベースの検証、<br>
+  ハッシュチェーン監査ログを追加しています。メインコマンドは <code>cccode</code> で、レガシーな <code>opencode</code>/<code>opencode2</code> は互換エイリアスとして残っています。
 </p>
 
 <p align="center">
@@ -39,76 +47,137 @@
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-[![OpenCode Terminal UI](services/site/public/v1/docs/assets/lander/screenshot.png)](https://opencode.ai)
+<p align="center">
+  <img src=".github/assets/cccode-install.png" alt="CCcode ターミナル: cccode-cli のインストールと CCcode コマンドの実行" width="860">
+</p>
 
 ---
 
-### インストール
+## インストール
+
+CCcode は npm パッケージ **`cccode-cli`** として配布されます（単独の
+`cccode` 名は npm では使用できません）。サポート対象プラットフォームは
+**Windows x64** と **Linux x64 (glibc)** で、AVX2 対応 CPU が必要です。
+
+### 1. npm でインストール（推奨）
+
+Node.js/npm が必要です。Bun、リポジトリのクローン、コンパイラは不要です。
+npm はインストーラを実行するだけで、インストーラはプラットフォーム用
+バイナリの動作を検証してから置き換えます。
 
 ```bash
-# YOLO
-curl -fsSL https://opencode.ai/v2/install | bash
-
-# パッケージマネージャー
-npm i -g @opencode/cli@latest      # bun/pnpm/yarn でもOK
-brew install anomalyco/tap/opencode-v2 # macOS と Linux（推奨。常に最新）
-brew install opencode              # macOS と Linux（公式 brew formula。更新頻度は低め）
-sudo pacman -S opencode            # Arch Linux (Stable)
-paru -S opencode-beta              # Arch Linux (Latest from AUR)
-mise use -g opencode               # どのOSでも
-nix run github:anomalyco/opencode  # Nix
+npm install -g cccode-cli
 ```
 
 > [!TIP]
-> インストール前に 0.1.x より古いバージョンを削除してください。
+> 最新の npm では、インストールスクリプトがブロックされたと警告される
+> ことがあります。その場合は次で再実行してください:
+> `npm install -g --allow-scripts=cccode-cli cccode-cli`。
 
-### デスクトップアプリ (BETA)
-
-OpenCode はデスクトップアプリとしても利用できます。[opencode.ai/download](https://opencode.ai/download) からダウンロードしてください。
-
-| プラットフォーム      | ダウンロード                       |
-| --------------------- | ---------------------------------- |
-| macOS (Apple Silicon) | `opencode-desktop-mac-arm64.dmg`   |
-| macOS (Intel)         | `opencode-desktop-mac-x64.dmg`     |
-| Windows               | `opencode-desktop-win-x64.exe`     |
-| Linux                 | `.deb`、`.rpm`、または AppImage    |
+### 2. インストールを検証
 
 ```bash
-# macOS (Homebrew)
-brew install --cask opencode-desktop
+cccode --version   # 期待される出力: cccode v2.5.2
 ```
 
-#### インストールディレクトリ
+### 3. CCcode を起動
 
-インストールスクリプトは、OpenCode を `$HOME/.opencode/bin` にインストールします。
+```bash
+cd your-project
+cccode
+```
 
-### Agents
+初回起動時に、**無料**モデルが少なくとも 1 つあるプロバイダを設定して
+ください。プロダクションビルドでは無料モデルのみの選択が強制されます:
+有料モデルやコスト不明のモデルは対象外です。対象モデルの確認には:
 
-OpenCode には組み込みの Agent が2つあり、`Tab` キーで切り替えられます。
+```bash
+cccode models --free
+cccode models --why provider/model   # 各判定理由を表示
+```
 
-- **build** - デフォルト。開発向けのフルアクセス Agent
-- **plan** - 分析とコード探索向けの読み取り専用 Agent
-  - デフォルトでファイル編集を拒否
-  - bash コマンド実行前に確認
-  - 未知のコードベース探索や変更計画に最適
+### 代替: curl インストーラ（Linux）
 
-また、複雑な検索やマルチステップのタスク向けに **general** サブ Agent も含まれています。
-内部的に使用されており、メッセージで `@general` と入力して呼び出せます。
+```bash
+curl -fsSL https://aabo5.github.io/CCcode/v2/install | bash
+```
 
-[agents](https://opencode.ai/docs/agents) の詳細はこちら。
+`~/.cccode/bin` にインストールされ、CCcode の署名付き更新フィードで
+更新されます。Windows では上記の npm インストールを使ってください。
 
-### ドキュメント
+### 更新とアンインストール
 
-OpenCode の設定については [**ドキュメント**](https://opencode.ai/docs) を参照してください。
+```bash
+cccode upgrade                  # 署名付き更新フィード（npm / curl インストール共通）
+npm install -g cccode-cli@latest
+npm uninstall -g cccode-cli     # CCcode のデータは自分で削除しない限り保持されます
+```
 
-### コントリビュート
+### リリースアーティファクトとソースからのビルド
 
-OpenCode に貢献したい場合は、Pull Request を送る前に [contributing docs](./CONTRIBUTING.md) を読んでください。
+[GitHub の v2.5.2 リリース](https://github.com/aabo5/CCcode/releases/tag/v2.5.2)から
+ランチャー/プラットフォーム tarball と `SHA256SUMS.txt`、`provenance.json`
+をダウンロードし、チェックサムを検証して、npm で tarball をインストール
+してください。完全なガイド（検証済みチェックサム、対応プラットフォーム
+一覧、初回起動時の注意、ソースからのビルド）は
+**[INSTALLATION.md](INSTALLATION.md)** を参照してください。
 
-### OpenCode の上に構築する
-
-OpenCode に関連するプロジェクトで、名前に "opencode"（例: "opencode-dashboard" や "opencode-mobile"）を含める場合は、そのプロジェクトが OpenCode チームによって作られたものではなく、いかなる形でも関係がないことを README に明記してください。
+> [!NOTE]
+> デスクトップアプリは初回の CLI リリースには含まれません（インストーラ
+> には本番用署名/公証がまだ必要です）。上の CLI を使ってください。
 
 ---
 
-**コミュニティに参加** [Discord](https://discord.gg/opencode) | [X.com](https://x.com/opencode)
+## 機能
+
+- **最初から無料のみ** — プロダクションビルドでは検証済みゼロコストの
+  モデルだけが許可され、対象可否・プロモーション・却下理由は
+  `cccode models --why` で説明できます。
+- **永続チェックポイント** — 副作用分類付きのタスクジャーナルにより、
+  盲目的なリプレイではなく安全な復旧を行います。
+- **マルチエージェントチーム** — 依存関係ゲート付きタスクグラフ、
+  プロビナンスを意識したメッセージ、worktree 分離、ゲート付きマージ。
+- **エビデンスベースの検証** — 要件/エビデンス記録とコード状態フィンガー
+  プリントに裏打ちされた完了ゲート。
+- **監査ログ** — ハッシュチェーン化されたローカル監査証跡。権限プリセット、
+  シークレットのマスキング、監査レコードを決して削除しない保持パージ付き。
+- **署名付きアップデート** — 更新フィードとインストーラは Ed25519 で
+  署名され、適用前に検証されます。
+
+## コマンド
+
+<p align="center">
+  <img src=".github/assets/cccode-help.png" alt="cccode --help の出力" width="860">
+</p>
+
+| コマンド | 内容 |
+|---|---|
+| `cccode models --free` | 対象となる無料モデルを一覧表示 |
+| `cccode audit list` / `verify` | 監査ログの確認と検証 |
+| `cccode team list` / `status` | エージェントチームの確認 |
+| `cccode db check` / `backup` | すべての CCcode データベースを検査・バックアップ |
+| `cccode service status` | バックグラウンドサーバーを表示 |
+| `cccode upgrade` | CCcode の署名付きフィードで更新 |
+| `cccode run "<メッセージ>"` | シェルから単発タスクを実行 |
+
+全コマンドの詳細は `cccode --help` を参照してください。
+
+---
+
+## ドキュメント
+
+- **[INSTALLATION.md](INSTALLATION.md)** — インストール、更新、アンインストール、ソースからのビルドの正確なガイド
+- **[docs/cccode/FINAL_PRODUCTION_READINESS.md](docs/cccode/FINAL_PRODUCTION_READINESS.md)** — 2.5.2 リリース検証記録
+- **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)** — 上流および依存関係の告知
+
+## コントリビューション
+
+[GitHub](https://github.com/aabo5/CCcode) への Issue と Pull Request を歓迎します。
+Pull Request を送る前に [CONTRIBUTING.md](CONTRIBUTING.md) をお読みください。
+
+## ライセンスと上流
+
+CCcode は MIT ライセンスで提供されます（[LICENSE](LICENSE) を参照）。
+[OpenCode](https://github.com/anomalyco/opencode) 2.5.1（MIT）のフォークであり、
+内部の `@opencode/*` パッケージ名は互換性のために保持されています。
+CCcode は独立したプロジェクトで、OpenCode チームとは関係ありません。

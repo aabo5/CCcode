@@ -1,17 +1,25 @@
+<pre align="center">
+                   ▄     
+█▀▀▀ █▀▀▀ █▀▀▀ █▀▀█ █▀▀▄ █▀▀█
+█░░░ █░░░ █░░░ █░░█ █░░█ █▀▀▀
+▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀
+</pre>
+
+<h1 align="center">CCcode</h1>
+
+<p align="center"><strong>只使用免费模型的 AI 编程智能体。</strong></p>
+
 <p align="center">
-  <a href="https://opencode.ai">
-    <picture>
-      <source srcset=".github/assets/logo-ornate-dark.svg" media="(prefers-color-scheme: dark)">
-      <source srcset=".github/assets/logo-ornate-light.svg" media="(prefers-color-scheme: light)">
-      <img src=".github/assets/logo-ornate-light.svg" alt="OpenCode logo">
-    </picture>
-  </a>
+  <a href="https://www.npmjs.com/package/cccode-cli"><img alt="npm 版本" src="https://img.shields.io/npm/v/cccode-cli?style=flat-square"></a>
+  <a href="https://github.com/aabo5/CCcode/releases/tag/v2.5.2"><img alt="GitHub 发布" src="https://img.shields.io/github/v/release/aabo5/CCcode?style=flat-square&label=release"></a>
+  <a href="https://github.com/aabo5/CCcode/actions/workflows/cccode-check.yml"><img alt="CI 状态" src="https://img.shields.io/github/actions/workflow/status/aabo5/CCcode/cccode-check.yml?style=flat-square&branch=final-readiness&label=CI"></a>
+  <img alt="许可证：MIT" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square">
 </p>
-<p align="center">开源的 AI Coding Agent。</p>
+
 <p align="center">
-  <a href="https://opencode.ai/discord"><img alt="Discord" src="https://img.shields.io/discord/1391832426048651334?style=flat-square&label=discord" /></a>
-  <a href="https://www.npmjs.com/package/@opencode/cli"><img alt="npm" src="https://img.shields.io/npm/v/@opencode/cli?style=flat-square" /></a>
-  <a href="https://github.com/anomalyco/opencode/actions/workflows/release.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/anomalyco/opencode/release.yml?style=flat-square&branch=dev" /></a>
+  CCcode 是 <a href="https://github.com/anomalyco/opencode">OpenCode</a> 2.5.1（MIT）的分支，并增加了<br>
+  免费模型强制、持久化检查点、多智能体团队、基于证据的验证以及哈希链审计日志。<br>
+  主命令为 <code>cccode</code>；旧版 <code>opencode</code>/<code>opencode2</code> 命令保留为兼容别名。
 </p>
 
 <p align="center">
@@ -39,75 +47,125 @@
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-[![OpenCode Terminal UI](services/site/public/v1/docs/assets/lander/screenshot.png)](https://opencode.ai)
+<p align="center">
+  <img src=".github/assets/cccode-install.png" alt="CCcode 终端：安装 cccode-cli 并运行 CCcode 命令" width="860">
+</p>
 
 ---
 
-### 安装
+## 安装
+
+CCcode 以 npm 包 **`cccode-cli`** 形式分发（裸名称 `cccode` 在 npm 上不可用）。
+支持的平台：**Windows x64** 和 **Linux x64 (glibc)**，需支持 AVX2 的 CPU。
+
+### 1. 使用 npm 安装（推荐）
+
+你需要 Node.js/npm。无需 Bun、无需克隆仓库、无需编译器——npm 只运行
+安装程序，后者在替换平台二进制文件前会先验证它是否可运行。
 
 ```bash
-# 直接安装 (YOLO)
-curl -fsSL https://opencode.ai/v2/install | bash
-
-# 软件包管理器
-npm i -g @opencode/cli@latest      # 也可使用 bun/pnpm/yarn
-brew install anomalyco/tap/opencode-v2 # macOS 和 Linux（推荐，始终保持最新）
-brew install opencode              # macOS 和 Linux（官方 brew formula，更新频率较低）
-sudo pacman -S opencode            # Arch Linux (Stable)
-paru -S opencode-beta              # Arch Linux (Latest from AUR)
-mise use -g opencode               # 任意系统
-nix run github:anomalyco/opencode  # Nix
+npm install -g cccode-cli
 ```
 
 > [!TIP]
-> 安装前请先移除 0.1.x 之前的旧版本。
+> 在最新版 npm 上，如果安装时提示安装脚本被阻止，请重新运行：
+> `npm install -g --allow-scripts=cccode-cli cccode-cli`。
 
-### 桌面应用程序 (BETA)
-
-OpenCode 也提供桌面版应用。可从 [opencode.ai/download](https://opencode.ai/download) 下载。
-
-| 平台                  | 下载文件                           |
-| --------------------- | ---------------------------------- |
-| macOS (Apple Silicon) | `opencode-desktop-mac-arm64.dmg`   |
-| macOS (Intel)         | `opencode-desktop-mac-x64.dmg`     |
-| Windows               | `opencode-desktop-win-x64.exe`     |
-| Linux                 | `.deb`、`.rpm` 或 AppImage         |
+### 2. 验证安装
 
 ```bash
-# macOS (Homebrew Cask)
-brew install --cask opencode-desktop
+cccode --version   # 预期输出：cccode v2.5.2
 ```
 
-#### 安装目录
+### 3. 运行 CCcode
 
-安装脚本将 OpenCode 安装到 `$HOME/.opencode/bin`。
+```bash
+cd your-project
+cccode
+```
 
-### Agents
+首次启动时，请配置至少包含一个**免费**模型的服务提供商。正式版本强制
+只允许免费模型选择：付费和费用未知的模型不符合资格。用以下命令查看
+符合资格的模型：
 
-OpenCode 内置两种 Agent，可用 `Tab` 键快速切换：
+```bash
+cccode models --free
+cccode models --why provider/model   # 解释每项资格判定
+```
 
-- **build** - 默认模式，具备完整权限，适合开发工作
-- **plan** - 只读模式，适合代码分析与探索
-  - 默认拒绝修改文件
-  - 运行 bash 命令前会询问
-  - 便于探索未知代码库或规划改动
+### 备选：curl 安装程序（Linux）
 
-另外还包含一个 **general** 子 Agent，用于复杂搜索和多步任务，内部使用，也可在消息中输入 `@general` 调用。
+```bash
+curl -fsSL https://aabo5.github.io/CCcode/v2/install | bash
+```
 
-了解更多 [Agents](https://opencode.ai/docs/agents) 相关信息。
+安装到 `~/.cccode/bin`，并通过 CCcode 签名更新源进行更新。Windows 请使用上面的 npm 安装方式。
 
-### 文档
+### 更新与卸载
 
-更多配置说明请查看我们的 [**官方文档**](https://opencode.ai/docs)。
+```bash
+cccode upgrade                  # 签名更新源（npm 或 curl 安装均可）
+npm install -g cccode-cli@latest
+npm uninstall -g cccode-cli     # 默认保留你的 CCcode 数据，除非你自行删除
+```
 
-### 参与贡献
+### 发布制品与从源码构建
 
-如有兴趣贡献代码，请在提交 PR 前阅读 [贡献指南 (Contributing Docs)](./CONTRIBUTING.md)。
+从 [GitHub v2.5.2 发布页面](https://github.com/aabo5/CCcode/releases/tag/v2.5.2)
+下载启动器/平台 tarball 以及 `SHA256SUMS.txt` 和 `provenance.json`，验证
+校验和，然后用 npm 安装这些 tarball。完整指南——校验和验证、支持平台
+矩阵、首次运行说明和从源码构建——见 **[INSTALLATION.md](INSTALLATION.md)**。
 
-### 基于 OpenCode 进行开发
-
-如果你在项目名中使用了 “opencode”（如 “opencode-dashboard” 或 “opencode-mobile”），请在 README 里注明该项目不是 OpenCode 团队官方开发，且不存在隶属关系。
+> [!NOTE]
+> 桌面应用不在首个 CLI 发布范围内（其安装程序仍需正式签名/公证）。请使用上面的 CLI。
 
 ---
 
-**加入我们的社区** [飞书](https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=a53kb082-3aff-41fb-b412-b3e669334f16&qr_code=true) | [X.com](https://x.com/opencode)
+## 功能
+
+- **天生只用免费模型** — 正式版本只允许经验证零成本的模型；资格、促销
+  和拒绝原因都可通过 `cccode models --why` 解释。
+- **持久化检查点** — 带副作用分类的任务日志，安全恢复而非盲目重放。
+- **多智能体团队** — 依赖门控任务图、带溯源框架的消息、工作树隔离和
+  受控合并。
+- **基于证据的验证** — 由需求/证据记录和代码状态指纹支撑的完成门禁。
+- **审计日志** — 哈希链本地审计轨迹，带权限预设、密钥脱敏和从不删
+  除审计记录的保留清理。
+- **签名更新** — 更新源和安装程序均经 Ed25519 签名，应用前先验证。
+
+## 命令
+
+<p align="center">
+  <img src=".github/assets/cccode-help.png" alt="cccode --help 输出" width="860">
+</p>
+
+| 命令 | 说明 |
+|---|---|
+| `cccode models --free` | 列出符合资格的免费模型 |
+| `cccode audit list` / `verify` | 查看并验证审计日志 |
+| `cccode team list` / `status` | 查看智能体团队 |
+| `cccode db check` / `backup` | 检查并备份所有 CCcode 数据库 |
+| `cccode service status` | 显示后台服务 |
+| `cccode upgrade` | 通过 CCcode 签名源更新 |
+| `cccode run "<消息>"` | 从 Shell 运行一次性任务 |
+
+完整命令参考见 `cccode --help`。
+
+---
+
+## 文档
+
+- **[INSTALLATION.md](INSTALLATION.md)** — 安装、更新、卸载与从源码构建的完整指南
+- **[docs/cccode/FINAL_PRODUCTION_READINESS.md](docs/cccode/FINAL_PRODUCTION_READINESS.md)** — 2.5.2 发布验证记录
+- **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)** — 上游与依赖声明
+
+## 参与贡献
+
+欢迎在 [GitHub](https://github.com/aabo5/CCcode) 提交 issue 和 pull request。
+提交 pull request 前请先阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
+## 许可证与上游
+
+CCcode 采用 MIT 许可证（见 [LICENSE](LICENSE)）。它源自
+[OpenCode](https://github.com/anomalyco/opencode) 2.5.1（MIT）；内部
+`@opencode/*` 包名为兼容性而保留。CCcode 是独立项目，与 OpenCode 团队无关。

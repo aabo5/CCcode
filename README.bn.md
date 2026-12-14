@@ -1,17 +1,25 @@
+<pre align="center">
+                   ▄     
+█▀▀▀ █▀▀▀ █▀▀▀ █▀▀█ █▀▀▄ █▀▀█
+█░░░ █░░░ █░░░ █░░█ █░░█ █▀▀▀
+▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀
+</pre>
+
+<h1 align="center">CCcode</h1>
+
+<p align="center"><strong>যে AI কোডিং এজেন্ট শুধু ফ্রি মডেল ব্যবহার করে।</strong></p>
+
 <p align="center">
-  <a href="https://opencode.ai">
-    <picture>
-      <source srcset=".github/assets/logo-ornate-dark.svg" media="(prefers-color-scheme: dark)">
-      <source srcset=".github/assets/logo-ornate-light.svg" media="(prefers-color-scheme: light)">
-      <img src=".github/assets/logo-ornate-light.svg" alt="OpenCode logo">
-    </picture>
-  </a>
+  <a href="https://www.npmjs.com/package/cccode-cli"><img alt="npm সংস্করণ" src="https://img.shields.io/npm/v/cccode-cli?style=flat-square"></a>
+  <a href="https://github.com/aabo5/CCcode/releases/tag/v2.5.2"><img alt="GitHub রিলিজ" src="https://img.shields.io/github/v/release/aabo5/CCcode?style=flat-square&label=release"></a>
+  <a href="https://github.com/aabo5/CCcode/actions/workflows/cccode-check.yml"><img alt="CI অবস্থা" src="https://img.shields.io/github/actions/workflow/status/aabo5/CCcode/cccode-check.yml?style=flat-square&branch=final-readiness&label=CI"></a>
+  <img alt="লাইসেন্স: MIT" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square">
 </p>
-<p align="center">ওপেন সোর্স এআই কোডিং এজেন্ট।</p>
+
 <p align="center">
-  <a href="https://opencode.ai/discord"><img alt="Discord" src="https://img.shields.io/discord/1391832426048651334?style=flat-square&label=discord" /></a>
-  <a href="https://www.npmjs.com/package/@opencode/cli"><img alt="npm" src="https://img.shields.io/npm/v/@opencode/cli?style=flat-square" /></a>
-  <a href="https://github.com/anomalyco/opencode/actions/workflows/release.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/anomalyco/opencode/release.yml?style=flat-square&branch=dev" /></a>
+  CCcode হলো <a href="https://github.com/anomalyco/opencode">OpenCode</a> 2.5.1 (MIT)-এর একটি ফর্ক, যাতে আছে<br>
+  ফ্রি-মডেল প্রয়োগ, স্থায়ী চেকপয়েন্ট, মাল্টি-এজেন্ট টিম, প্রমাণ-ভিত্তিক যাচাইকরণ,<br>
+  এবং হ্যাশ-চেইন অডিট লগ। প্রধান কমান্ড হলো <code>cccode</code>; লিগ্যাসি <code>opencode</code>/<code>opencode2</code> কমান্ড সামঞ্জস্য উপনাম হিসেবে রয়ে গেছে।
 </p>
 
 <p align="center">
@@ -39,76 +47,136 @@
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-[![OpenCode Terminal UI](services/site/public/v1/docs/assets/lander/screenshot.png)](https://opencode.ai)
+<p align="center">
+  <img src=".github/assets/cccode-install.png" alt="CCcode টার্মিনাল: cccode-cli ইনস্টল করা এবং CCcode কমান্ড চালানো" width="860">
+</p>
 
 ---
 
-### ইনস্টলেশন (Installation)
+## ইনস্টলেশন
+
+CCcode npm প্যাকেজ **`cccode-cli`** হিসেবে বিতরণ করা হয় (খালি `cccode`
+নামটি npm-এ পাওয়া যায় না)। সমর্থিত প্ল্যাটফর্ম: AVX2-সক্ষম CPU-তে
+**Windows x64** এবং **Linux x64 (glibc)**।
+
+### 1. npm দিয়ে ইনস্টল করুন (প্রস্তাবিত)
+
+আপনার Node.js/npm দরকার। Bun, রিপোজিটরি ক্লোন বা কম্পাইলার দরকার নেই —
+npm শুধু ইনস্টলার চালায়, যা প্ল্যাটফর্ম বাইনারি প্রতিস্থাপনের আগে এটি
+চলে কিনা যাচাই করে।
 
 ```bash
-# YOLO
-curl -fsSL https://opencode.ai/v2/install | bash
-
-# Package managers
-npm i -g @opencode/cli@latest      # or bun/pnpm/yarn
-brew install anomalyco/tap/opencode-v2 # macOS and Linux (recommended, always up to date)
-brew install opencode              # macOS and Linux (official brew formula, updated less)
-sudo pacman -S opencode            # Arch Linux (Stable)
-paru -S opencode-beta              # Arch Linux (Latest from AUR)
-mise use -g opencode               # Any OS
-nix run github:anomalyco/opencode  # Nix
+npm install -g cccode-cli
 ```
 
 > [!TIP]
-> ইনস্টল করার আগে ০.১.x এর চেয়ে পুরোনো ভার্সনগুলো মুছে ফেলুন।
+> নতুন npm সংস্করণে, ইনস্টলেশন ইনস্টল স্ক্রিপ্ট ব্লক করা হয়েছে বলে
+> সতর্ক করলে আবার চালান:
+> `npm install -g --allow-scripts=cccode-cli cccode-cli`।
 
-### ডেস্কটপ অ্যাপ (BETA)
-
-OpenCode ডেস্কটপ অ্যাপ্লিকেশন হিসেবেও উপলব্ধ। [opencode.ai/download](https://opencode.ai/download) থেকে ডাউনলোড করুন।
-
-| প্ল্যাটফর্ম           | ডাউনলোড                            |
-| --------------------- | ---------------------------------- |
-| macOS (Apple Silicon) | `opencode-desktop-mac-arm64.dmg`   |
-| macOS (Intel)         | `opencode-desktop-mac-x64.dmg`     |
-| Windows               | `opencode-desktop-win-x64.exe`     |
-| Linux                 | `.deb`, `.rpm`, or `.AppImage`     |
+### 2. ইনস্টলেশন যাচাই করুন
 
 ```bash
-# macOS (Homebrew)
-brew install --cask opencode-desktop
+cccode --version   # প্রত্যাশিত আউটপুট: cccode v2.5.2
 ```
 
-#### ইনস্টলেশন ডিরেক্টরি (Installation Directory)
+### 3. CCcode চালান
 
-ইনস্টল স্ক্রিপ্টটি `$HOME/.opencode/bin`-এ OpenCode ইনস্টল করে।
+```bash
+cd your-project
+cccode
+```
 
-### এজেন্টস (Agents)
+প্রথমবার চালানোর সময় অন্তত একটি **ফ্রি** মডেলসহ একটি প্রদানকারী
+কনফিগার করুন। প্রোডাকশন বিল্ড শুধু ফ্রি মডেল নির্বাচন বাধ্যতামূলক করে:
+পেইড এবং অজানা-খরচ মডেল অযোগ্য। যোগ্য মডেল দেখুন:
 
-OpenCode এ দুটি বিল্ট-ইন এজেন্ট রয়েছে যা আপনি `Tab` কি(key) দিয়ে পরিবর্তন করতে পারবেন।
+```bash
+cccode models --free
+cccode models --why provider/model   # প্রতিটি যোগ্যতার সিদ্ধান্ত ব্যাখ্যা করে
+```
 
-- **build** - ডিফল্ট, ডেভেলপমেন্টের কাজের জন্য সম্পূর্ণ অ্যাক্সেসযুক্ত এজেন্ট
-- **plan** - বিশ্লেষণ এবং কোড এক্সপ্লোরেশনের জন্য রিড-ওনলি এজেন্ট
-  - ডিফল্টভাবে ফাইল এডিট করতে দেয় না
-  - ব্যাশ কমান্ড চালানোর আগে অনুমতি চায়
-  - অপরিচিত কোডবেস এক্সপ্লোর করা বা পরিবর্তনের পরিকল্পনা করার জন্য আদর্শ
+### বিকল্প: curl ইনস্টলার (Linux)
 
-এছাড়াও জটিল অনুসন্ধান এবং মাল্টিস্টেপ টাস্কের জন্য একটি **general** সাবএজেন্ট অন্তর্ভুক্ত রয়েছে।
-এটি অভ্যন্তরীণভাবে ব্যবহৃত হয় এবং মেসেজে `@general` লিখে ব্যবহার করা যেতে পারে।
+```bash
+curl -fsSL https://aabo5.github.io/CCcode/v2/install | bash
+```
 
-এজেন্টদের সম্পর্কে আরও জানুন: [docs](https://opencode.ai/docs/agents)।
+`~/.cccode/bin`-এ ইনস্টল করে এবং স্বাক্ষরিত CCcode আপডেট ফিড দিয়ে
+আপডেট হয়। Windows-এ উপরের npm ইনস্টল ব্যবহার করুন।
 
-### ডকুমেন্টেশন (Documentation)
+### আপডেট ও আনইনস্টল
 
-কিভাবে OpenCode কনফিগার করবেন সে সম্পর্কে আরও তথ্যের জন্য, [**আমাদের ডকস দেখুন**](https://opencode.ai/docs)।
+```bash
+cccode upgrade                  # স্বাক্ষরিত ফিড (npm বা curl ইনস্টল)
+npm install -g cccode-cli@latest
+npm uninstall -g cccode-cli     # নিজে মুছে না ফেললে আপনার CCcode ডেটা থাকে
+```
 
-### অবদান (Contributing)
+### রিলিজ আর্টিফ্যাক্ট ও সোর্স থেকে বিল্ড
 
-আপনি যদি OpenCode এ অবদান রাখতে চান, অনুগ্রহ করে একটি পুল রিকোয়েস্ট সাবমিট করার আগে আমাদের [কন্ট্রিবিউটিং ডকস](./CONTRIBUTING.md) পড়ে নিন।
+[GitHub v2.5.2 রিলিজ](https://github.com/aabo5/CCcode/releases/tag/v2.5.2) থেকে লঞ্চার/প্ল্যাটফর্ম
+tarball-এর সাথে `SHA256SUMS.txt` এবং `provenance.json` ডাউনলোড করুন,
+চেকসাম যাচাই করুন, তারপর npm দিয়ে tarball ইনস্টল করুন। সম্পূর্ণ
+গাইড — যাচাইকৃত চেকসাম, সমর্থিত প্ল্যাটফর্ম টেবিল, প্রথম রানের নোট
+এবং সোর্স থেকে বিল্ড — **[INSTALLATION.md](INSTALLATION.md)**-এ আছে।
 
-### OpenCode এর উপর বিল্ডিং (Building on OpenCode)
-
-আপনি যদি এমন প্রজেক্টে কাজ করেন যা OpenCode এর সাথে সম্পর্কিত এবং প্রজেক্টের নামের অংশ হিসেবে "opencode" ব্যবহার করেন, উদাহরণস্বরূপ "opencode-dashboard" বা "opencode-mobile", তবে দয়া করে আপনার README তে একটি নোট যোগ করে স্পষ্ট করুন যে এই প্রজেক্টটি OpenCode দল দ্বারা তৈরি হয়নি এবং আমাদের সাথে এর কোনো সরাসরি সম্পর্ক নেই।
+> [!NOTE]
+> ডেস্কটপ অ্যাপ প্রাথমিক CLI রিলিজের অংশ নয় (এর ইনস্টলারগুলোর এখনো
+> প্রোডাকশন সাইনিং/নোটারাইজেশন দরকার)। উপরের CLI ব্যবহার করুন।
 
 ---
 
-**আমাদের কমিউনিটিতে যুক্ত হোন** [Discord](https://discord.gg/opencode) | [X.com](https://x.com/opencode)
+## বৈশিষ্ট্য
+
+- **নকশাগতভাবে শুধু ফ্রি** — প্রোডাকশন বিল্ড শুধু যাচাইকৃত শূন্য-খরচের
+  মডেল অনুমোদন করে; যোগ্যতা, প্রমোশন এবং প্রত্যাখ্যান
+  `cccode models --why` দিয়ে ব্যাখ্যা করা যায়।
+- **স্থায়ী চেকপয়েন্ট** — পার্শ্বপ্রতিক্রিয়া শ্রেণিবিন্যাসসহ টাস্ক জার্নাল,
+  অন্ধ রিপ্লের বদলে নিরাপদ পুনরুদ্ধার।
+- **মাল্টি-এজেন্ট টিম** — নির্ভরতা-গেটেড টাস্ক গ্রাফ, উৎস-ফ্রেম করা
+  বার্তা, worktree আইসোলেশন এবং গেটেড মার্জ।
+- **প্রমাণ-ভিত্তিক যাচাইকরণ** — প্রয়োজন/প্রমাণ রেকর্ড এবং কোড-স্টেট
+  ফিঙ্গারপ্রিন্ট সমর্থিত সম্পূর্ণতা গেট।
+- **অডিট লগ** — হ্যাশ-চেইন স্থানীয় অডিট ট্রেইল, অনুমতি প্রিসেট,
+  সিক্রেট রিডাকশন এবং অডিট রেকর্ড কখনো মুছে না এমন ধরে-রাখা পার্জ।
+- **স্বাক্ষরিত আপডেট** — আপডেট ফিড এবং ইনস্টলার Ed25519 দিয়ে স্বাক্ষরিত
+  এবং প্রয়োগের আগে যাচাই করা হয়।
+
+## কমান্ড
+
+<p align="center">
+  <img src=".github/assets/cccode-help.png" alt="cccode --help আউটপুট" width="860">
+</p>
+
+| কমান্ড | কী করে |
+|---|---|
+| `cccode models --free` | যোগ্য ফ্রি মডেল তালিকা করে |
+| `cccode audit list` / `verify` | অডিট লগ পরিদর্শন ও যাচাই করে |
+| `cccode team list` / `status` | এজেন্ট টিম পরিদর্শন করে |
+| `cccode db check` / `backup` | সব CCcode ডেটাবেস পরীক্ষা ও ব্যাকআপ করে |
+| `cccode service status` | ব্যাকগ্রাউন্ড সার্ভার দেখায় |
+| `cccode upgrade` | স্বাক্ষরিত CCcode ফিড দিয়ে আপডেট করে |
+| `cccode run "<বার্তা>"` | শেল থেকে একবারের টাস্ক চালায় |
+
+সম্পূর্ণ কমান্ড রেফারেন্সের জন্য `cccode --help` চালান।
+
+---
+
+## ডকুমেন্টেশন
+
+- **[INSTALLATION.md](INSTALLATION.md)** — ইনস্টল, আপডেট, আনইনস্টল এবং সোর্স থেকে বিল্ডের সঠিক গাইড
+- **[docs/cccode/FINAL_PRODUCTION_READINESS.md](docs/cccode/FINAL_PRODUCTION_READINESS.md)** — 2.5.2 রিলিজ যাচাইকরণ রেকর্ড
+- **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)** — আপস্ট্রিম ও নির্ভরতা নোটিশ
+
+## অবদান
+
+[GitHub](https://github.com/aabo5/CCcode)-এ ইস্যু এবং পুল রিকোয়েস্ট স্বাগতম।
+পুল রিকোয়েস্ট জমা দেওয়ার আগে [CONTRIBUTING.md](CONTRIBUTING.md) পড়ুন।
+
+## লাইসেন্স ও আপস্ট্রিম
+
+CCcode MIT লাইসেন্সে প্রকাশিত ([LICENSE](LICENSE) দেখুন)। এটি
+[OpenCode](https://github.com/anomalyco/opencode) 2.5.1 (MIT)-এর ফর্ক;
+অভ্যন্তরীণ `@opencode/*` প্যাকেজ নাম সামঞ্জস্যের জন্য সংরক্ষিত। CCcode
+একটি স্বাধীন প্রকল্প এবং OpenCode টিমের সঙ্গে যুক্ত নয়।

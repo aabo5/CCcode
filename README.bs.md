@@ -1,17 +1,25 @@
+<pre align="center">
+                   ▄     
+█▀▀▀ █▀▀▀ █▀▀▀ █▀▀█ █▀▀▄ █▀▀█
+█░░░ █░░░ █░░░ █░░█ █░░█ █▀▀▀
+▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀
+</pre>
+
+<h1 align="center">CCcode</h1>
+
+<p align="center"><strong>AI agentski programer koji koristi samo besplatne modele.</strong></p>
+
 <p align="center">
-  <a href="https://opencode.ai">
-    <picture>
-      <source srcset=".github/assets/logo-ornate-dark.svg" media="(prefers-color-scheme: dark)">
-      <source srcset=".github/assets/logo-ornate-light.svg" media="(prefers-color-scheme: light)">
-      <img src=".github/assets/logo-ornate-light.svg" alt="OpenCode logo">
-    </picture>
-  </a>
+  <a href="https://www.npmjs.com/package/cccode-cli"><img alt="npm verzija" src="https://img.shields.io/npm/v/cccode-cli?style=flat-square"></a>
+  <a href="https://github.com/aabo5/CCcode/releases/tag/v2.5.2"><img alt="GitHub izdanje" src="https://img.shields.io/github/v/release/aabo5/CCcode?style=flat-square&label=release"></a>
+  <a href="https://github.com/aabo5/CCcode/actions/workflows/cccode-check.yml"><img alt="CI status" src="https://img.shields.io/github/actions/workflow/status/aabo5/CCcode/cccode-check.yml?style=flat-square&branch=final-readiness&label=CI"></a>
+  <img alt="Licenca: MIT" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square">
 </p>
-<p align="center">OpenCode je open source AI agent za programiranje.</p>
+
 <p align="center">
-  <a href="https://opencode.ai/discord"><img alt="Discord" src="https://img.shields.io/discord/1391832426048651334?style=flat-square&label=discord" /></a>
-  <a href="https://www.npmjs.com/package/@opencode/cli"><img alt="npm" src="https://img.shields.io/npm/v/@opencode/cli?style=flat-square" /></a>
-  <a href="https://github.com/anomalyco/opencode/actions/workflows/release.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/anomalyco/opencode/release.yml?style=flat-square&branch=dev" /></a>
+  CCcode je fork <a href="https://github.com/anomalyco/opencode">OpenCode</a> 2.5.1 (MIT) s<br>
+  prisilnim korištenjem besplatnih modela, trajnim kontrolnim tačkama, višeslojnim agent timovima, verifikacijom<br>
+  zasnovanom na dokazima i hash-lančanim zapisnikom revizije. Glavna komanda je <code>cccode</code>; legacy <code>opencode</code>/<code>opencode2</code> ostaju kao aliasi kompatibilnosti.
 </p>
 
 <p align="center">
@@ -39,76 +47,138 @@
   <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-[![OpenCode Terminal UI](services/site/public/v1/docs/assets/lander/screenshot.png)](https://opencode.ai)
+<p align="center">
+  <img src=".github/assets/cccode-install.png" alt="CCcode terminal: instalacija cccode-cli i pokretanje CCcode komandi" width="860">
+</p>
 
 ---
 
-### Instalacija
+## Instalacija
+
+CCcode se distribuira kao npm paket **`cccode-cli`** (golo ime `cccode`
+nije dostupno na npm-u). Podržane platforme: **Windows x64** i
+**Linux x64 (glibc)** na CPU s AVX2.
+
+### 1. Instalacija putem npm (preporučeno)
+
+Potreban je Node.js/npm. Nisu potrebni Bun, kloniranje repozitorija ni
+kompajler: npm samo pokreće instalater, koji provjerava binarnu datoteku
+platforme prije nego što je zamijeni.
 
 ```bash
-# YOLO
-curl -fsSL https://opencode.ai/v2/install | bash
-
-# Package manageri
-npm i -g @opencode/cli@latest      # ili bun/pnpm/yarn
-brew install anomalyco/tap/opencode-v2 # macOS i Linux (preporučeno, uvijek ažurno)
-brew install opencode              # macOS i Linux (zvanična brew formula, rjeđe se ažurira)
-sudo pacman -S opencode            # Arch Linux (Stable)
-paru -S opencode-beta              # Arch Linux (Latest from AUR)
-mise use -g opencode               # Bilo koji OS
-nix run github:anomalyco/opencode  # Nix
+npm install -g cccode-cli
 ```
 
 > [!TIP]
-> Ukloni verzije starije od 0.1.x prije instalacije.
+> Kod novijih npm verzija, ako instalacija upozori da su skripte
+> blokirane, pokreni ponovo s
+> `npm install -g --allow-scripts=cccode-cli cccode-cli`.
 
-### Desktop aplikacija (BETA)
-
-OpenCode je dostupan i kao desktop aplikacija. Preuzmi je sa [opencode.ai/download](https://opencode.ai/download).
-
-| Platforma             | Preuzimanje                        |
-| --------------------- | ---------------------------------- |
-| macOS (Apple Silicon) | `opencode-desktop-mac-arm64.dmg`   |
-| macOS (Intel)         | `opencode-desktop-mac-x64.dmg`     |
-| Windows               | `opencode-desktop-win-x64.exe`     |
-| Linux                 | `.deb`, `.rpm`, ili AppImage       |
+### 2. Provjera instalacije
 
 ```bash
-# macOS (Homebrew)
-brew install --cask opencode-desktop
+cccode --version   # očekivani izlaz: cccode v2.5.2
 ```
 
-#### Instalacijski direktorij
+### 3. Pokretanje CCcodea
 
-Instalacijska skripta instalira OpenCode u `$HOME/.opencode/bin`.
+```bash
+cd your-project
+cccode
+```
 
-### Agenti
+Prilikom prvog pokretanja konfiguriraj pružaoca s barem jednim
+**besplatnim** modelom. Produkcijske verzije prisilno dozvoljavaju samo
+besplatne modele: plaćeni modeli i modeli s nepoznatom cijenom nisu
+podobni. Pregledaj podobne modele:
 
-OpenCode uključuje dva ugrađena agenta između kojih možeš prebacivati tasterom `Tab`.
+```bash
+cccode models --free
+cccode models --why provider/model   # objašnjava svaku odluku o podobnosti
+```
 
-- **build** - Podrazumijevani agent sa punim pristupom za razvoj
-- **plan** - Agent samo za čitanje za analizu i istraživanje koda
-  - Podrazumijevano zabranjuje izmjene datoteka
-  - Traži dozvolu prije pokretanja bash komandi
-  - Idealan za istraživanje nepoznatih codebase-ova ili planiranje izmjena
+### Alternativa: curl instalater (Linux)
 
-Uključen je i **general** pod-agent za složene pretrage i višekoračne zadatke.
-Koristi se interno i može se pozvati pomoću `@general` u porukama.
+```bash
+curl -fsSL https://aabo5.github.io/CCcode/v2/install | bash
+```
 
-Saznaj više o [agentima](https://opencode.ai/docs/agents).
+Instalira u `~/.cccode/bin` i ažurira se putem potpisanog CCcode feeda.
+Na Windowsu koristi npm instalaciju iznad.
 
-### Dokumentacija
+### Ažuriranje i deinstalacija
 
-Za više informacija o konfiguraciji OpenCode-a, [**pogledaj dokumentaciju**](https://opencode.ai/docs).
+```bash
+cccode upgrade                  # potpisani feed (npm ili curl instalacije)
+npm install -g cccode-cli@latest
+npm uninstall -g cccode-cli     # tvoji CCcode podaci se zadržavaju osim ako ih sam ne izbrišeš
+```
 
-### Doprinosi
+### Artefakti izdanja i izgradnja iz izvora
 
-Ako želiš doprinositi OpenCode-u, pročitaj [upute za doprinošenje](./CONTRIBUTING.md) prije slanja pull requesta.
+Preuzmi tarballove pokretača/platforme zajedno sa `SHA256SUMS.txt` i
+`provenance.json` iz [GitHub izdanja v2.5.2](https://github.com/aabo5/CCcode/releases/tag/v2.5.2),
+provjeri kontrolne zbrojeve i instaliraj tarballove putem npm-a. Potpuni
+vodič — provjereni zbrojevi, matrica platformi, napomene o prvom pokretanju
+i izgradnja iz izvora — nalazi se u **[INSTALLATION.md](INSTALLATION.md)**.
 
-### Gradnja na OpenCode-u
-
-Ako radiš na projektu koji je povezan s OpenCode-om i koristi "opencode" kao dio naziva, npr. "opencode-dashboard" ili "opencode-mobile", dodaj napomenu u svoj README da projekat nije napravio OpenCode tim i da nije povezan s nama.
+> [!NOTE]
+> Desktop aplikacija nije dio početnog CLI izdanja (njeni instalateri još
+> trebaju produkcijsko potpisivanje/notarizaciju). Koristi CLI iznad.
 
 ---
 
-**Pridruži se našoj zajednici** [Discord](https://discord.gg/opencode) | [X.com](https://x.com/opencode)
+## Funkcije
+
+- **Samo besplatno, po dizajnu** — produkcijske verzije dozvoljavaju samo
+  modele s provjerenom nultom cijenom; podobnost, promocije i odbijanja
+  objašnjava `cccode models --why`.
+- **Trajne kontrolne tačke** — dnevnici zadataka s klasifikacijom nuspojava
+  i sigurnim oporavkom umjesto slijepog ponavljanja.
+- **Višeagentni timovi** — grafovi zadataka zavisni o zavisnostima, poruke
+  uokvirene porijeklom, izolacija radnog stabla i gated spajanja.
+- **Verifikacija zasnovana na dokazima** — kapije završetka podržane
+  zapisima zahtjeva/dokaza i otiskom stanja koda.
+- **Zapisnik revizije** — lokalni trag revizije povezan hashom, s unaprijed
+  podešenim dozvolama, redakcijom tajni i čišćenjem retencije koje nikad
+  ne briše zapise revizije.
+- **Potpisana ažuriranja** — feed ažuriranja i instalater su potpisani
+  Ed25519 pristupom i provjeravaju se prije primjene.
+
+## Komande
+
+<p align="center">
+  <img src=".github/assets/cccode-help.png" alt="Izlaz cccode --help" width="860">
+</p>
+
+| Komanda | Šta radi |
+|---|---|
+| `cccode models --free` | Lista podobnih besplatnih modela |
+| `cccode audit list` / `verify` | Pregled i provjera zapisnika revizije |
+| `cccode team list` / `status` | Pregled timova agenata |
+| `cccode db check` / `backup` | Provjera i sigurnosna kopija svih CCcode baza |
+| `cccode service status` | Prikazuje pozadinski server |
+| `cccode upgrade` | Ažurira putem potpisanog CCcode feeda |
+| `cccode run "<poruka>"` | Pokreće jednokratni zadatak iz ljuske |
+
+Pokreni `cccode --help` za potpunu referencu komandi.
+
+---
+
+## Dokumentacija
+
+- **[INSTALLATION.md](INSTALLATION.md)** — tačan vodič za instalaciju, ažuriranje, deinstalaciju i izgradnju iz izvora
+- **[docs/cccode/FINAL_PRODUCTION_READINESS.md](docs/cccode/FINAL_PRODUCTION_READINESS.md)** — evidencija validacije izdanja 2.5.2
+- **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)** — obavijesti o upstreamu i zavisnostima
+
+## Doprinos
+
+Prijave problema i pull requestovi dobrodošli su na [GitHubu](https://github.com/aabo5/CCcode).
+Molimo pročitaj [CONTRIBUTING.md](CONTRIBUTING.md) prije slanja pull requesta.
+
+## Licenca i upstream
+
+CCcode se izdaje pod MIT licencom (vidi [LICENSE](LICENSE)). To je fork
+[OpenCodea](https://github.com/anomalyco/opencode) 2.5.1 (MIT); interna imena
+paketa `@opencode/*` zadržana su radi kompatibilnosti. CCcode je nezavisan
+projekat i nema veze s OpenCode timom.
