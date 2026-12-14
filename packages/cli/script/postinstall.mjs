@@ -31,7 +31,7 @@ if (!base)
   throw new Error(
     `CCcode does not provide a binary for ${platform}-${arch}. ` +
       `Supported platforms: ${Object.keys(dependencies).join(", ")}. ` +
-      `Install CCcode with "npm install -g cccode" on a supported platform (Windows x64 or Linux x64/glibc).`,
+      `Install CCcode with "npm install -g cccode-cli" on a supported platform (Windows x64 or Linux x64/glibc).`,
   )
 
 function supportsAvx2() {

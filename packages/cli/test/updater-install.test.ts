@@ -348,14 +348,16 @@ it.live("vp force-installs a renamed V2 package that replaces the existing binar
   }),
 )
 
-it.live("detects and upgrades the published unscoped cccode npm package", () =>
-  Effect.gen(function* () {
-    const test = yield* fixture(() => ({}), "cccode")
-    yield* test.updater.upgrade("npm", "v2.3.4")
-    expect(test.commands).toEqual([
-      ["npm", "install", "--global", ...test.prefixArgs, "--allow-scripts=cccode", "--force", "cccode@2.3.4"],
-    ])
-  }),
+;["cccode-cli", "cccode"].forEach((name) =>
+  it.live(`detects and upgrades the published unscoped ${name} npm package`, () =>
+    Effect.gen(function* () {
+      const test = yield* fixture(() => ({}), name)
+      yield* test.updater.upgrade("npm", "v2.3.4")
+      expect(test.commands).toEqual([
+        ["npm", "install", "--global", ...test.prefixArgs, `--allow-scripts=${name}`, "--force", `${name}@2.3.4`],
+      ])
+    }),
+  ),
 )
 
 it.live("vp removes the package from its managed global store", () =>

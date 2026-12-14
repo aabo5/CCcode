@@ -42,7 +42,7 @@
 ### Installation
 
 ```bash
-npm install -g cccode
+npm install -g cccode-cli
 cccode
 ```
 
@@ -54,7 +54,8 @@ including checksum-verified release artifacts and building from source.
 
 > [!TIP]
 > On the newest npm versions, if installation warns that install scripts
-> were blocked, re-run with `npm install -g --allow-scripts=cccode cccode`.
+> were blocked, re-run with
+> `npm install -g --allow-scripts=cccode-cli cccode-cli`.
 
 ### Desktop App
 

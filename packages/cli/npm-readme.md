@@ -7,7 +7,7 @@ multi-agent teams, evidence-based verification, and audit logging.
 ## Install
 
 ```bash
-npm install -g cccode
+npm install -g cccode-cli
 cccode
 ```
 

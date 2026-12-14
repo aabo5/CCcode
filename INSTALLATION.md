@@ -8,12 +8,12 @@ remain as compatibility aliases.
 ## Install with npm (recommended)
 
 ```bash
-npm install -g cccode
+npm install -g cccode-cli
 cccode --version
 cccode
 ```
 
-The `cccode` package is a small launcher package with platform-specific
+The `cccode-cli` package is a small launcher package with platform-specific
 optional dependencies (`cccode-windows-x64`, `cccode-linux-x64`). Its
 postinstall script selects the binary for your OS/CPU, verifies that it
 runs (`--version`), and only then swaps it into place — an interrupted
@@ -23,13 +23,13 @@ compiler is needed; Node.js/npm only runs the installer.
 
 > On the newest npm versions, if installation warns that install scripts
 > were blocked (`npm warn install-scripts`), re-run with
-> `npm install -g --allow-scripts=cccode cccode`.
+> `npm install -g --allow-scripts=cccode-cli cccode-cli`.
 
 Uninstall and reinstall work normally:
 
 ```bash
-npm uninstall -g cccode
-npm install -g cccode
+npm uninstall -g cccode-cli
+npm install -g cccode-cli
 ```
 
 Your data under the CCcode state/data/config directories is kept across

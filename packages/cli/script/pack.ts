@@ -12,7 +12,8 @@ import { createGzip } from "node:zlib"
 import path from "node:path"
 
 // Packs the built CLI (dist/) into npm tarballs in dist/npm and standalone archives in dist/archives at
-// the repository root. The public distribution is the unscoped `cccode` npm package with unscoped
+// the repository root. The public distribution is the unscoped `cccode-cli` npm package (asked for by
+// npm name-similarity policy: the bare `cccode` name conflicts with existing `cc-code`) with unscoped
 // platform packages (`cccode-windows-x64`, `cccode-linux-x64`, ...) as optional dependencies.
 // Only runtime-tested targets are included in the initial release; other built
 // targets stay out of the public package until they pass runtime smoke tests.
@@ -25,7 +26,7 @@ await mkdir(archiveDir, { recursive: true })
 
 await packDistribution({
   root,
-  name: "cccode",
+  name: "cccode-cli",
   description: "CCcode — the free-model AI coding agent",
   command: "cccode",
   legacyCommands: ["opencode", "cccode2", "opencode2"],

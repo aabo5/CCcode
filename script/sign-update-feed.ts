@@ -46,7 +46,7 @@ const signed = (message: string) => {
 
 const metadata = {
   version,
-  metadata: { package: "cccode", signature: signed(`cccode@${version}`) },
+  metadata: { package: "cccode-cli", signature: signed(`cccode-cli@${version}`) },
 }
 await mkdir(path.join(out, "update/api/latest/cli"), { recursive: true })
 await writeFile(path.join(out, "update/api/latest/cli/npm"), JSON.stringify(metadata, null, 2) + "\n")

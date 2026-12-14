@@ -12,6 +12,7 @@ import {
 
 describe("release metadata validation", () => {
   test("accepts newer CCcode packages", () => {
+    expect(validateReleaseMetadata({ version: "2.6.0", packageName: "cccode-cli", currentVersion: "2.5.1" }).ok).toBe(true)
     expect(validateReleaseMetadata({ version: "2.6.0", packageName: "cccode", currentVersion: "2.5.1" }).ok).toBe(true)
     expect(validateReleaseMetadata({ version: "2.6.0", packageName: "cccode-windows-x64", currentVersion: "2.5.1" }).ok).toBe(true)
     expect(validateReleaseMetadata({ version: "2.6.0", packageName: "cccode-linux-x64", currentVersion: "2.5.1" }).ok).toBe(true)
@@ -25,6 +26,7 @@ describe("release metadata validation", () => {
   test("rejects the upstream opencode package and unknown packages", () => {
     expect(validateReleaseMetadata({ version: "9.9.9", packageName: "opencode", currentVersion: "2.5.1" }).ok).toBe(false)
     expect(validateReleaseMetadata({ version: "9.9.9", packageName: "cccode-evil", currentVersion: "2.5.1" }).ok).toBe(false)
+    expect(validateReleaseMetadata({ version: "9.9.9", packageName: "cccode-cli-evil", currentVersion: "2.5.1" }).ok).toBe(false)
     expect(validateReleaseMetadata({ version: "9.9.9", packageName: "cccode-linux-x64-evil", currentVersion: "2.5.1" }).ok).toBe(false)
     expect(validateReleaseMetadata({ version: "9.9.9", packageName: "opencode-windows-x64", currentVersion: "2.5.1" }).ok).toBe(false)
     expect(validateReleaseMetadata({ version: "9.9.9", packageName: "evil/pkg", currentVersion: "2.5.1" }).ok).toBe(false)

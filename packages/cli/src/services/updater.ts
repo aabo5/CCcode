@@ -164,9 +164,10 @@ const make = Effect.gen(function* () {
       .readFileString(path.join(directory, "package.json"))
       .pipe(Effect.flatMap((text) => Effect.try(() => JSON.parse(text))))
     // Source invocations run inside Bun or Node, which may themselves be npm packages.
-    // The published `cccode` package is unscoped; `@cccode/cli` and the legacy
-    // `@opencode/cli` spellings cover scoped/source installs.
-    if (!/^(cccode|@cccode\/cli(?:-node)?|@opencode(?:-ai)?\/cli(?:-node)?)$/.test(manifest.name)) return
+    // The published package is unscoped `cccode-cli`; bare `cccode` is the legacy
+    // launcher name, and `@cccode/cli` plus the legacy `@opencode/cli` spellings
+    // cover scoped/source installs.
+    if (!/^(cccode-cli|cccode|@cccode\/cli(?:-node)?|@opencode(?:-ai)?\/cli(?:-node)?)$/.test(manifest.name)) return
     if (Object.values(manifest.bin ?? {}).some((bin) => path.resolve(directory, bin) === executable))
       return manifest.name
   }).pipe(Effect.orElseSucceed(() => undefined))
@@ -339,7 +340,7 @@ const make = Effect.gen(function* () {
     new UpgradeError({
       title: "Could not check for CCcode updates",
       detail: "CCcode is not published via WinGet, so this copy cannot be updated that way.",
-      retry: "Update with npm instead: npm install -g cccode@latest.",
+      retry: "Update with npm instead: npm install -g cccode-cli@latest.",
     })
 
   // Embedded release key verifies feed responses out of the box;

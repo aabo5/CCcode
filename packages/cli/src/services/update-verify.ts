@@ -61,7 +61,7 @@ export function compareVersions(a: string, b: string): number | undefined {
 }
 
 const ALLOWED_PACKAGE =
-  /^(@cccode\/|cccode($|-(linux|windows|darwin)-(x64|arm64)(-(baseline|musl|baseline-musl))?$)|@opencode\/cli($|-))/
+  /^(@cccode\/|cccode(-cli)?($|-(linux|windows|darwin)-(x64|arm64)(-(baseline|musl|baseline-musl))?$)|@opencode\/cli($|-))/
 
 /**
  * Published CCcode release signing key (Ed25519, SPKI DER, base64). The
