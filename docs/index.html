@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCcode — the free-model coding agent</title>
+<meta name="description" content="CCcode is a terminal coding agent that only ever uses verified free models. Durable checkpoints, multi-agent teams, evidence-based verification, and a hash-chained audit log.">
+<meta property="og:title" content="CCcode — the free-model coding agent">
+<meta property="og:description" content="Only verified free models. Proof before “done”. Runs in your terminal.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0f110f">
+<script>try{if(localStorage.getItem("cccode-theme")==="light")document.documentElement.dataset.theme="light";}catch(e){}</script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head" id="top">
+  <div class="wrap head-in">
+    <a class="brand" href="#top" aria-label="CCcode home">
+      <span class="brand-word">&gt;CCcode<span class="brand-cursor" aria-hidden="true">_</span></span>
+    </a>
+    <nav class="main-nav" aria-label="Primary">
+      <a href="#features">Features</a>
+      <a href="#install">Install</a>
+      <a href="#commands">Commands</a>
+      <a href="#prove">Verify</a>
+    </nav>
+    <div class="head-actions">
+      <button class="theme-btn" id="themeBtn" aria-pressed="false" aria-label="Switch to light mode">Light</button>
+      <a class="head-gh" href="https://github.com/aabo5/CCcode" target="_blank" rel="noopener">GitHub
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 9L9 3M9 3H4M9 3v5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>
+      </a>
+      <a class="btn btn-dark btn-sm" href="#install">Install</a>
+      <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mobileNav" aria-label="Menu">
+        <span></span><span></span>
+      </button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobileNav" aria-label="Mobile" hidden>
+    <a href="#features">Features</a>
+    <a href="#install">Install</a>
+    <a href="#commands">Commands</a>
+    <a href="#prove">Verify</a>
+    <a href="https://github.com/aabo5/CCcode" target="_blank" rel="noopener">GitHub ↗</a>
+  </nav>
+</header>
+
+<main id="main">
+  <!-- HERO -->
+  <section class="hero wrap">
+    <div class="hero-copy">
+      <p class="hero-tag"><span class="tag-dot" aria-hidden="true"></span> free-model coding agent · MIT</p>
+      <h1>The <span class="nowrap">free-model</span> coding agent for your terminal.</h1>
+      <p class="hero-sub">CCcode works in your shell, only ever picks verified free models, and proves its work before it says done.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-dark" href="#install">Install CCcode</a>
+        <a class="btn btn-ghost" href="https://github.com/aabo5/CCcode" target="_blank" rel="noopener">View on GitHub
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 9L9 3M9 3H4M9 3v5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>
+        </a>
+      </div>
+      <div class="install-chip" data-copy-wrap>
+        <code><span class="chip-prompt" aria-hidden="true">$</span> npm install -g cccode-cli</code>
+        <button class="copy-btn" data-copy="npm install -g cccode-cli" aria-label="Copy install command">
+          <svg class="ic-copy" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 5.5v-1a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 4.5v5A1.5 1.5 0 0 0 4 11h1.5" stroke="currentColor" stroke-width="1.4"/></svg>
+          <span class="copy-label">Copy</span>
+        </button>
+      </div>
+      <p class="hero-note">Windows x64 · Linux x64 (glibc) · AVX2 · No account needed</p>
+    </div>
+
+    <div class="hero-term">
+      <div class="term" role="img" aria-label="CCcode terminal session: running cccode, asking it to fix failing tests, checkpoint saved, tests pass with evidence recorded.">
+        <div class="term-bar" aria-hidden="true">
+          <span class="term-title">~/your-project — cccode</span>
+          <span class="term-ver">v2.5.2</span>
+        </div>
+        <div class="term-body" id="heroTerm" aria-hidden="true">
+          <div class="t-line t-cmd"><span class="t-prompt">$</span> <span class="t-type" data-type="cccode">cccode</span><span class="t-cursor"></span></div>
+          <pre class="t-ascii t-reveal">█▀▀▀ █▀▀▀ █▀▀▀ █▀▀█ █▀▀▄ █▀▀█
+█    █    █    █  █ █  █ █▀▀▀
+▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀</pre>
+          <p class="t-line t-reveal"><span class="t-dim">free models only ·</span> <span class="t-ok">3 eligible</span> <span class="t-dim">· 0 paid</span></p>
+          <div class="t-line t-cmd t-reveal"><span class="t-prompt">›</span> <span class="t-type" data-type="fix the failing tests in auth/">fix the failing tests in auth/</span></div>
+          <p class="t-line t-reveal t-out"><span class="t-ok">✓</span> read <span class="t-path">src/auth/session.ts</span></p>
+          <p class="t-line t-reveal t-out"><span class="t-ok">✓</span> checkpoint saved <span class="t-path">chk_8f2a</span> <span class="t-dim">— safe to undo</span></p>
+          <p class="t-line t-reveal t-out"><span class="t-ok">✓</span> tests pass <span class="t-path">48/48</span> <span class="t-dim">— evidence recorded</span></p>
+          <p class="t-line t-reveal"><span class="t-prompt">›</span> <span class="t-cursor t-cursor-final"></span></p>
+        </div>
+      </div>
+      <p class="term-cap">A real session shape: ask, checkpoint, verify — nothing marked done without evidence.</p>
+    </div>
+  </section>
+
+  <div class="wrap"><p class="fact-strip">npm <b>cccode-cli</b><span aria-hidden="true">·</span> command <b>cccode</b><span aria-hidden="true">·</span> fork of OpenCode 2.5.1 (MIT)<span aria-hidden="true">·</span> legacy <b>opencode</b> aliases kept</p></div>
+
+  <!-- FEATURES -->
+  <section class="section wrap" id="features">
+    <div class="sec-grid">
+      <div class="sec-head">
+        <h2>Free-only,<br>by construction.</h2>
+        <p>Not a pricing toggle. Production builds refuse paid and unknown-cost models — and can show you why, model by model.</p>
+        <p class="sec-head-cmd"><code>cccode models --free</code></p>
+      </div>
+      <ol class="feat-list">
+        <li>
+          <span class="feat-idx">01</span>
+          <div><h3>Free-only by construction</h3><p>Only models with verified zero cost are eligible. Promotions and refusals are explainable with <code>cccode models --why provider/model</code>.</p></div>
+        </li>
+        <li>
+          <span class="feat-idx">02</span>
+          <div><h3>Durable checkpoints</h3><p>Task journals with side-effect classification and safe recovery — not blind replay when something goes wrong.</p></div>
+        </li>
+        <li>
+          <span class="feat-idx">03</span>
+          <div><h3>Multi-agent teams</h3><p>Dependency-gated task graphs, worktree isolation, provenance-framed messaging, and merges that pass a gate.</p></div>
+        </li>
+        <li>
+          <span class="feat-idx">04</span>
+          <div><h3>Evidence-based verification</h3><p>“Done” is backed by requirement and evidence records, fingerprinted against the actual code state.</p></div>
+        </li>
+        <li>
+          <span class="feat-idx">05</span>
+          <div><h3>Hash-chained audit log</h3><p>A local trail you can verify, with permission presets, secret redaction, and retention purges that never delete audit records.</p></div>
+        </li>
+        <li>
+          <span class="feat-idx">06</span>
+          <div><h3>Signed updates</h3><p>The update feed and installer are Ed25519-signed and verified before anything is applied.</p></div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- PROVE IT -->
+  <section class="section wrap" id="prove">
+    <div class="prove-grid">
+      <div class="sec-head sec-head-flat">
+        <h2>Don’t take its word.<br>Ask it to show the receipts.</h2>
+        <p>Eligibility, audit chain, team state — inspectable from the same shell it works in.</p>
+        <div class="prove-tabs" role="tablist" aria-label="Verification examples">
+          <button role="tab" id="tab-why" aria-controls="panel-why" aria-selected="true" data-panel="panel-why">models --why</button>
+          <button role="tab" id="tab-audit" aria-controls="panel-audit" aria-selected="false" tabindex="-1" data-panel="panel-audit">audit verify</button>
+          <button role="tab" id="tab-team" aria-controls="panel-team" aria-selected="false" tabindex="-1" data-panel="panel-team">team status</button>
+        </div>
+      </div>
+      <div class="term prove-term">
+        <div class="term-bar"><span class="term-title" id="proveTitle">cccode models --why</span><span class="term-ver">local</span></div>
+        <div class="term-body">
+          <div role="tabpanel" id="panel-why" aria-labelledby="tab-why" tabindex="0">
+            <p class="t-line"><span class="t-prompt">$</span> cccode models --why provider/model</p>
+            <p class="t-line t-out"><span class="t-ok">✓ eligible</span><span class="t-dots">..........</span><span class="t-dim">verified $0 cost</span></p>
+            <p class="t-line t-out"><span class="t-warn">✗ excluded</span><span class="t-dots">..........</span><span class="t-dim">paid model — production build</span></p>
+            <p class="t-line t-out"><span class="t-warn">✗ excluded</span><span class="t-dots">..........</span><span class="t-dim">unknown cost — cannot verify free</span></p>
+            <p class="t-line t-dim t-note">Every decision, explained. No silent fallbacks.</p>
+          </div>
+          <div role="tabpanel" id="panel-audit" aria-labelledby="tab-audit" tabindex="0" hidden>
+            <p class="t-line"><span class="t-prompt">$</span> cccode audit verify</p>
+            <p class="t-line t-out"><span class="t-ok">✓ chain intact</span><span class="t-dim"> — hash-linked, no gaps</span></p>
+            <p class="t-line t-out"><span class="t-dim">head</span> <span class="t-path">9f3c…a41e</span><span class="t-dim"> · secrets redacted at write time</span></p>
+            <p class="t-line t-dim t-note">Retention purges never delete audit records.</p>
+          </div>
+          <div role="tabpanel" id="panel-team" aria-labelledby="tab-team" tabindex="0" hidden>
+            <p class="t-line"><span class="t-prompt">$</span> cccode team status</p>
+            <p class="t-line t-out"><span class="t-path">auth-fix</span><span class="t-dim"> · 3 agents · worktree-isolated</span></p>
+            <p class="t-line t-out"><span class="t-ok">✓ gate:</span><span class="t-dim"> tests green before merge is offered</span></p>
+            <p class="t-line t-dim t-note">Dependency-gated tasks. Provenance on every message.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="prove-cap">Illustrative output, shaped by the documented commands.</p>
+  </section>
+
+  <!-- INSTALL -->
+  <section class="section wrap" id="install">
+    <div class="sec-head sec-head-flat install-head">
+      <h2>Install it in one line.</h2>
+      <p>npm runs the installer, which verifies the platform binary before swapping it into place. No Bun, no clone, no compiler.</p>
+    </div>
+    <div class="install-box">
+      <div class="install-tabs" role="tablist" aria-label="Install methods">
+        <button role="tab" id="itab-npm" aria-controls="ipanel-npm" aria-selected="true" data-panel="ipanel-npm">npm <span class="tab-note">recommended</span></button>
+        <button role="tab" id="itab-curl" aria-controls="ipanel-curl" aria-selected="false" tabindex="-1" data-panel="ipanel-curl">curl · Linux</button>
+        <button role="tab" id="itab-verify" aria-controls="ipanel-verify" aria-selected="false" tabindex="-1" data-panel="ipanel-verify">verify</button>
+      </div>
+
+      <div class="ipanel" id="ipanel-npm" role="tabpanel" aria-labelledby="itab-npm" tabindex="0">
+        <div class="code-row" data-copy-wrap>
+          <code><span class="c-prompt">$</span> npm install -g cccode-cli</code>
+          <button class="copy-btn copy-btn-dark" data-copy="npm install -g cccode-cli" aria-label="Copy npm install command"><span class="copy-label">Copy</span></button>
+        </div>
+        <p class="ipanel-note">Needs Node.js/npm. Windows x64 and Linux x64 (glibc), AVX2-capable CPU. If npm blocked install scripts, re-run with <code>npm install -g --allow-scripts=cccode-cli cccode-cli</code>.</p>
+      </div>
+
+      <div class="ipanel" id="ipanel-curl" role="tabpanel" aria-labelledby="itab-curl" tabindex="0" hidden>
+        <div class="code-row" data-copy-wrap>
+          <code><span class="c-prompt">$</span> curl -fsSL https://aabo5.github.io/CCcode/v2/install | bash</code>
+          <button class="copy-btn copy-btn-dark" data-copy="curl -fsSL https://aabo5.github.io/CCcode/v2/install | bash" aria-label="Copy curl install command"><span class="copy-label">Copy</span></button>
+        </div>
+        <p class="ipanel-note">Linux only. Installs to <code>~/.cccode/bin</code> and updates through the signed CCcode feed. On Windows, use npm above.</p>
+      </div>
+
+      <div class="ipanel" id="ipanel-verify" role="tabpanel" aria-labelledby="itab-verify" tabindex="0" hidden>
+        <div class="code-row" data-copy-wrap>
+          <code><span class="c-prompt">$</span> cccode --version <span class="c-dim"># expected: cccode v2.5.2</span></code>
+          <button class="copy-btn copy-btn-dark" data-copy="cccode --version" aria-label="Copy verify command"><span class="copy-label">Copy</span></button>
+        </div>
+        <div class="code-row" data-copy-wrap>
+          <code><span class="c-prompt">$</span> cd your-project &amp;&amp; cccode</code>
+          <button class="copy-btn copy-btn-dark" data-copy="cccode" aria-label="Copy run command"><span class="copy-label">Copy</span></button>
+        </div>
+        <p class="ipanel-note">On first launch, configure a provider with at least one <b>free</b> model. Production builds enforce free-only selection.</p>
+      </div>
+    </div>
+    <p class="install-alt">Updating: <code>cccode upgrade</code> via the signed feed, or <code>npm install -g cccode-cli@latest</code>. Uninstalling with npm keeps your CCcode data unless you delete it. Full guide: <a href="https://github.com/aabo5/CCcode/blob/main/INSTALLATION.md" target="_blank" rel="noopener">INSTALLATION.md ↗</a></p>
+  </section>
+
+  <!-- COMMANDS -->
+  <section class="section wrap" id="commands">
+    <div class="sec-grid">
+      <div class="sec-head">
+        <h2>One binary.<br>Plain commands.</h2>
+        <p>Everything it does to your project, it can also show you from the shell.</p>
+        <p class="sec-head-cmd"><code>cccode --help</code></p>
+      </div>
+      <div class="cmd-list">
+        <div class="cmd-row"><code>cccode models --free</code><p>List eligible free models</p></div>
+        <div class="cmd-row"><code>cccode models --why provider/model</code><p>Explain an eligibility decision</p></div>
+        <div class="cmd-row"><code>cccode audit list · verify</code><p>Inspect and verify the audit log</p></div>
+        <div class="cmd-row"><code>cccode team list · status</code><p>Inspect agent teams</p></div>
+        <div class="cmd-row"><code>cccode db check · backup</code><p>Check and back up all CCcode databases</p></div>
+        <div class="cmd-row"><code>cccode service status</code><p>Show the background server</p></div>
+        <div class="cmd-row"><code>cccode run "fix the tests"</code><p>One-shot task, straight from the shell</p></div>
+        <div class="cmd-row"><code>cccode upgrade</code><p>Update via the signed CCcode feed</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLOSE -->
+  <section class="close wrap">
+    <pre class="close-ascii" aria-hidden="true">█▀▀▀ █▀▀▀ █▀▀▀ █▀▀█ █▀▀▄ █▀▀█
+█    █    █    █  █ █  █ █▀▀▀
+▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀</pre>
+    <h2>Run it free.<br>Prove it done.</h2>
+    <div class="install-chip install-chip-center" data-copy-wrap>
+      <code><span class="chip-prompt" aria-hidden="true">$</span> npm install -g cccode-cli</code>
+      <button class="copy-btn" data-copy="npm install -g cccode-cli" aria-label="Copy install command"><span class="copy-label">Copy</span></button>
+    </div>
+    <p class="close-sub">cd into a project and run <code>cccode</code>. That’s the whole manual.</p>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <a class="brand" href="#top" aria-label="Back to top">
+        <span class="brand-word">&gt;CCcode<span class="brand-cursor" aria-hidden="true">_</span></span>
+      </a>
+      <p>The free-model AI coding agent.<br>Fork of OpenCode 2.5.1 (MIT), with free-model enforcement, durable checkpoints, multi-agent teams, evidence-based verification, and a hash-chained audit log.</p>
+    </div>
+    <nav class="foot-col" aria-label="Project">
+      <h3>Project</h3>
+      <a href="https://github.com/aabo5/CCcode" target="_blank" rel="noopener">GitHub ↗</a>
+      <a href="https://github.com/aabo5/CCcode/releases/tag/v2.5.2" target="_blank" rel="noopener">Release v2.5.2 ↗</a>
+      <a href="https://github.com/aabo5/CCcode/blob/main/INSTALLATION.md" target="_blank" rel="noopener">Installation ↗</a>
+      <a href="https://www.npmjs.com/package/cccode-cli" target="_blank" rel="noopener">npm: cccode-cli ↗</a>
+    </nav>
+    <nav class="foot-col" aria-label="Site">
+      <h3>Site</h3>
+      <a href="#features">Features</a>
+      <a href="#install">Install</a>
+      <a href="#commands">Commands</a>
+      <a href="#prove">Verify</a>
+    </nav>
+    <div class="foot-col foot-note">
+      <h3>Upstream</h3>
+      <p>CCcode is an independent project, forked from <a href="https://github.com/anomalyco/opencode" target="_blank" rel="noopener">OpenCode ↗</a> (MIT). It is not affiliated with the OpenCode team. Internal <code>@opencode/*</code> names are preserved for compatibility.</p>
+    </div>
+  </div>
+  <div class="wrap foot-bar">
+    <p>© 2026 CCcode contributors · MIT</p>
+    <p class="foot-mono">cccode<span aria-hidden="true"> · </span>free models only</p>
+  </div>
+</footer>
+
+<noscript><style>.t-reveal{opacity:1}.t-cursor{display:none}</style></noscript>
+<script src="script.js"></script>
+</body>
+</html>
