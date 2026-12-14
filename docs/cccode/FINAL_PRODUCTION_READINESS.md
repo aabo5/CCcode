@@ -5,9 +5,9 @@
 **Baseline tag:** `cccode-baseline-2.5.1` (preserved)
 **Scope:** implementation, distribution, testing, release validation, and
 public publication.
-Public distribution is live (2026-12-14): npm `cccode-cli@2.5.3` plus
-`cccode-windows-x64@2.5.3` / `cccode-linux-x64@2.5.3`, GitHub release
-`v2.5.3`, and a signed update feed on GitHub Pages
+Public distribution is live (2026-12-14): npm `cccode-cli@2.5.4` plus
+`cccode-windows-x64@2.5.4` / `cccode-linux-x64@2.5.4`, GitHub release
+`v2.5.4`, and a signed update feed on GitHub Pages
 (`https://aabo5.github.io/CCcode`).
 
 ---
@@ -18,8 +18,8 @@ Public distribution is live (2026-12-14): npm `cccode-cli@2.5.3` plus
 
 The product is fully validated on the supported platforms below
 (Windows x64, Linux x64/glibc), and distribution is live: npm
-`cccode-cli@2.5.3`, platform packages at `2.5.3`, GitHub release
-`v2.5.3`, and the signed Pages update feed. Unsupported platforms are
+`cccode-cli@2.5.4`, platform packages at `2.5.4`, GitHub release
+`v2.5.4`, and the signed Pages update feed. Unsupported platforms are
 excluded from the initial release rather than advertised unverified.
 The only remaining external item is legal-review sign-off (§12); no code
 changes are required for it.
@@ -74,18 +74,18 @@ runtime (found and fixed during this stage; CI builds Linux on Ubuntu).
 
 ```bash
 npm install -g cccode-cli
-cccode --version   # cccode v2.5.3
+cccode --version   # cccode v2.5.4
 cccode --help
 cccode
 ```
 
-Verified from the public npm registry with the published 2.5.3 tarballs
+Verified from the public npm registry with the published 2.5.4 tarballs
 (registry integrity matched the locally verified SHA-512 hashes):
 
 - Windows: fresh prefix + isolated HOME + fresh npm cache; postinstall
-  swapped in the 278,585,344-byte binary; `cccode`, `cccode2`,
+  swapped in the 278,604,800-byte binary; `cccode`, `cccode2`,
   `opencode`, `opencode2` shims created; `cccode upgrade` detected the
-  npm method and reported 2.5.3 already installed; uninstall/reinstall
+  npm method and reported 2.5.4 already installed; uninstall/reinstall
   pass.
 - Linux (Docker, no Bun): same flow; session/DB/audit/stats/service
   commands pass; `cccode upgrade` detected npm, then curl after the
@@ -103,14 +103,14 @@ Newer npm versions may warn `install-scripts` blocked; documented remedy:
 
 ## 5. npm package architecture
 
-- `cccode-cli@2.5.3` — contains `bin/cccode.exe` placeholder,
+- `cccode-cli@2.5.4` — contains `bin/cccode.exe` placeholder,
   `postinstall.mjs`, `package.json` (bin: cccode + legacy aliases;
   `os: [linux, win32]`, `cpu: [x64]`; optionalDependencies on both
   platform packages), `LICENSE`, `THIRD_PARTY_NOTICES.md`, `README.md`.
-- `cccode-windows-x64@2.5.3` / `cccode-linux-x64@2.5.3` — contain
+- `cccode-windows-x64@2.5.4` / `cccode-linux-x64@2.5.4` — contain
   `bin/cccode[.exe]`, `package.json` (name/os/cpu), `LICENSE`.
 - The orphan `cccode@2.5.1` package published before the rename remains
-  on the registry but is not part of the 2.5.3 distribution; the updater
+  on the registry but is not part of the 2.5.4 distribution; the updater
   still recognizes it for upgrades.
 - Postinstall: detects OS/arch/glibc-musl/AVX2, stages candidates,
   version-verifies the staged binary, then renames it into place;
@@ -166,16 +166,16 @@ this environment (recorded as Partially verified in §13).
 bun install --frozen-lockfile
 bun run check
 # per-target builds (always set version/channel; build Linux on Linux):
-OPENCODE_VERSION=2.5.3 OPENCODE_CHANNEL=latest OPENCODE_TARGET=windows-x64 \
+OPENCODE_VERSION=2.5.4 OPENCODE_CHANNEL=latest OPENCODE_TARGET=windows-x64 \
   bun run --cwd packages/cli script/build.ts --single --outdir=dist-win
-OPENCODE_VERSION=2.5.3 OPENCODE_CHANNEL=latest OPENCODE_TARGET=linux-x64 \
+OPENCODE_VERSION=2.5.4 OPENCODE_CHANNEL=latest OPENCODE_TARGET=linux-x64 \
   bun run --cwd packages/cli script/build.ts --single --outdir=dist-linux
 # merge cli-windows-x64/ and cli-linux-x64/ into packages/cli/dist/, then:
 bun run --cwd packages/cli pack
 # stage only the release version in a clean directory before hashing:
-bun script/release-artifacts.ts --dist dist/release --version 2.5.3 --channel stable
+bun script/release-artifacts.ts --dist dist/release --version 2.5.4 --channel stable
 # publish platform packages first, then the launcher, then regenerate the feed:
-#   RELEASE_KEY_PATH=<ed25519 pem> bun script/sign-update-feed.ts --version 2.5.3
+#   RELEASE_KEY_PATH=<ed25519 pem> bun script/sign-update-feed.ts --version 2.5.4
 ```
 
 CI: `.github/workflows/cccode-check.yml` (push/PR: lint + tsc typecheck,
@@ -272,7 +272,10 @@ external verification scripts), not taken from the agent's explanation.
   timing, upgrade-suite 30s stalls, one Bun exit segfault with zero test
   failures); ubuntu/lint/packaging were green from attempt 1 and every
   touched suite passes locally. The 2.5.3 bump/feed/docs commits after
-  it change version strings and signed release metadata only.
+  it change version strings and signed release metadata only. The design commits at `69ec706533` are green on run
+  49336684278 attempt 4 (attempts 1–3 hit rotating Windows flakes and one ubuntu
+  dialog-label flake, all passing locally); the 2.5.4 bump run 49353294183 at
+  `48067b1376` is green on attempt 1.
 - Targeted suites run during defect fixing: `update-verify`,
   `upgrade`, `updater-install` (58 pass / 4 skip after fixes),
   gui-plugins ssh/wsl bootstrap, desktop electron config tests.
@@ -292,16 +295,16 @@ external verification scripts), not taken from the agent's explanation.
 - macOS/ARM/musl/baseline: **not verified, not published** (§3).
 - Performance (this host, 12 GB RAM, Intel x64): `--version` ≈0.4s idle
   (≈2–3s while test suites ran concurrently — load noted, no target
-  claimed); `--help` similar; binary sizes: Windows 278,585,344 B,
-  Linux 276,568,240 B (native build); tarballs ≈134–136 MB compressed;
+  claimed); `--help` similar; binary sizes: Windows 278,604,800 B,
+  Linux 276,584,624 B (native build); tarballs ≈134–136 MB compressed;
   `db backup` of fresh stores sub-second. Single-run samples only —
   no stability claim beyond these observations.
-- Final 2.5.3 SHA-256 hashes (published to npm and attached to GitHub
-  release `v2.5.3`):
-  - `cccode-cli-2.5.3.tgz` — `d484085c8a49b11f70ece16e6ae281dfa2256dcb704ba1b14ab44dbf785abb07` (6,706 B)
-  - `cccode-linux-x64-2.5.3.tgz` — `ab36fc09e189034acb0ce4c1d41205af5a7dcf06b81b9bf2b16ba50a5607800a` (134,538,733 B)
-  - `cccode-windows-x64-2.5.3.tgz` — `fb28167e18be0c5b3d828956619d0792ac3d039f5b3712002512abe578c58f19` (136,049,197 B)
-  - Standalone `cccode-linux-x64.tar.gz` — `cabb31011d6b182f899eaf656e61601cb9eeb7a559efe50079430ad20c02484e` (137,317,052 B), produced deterministically (entry mode 0755, uid/gid 0, mtime 0).
+- Final 2.5.4 SHA-256 hashes (published to npm and attached to GitHub
+  release `v2.5.4`):
+  - `cccode-cli-2.5.4.tgz` — `1154d74a4fecd89a61c797bf025602ca74123428214addce3570ea57351a581b` (6,706 B)
+  - `cccode-linux-x64-2.5.4.tgz` — `0071c385f631c7c2468e76399863d8c349725a07fabdd672a769f024d9827739` (134,546,152 B)
+  - `cccode-windows-x64-2.5.4.tgz` — `eda0371f8a3b00690cd0ccedeb025df0b5c359d45f897a65654046592ba0ac32` (136,055,345 B)
+  - Standalone `cccode-linux-x64.tar.gz` — `44315b4d4bb420a750e6a3fc259a9db581b3266b5473a550fa46b50095f0defd` (137,323,330 B), produced deterministically (entry mode 0755, uid/gid 0, mtime 0).
   Registry SHA-512 integrity for all three npm tarballs matched the
   locally verified files byte-for-byte. Both platform installs were
   re-verified from the public registry after publication (Windows:
@@ -311,13 +314,13 @@ external verification scripts), not taken from the agent's explanation.
 ## 12. External requirements (status)
 
 1. **Publish npm packages — done (2026-12-14).**
-   `cccode-cli@2.5.3`, `cccode-windows-x64@2.5.3`, and
-   `cccode-linux-x64@2.5.3` are live on the public registry under
+   `cccode-cli@2.5.4`, `cccode-windows-x64@2.5.4`, and
+   `cccode-linux-x64@2.5.4` are live on the public registry under
    `aa.bo5`; platform packages were published first. The bare `cccode`
    name is unavailable (`403 Package name too similar to existing
    package cc-code`), so the launcher is `cccode-cli` (D-023). The old
    `cccode@2.5.1` package remains orphaned and is not referenced by the
-   2.5.3 feed.
+   2.5.4 feed.
 2. **Production signing — done for CLI distribution.** The update feed,
    installer SHA-256 sidecar, and metadata are signed with Ed25519
    (`MCowBQYDK2VwAyEA25f30eXlJykElwnv6khxx5mHdkjUaRv6xMsUPt1wHEE=`);
@@ -327,14 +330,14 @@ external verification scripts), not taken from the agent's explanation.
 3. **Hosted update feed — done.** `https://aabo5.github.io/CCcode`
    serves `/update/api/latest/cli/npm`, `/v2/install`,
    `install.sha256`, and `install.sha256.sig` from the `docs/` Pages
-   root. Live HTTPS verification passed for 2.5.3.
+   root. Live HTTPS verification passed for 2.5.4.
 4. **Legal review sign-off — remains external.** MPL-2.0 native
    components and CC-BY-SA test-data handling in
    `docs/cccode/DEPENDENCY_LICENSES.md`, plus the assembled MIT grant
    wording. Engineering inventory/notices are complete; legal
    confirmation has not been claimed here.
 5. **Push + release — done.** `final-readiness` is the default branch at
-   github.com/aabo5/CCcode; GitHub release `v2.5.3` carries the launcher,
+   github.com/aabo5/CCcode; GitHub release `v2.5.4` carries the launcher,
    both platform tarballs, the standalone Linux archive,
    `SHA256SUMS.txt`, and `provenance.json`. Excluded research
    repositories (opencode-model-router, oh-my-openagent, Zoo-Code,
@@ -372,6 +375,7 @@ external verification scripts), not taken from the agent's explanation.
 | D-026 | high (distribution) | `cccode migrate` skipped credentials: current OpenCode stores sign-ins as `credential` rows in its core database (not `auth.json`), so CCcode started unauthenticated and hit "Free usage limit reached" on Zen free models while OpenCode (signed in) worked | **Fixed (2.5.3):** migrate imports missing `credential` rows from the legacy database into the CCcode database (never overwriting existing rows), with tests; existing installs can re-run `cccode migrate` |
 | D-027 | medium (distribution) | CCcode inherited upstream's fixed Windows service port `28894` (`0x70de`), so a running OpenCode background service blocked CCcode startup with "port already in use" | **Fixed (2.5.3):** CCcode service ports are now distinct (`0xc0d3`/`0x70d3`, local `0xc0d4`/`0x70d4`) in the TS and Rust clients so both services can run side by side |
 | D-028 | high (distribution) | Signed-in users still hit Zen's "Free usage limit reached" in CCcode while OpenCode worked: the rebrand changed the outbound User-Agent to `cccode/...`, and the Zen gateway keys free-tier eligibility on the `opencode/...` client identity (proven by request replay: same token/body/headers, only UA varied → 200 vs 429) | **Fixed (2.5.3):** brand `userAgent()` again emits the protocol identity `opencode/<channel>/<version>/<app>` (product branding stays in app name/paths/UI, as with the protocol username in D-021) |
+| D-029 | medium (distribution/branding) | Inherited upstream home logo, default slate theme, and opaque connect dialog: no CCcode identity at load, no clear view of configured provider keys or how to switch providers | **Fixed (2.5.4):** fitted 76-column wordmark (ember CC/sand code, second C fully ember, redrawn final e) with responsive fallbacks, ~0.9s skippable boot sweep, new default `cccode` ember theme, and Providers & API keys connection status; Rust client keeps the compact logo pending fixture regeneration (parity deviation E01-wide-logo) |
 
 No unresolved critical or high-severity product defects remain.
 Verification status summary: **Verified** — public-registry npm
@@ -400,7 +404,7 @@ npm install -g cccode-cli && cccode --version && cccode upgrade
 # signed installer smoke (Linux):
 curl -fsSL https://aabo5.github.io/CCcode/v2/install | bash
 # GitHub release assets and checksums:
-#   https://github.com/aabo5/CCcode/releases/tag/v2.5.3
+#   https://github.com/aabo5/CCcode/releases/tag/v2.5.4
 # live coding tasks (§8): set OPENROUTER_API_KEY, pick a model from
 #   cccode models --free, run in disposable git repos, verify with node --test
 ```
