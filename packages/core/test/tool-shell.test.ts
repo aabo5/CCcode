@@ -3553,7 +3553,7 @@ describe("ShellTool stopped", () => {
               "call-stopped",
               "cancel",
             )
-            const info = yield* shell.get(shellID)
+            const info = yield* shell.wait(shellID)
             expect(info.status).toBe("killed")
             expect(yield* Effect.promise(() => fs.readFile(info.file, "utf8"))).toBe("first\nsecond\n")
             expect(result?.error?.message?.replace("; it is still being stopped", "")).toBe(

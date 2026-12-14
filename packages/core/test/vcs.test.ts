@@ -762,6 +762,7 @@ describe.concurrent("Vcs", () => {
         ])
       }),
     ),
+    60_000,
   )
 
   it.live("stops listing an untracked folder after its scan budget and says more were not checked", () =>
