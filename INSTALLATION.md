@@ -173,7 +173,12 @@ the background service, caches, and shell PATH entries.
 
 ## Troubleshooting
 
-- `cccode db check` — integrity + schema versions for all databases.
+- `npm error EEXIST ... file already exists` on install: a previous global
+  OpenCode (`@opencode/cli`) owns the `opencode`/`opencode2` command shims
+  that CCcode also installs as compatibility aliases. Remove it first with
+  `npm uninstall -g @opencode/cli`, then install CCcode again. (Do not use
+  `npm install -g --force` to overwrite the shims.)
+- `cccode db check` - integrity + schema versions for all databases.
 - `cccode db backup` — consistent backups of every CCcode database
   (also taken automatically before schema migrations).
 - `cccode audit verify` — hash-chain + sqlite integrity of the audit log.
