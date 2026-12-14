@@ -70,9 +70,9 @@ verifies the binary actually runs before accepting it).
    `SHA256SUMS.txt` and `provenance.json` from the release page.
 2. Verify: `sha256sum -c SHA256SUMS.txt` (or `shasum -a 256 -c` on macOS,
    `Get-FileHash` on Windows PowerShell).
-3. `npm install -g ./cccode-<version>.tgz ./cccode-<target>-<version>.tgz`
+3. `npm install -g ./cccode-cli-<version>.tgz ./cccode-<target>-<version>.tgz`
    installs the same launcher + binary pair as the registry package, or
-   unpack the standalone `cccode-<target>.tar.gz` archive and put the
+   unpack the standalone `cccode-linux-<arch>.tar.gz` archive and put the
    extracted `cccode` binary on your `PATH`.
 
 ## Build from source
@@ -85,9 +85,9 @@ bun run check          # lint + typecheck
 
 # Always set the release version/channel explicitly; without them the
 # build stamps a preview version (0.0.0-<branch>-<timestamp>).
-OPENCODE_VERSION=2.5.1 OPENCODE_CHANNEL=latest OPENCODE_TARGET=windows-x64 \
+OPENCODE_VERSION=2.5.2 OPENCODE_CHANNEL=latest OPENCODE_TARGET=windows-x64 \
   bun run --cwd packages/cli script/build.ts --single --outdir=dist-win
-OPENCODE_VERSION=2.5.1 OPENCODE_CHANNEL=latest OPENCODE_TARGET=linux-x64 \
+OPENCODE_VERSION=2.5.2 OPENCODE_CHANNEL=latest OPENCODE_TARGET=linux-x64 \
   bun run --cwd packages/cli script/build.ts --single --outdir=dist-linux
 bun run --cwd packages/cli pack   # after merging both cli-* dirs into packages/cli/dist/
 ```

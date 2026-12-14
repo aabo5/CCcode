@@ -19,7 +19,10 @@ import { readdirSync, statSync, readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
 
 const args = process.argv.slice(2)
-const value = (flag: string) => args[args.indexOf(flag) + 1]
+const value = (flag: string) => {
+  const index = args.indexOf(flag)
+  return index === -1 ? undefined : args[index + 1]
+}
 const dist = value("--dist")
 const version = value("--version")
 const channel = value("--channel") ?? "stable"
