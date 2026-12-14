@@ -8,7 +8,7 @@ multi-agent teams, evidence-based verification, and audit logging.
 
 ```bash
 npm install -g cccode-cli
-cccode --version   # verify: cccode v2.5.3
+cccode --version   # verify: cccode v2.5.4
 cccode
 ```
 

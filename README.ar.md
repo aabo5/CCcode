@@ -15,7 +15,7 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/cccode-cli"><img alt="إصدار npm" src="https://img.shields.io/npm/v/cccode-cli?style=flat-square"></a>
-  <a href="https://github.com/aabo5/CCcode/releases/tag/v2.5.3"><img alt="إصدار GitHub" src="https://img.shields.io/github/v/release/aabo5/CCcode?style=flat-square&label=release"></a>
+  <a href="https://github.com/aabo5/CCcode/releases/tag/v2.5.4"><img alt="إصدار GitHub" src="https://img.shields.io/github/v/release/aabo5/CCcode?style=flat-square&label=release"></a>
   <a href="https://github.com/aabo5/CCcode/actions/workflows/cccode-check.yml"><img alt="حالة CI" src="https://img.shields.io/github/actions/workflow/status/aabo5/CCcode/cccode-check.yml?style=flat-square&branch=final-readiness&label=CI"></a>
   <img alt="الترخيص: MIT" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square">
 </p>
@@ -79,7 +79,7 @@ npm install -g cccode-cli
 ### 2. التحقق من التثبيت
 
 ```bash
-cccode --version   # الناتج المتوقع: cccode v2.5.3
+cccode --version   # الناتج المتوقع: cccode v2.5.4
 ```
 
 ### 3. تشغيل CCcode
@@ -118,7 +118,7 @@ npm uninstall -g cccode-cli     # تُحفظ بيانات CCcode الخاصة ب
 ### مصنوعات الإصدار والبناء من المصدر
 
 نزّل حزم المشغّل/المنصة مع `SHA256SUMS.txt` و`provenance.json` من
-[إصدار GitHub v2.5.2](https://github.com/aabo5/CCcode/releases/tag/v2.5.3)،
+[إصدار GitHub v2.5.2](https://github.com/aabo5/CCcode/releases/tag/v2.5.4)،
 وتحقق من المجاميع الاختبارية، ثم ثبّت الحزم عبر npm. الدليل الكامل —
 المجاميع الاختبارية الموثقة، ومصفوفة المنصات المدعومة، وملاحظات أول
 تشغيل، والبناء من المصدر — في **[INSTALLATION.md](INSTALLATION.md)**.

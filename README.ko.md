@@ -15,7 +15,7 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/cccode-cli"><img alt="npm 버전" src="https://img.shields.io/npm/v/cccode-cli?style=flat-square"></a>
-  <a href="https://github.com/aabo5/CCcode/releases/tag/v2.5.3"><img alt="GitHub 릴리스" src="https://img.shields.io/github/v/release/aabo5/CCcode?style=flat-square&label=release"></a>
+  <a href="https://github.com/aabo5/CCcode/releases/tag/v2.5.4"><img alt="GitHub 릴리스" src="https://img.shields.io/github/v/release/aabo5/CCcode?style=flat-square&label=release"></a>
   <a href="https://github.com/aabo5/CCcode/actions/workflows/cccode-check.yml"><img alt="CI 상태" src="https://img.shields.io/github/actions/workflow/status/aabo5/CCcode/cccode-check.yml?style=flat-square&branch=final-readiness&label=CI"></a>
   <img alt="라이선스: MIT" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square">
 </p>
@@ -80,7 +80,7 @@ npm install -g cccode-cli
 ### 2. 설치 확인
 
 ```bash
-cccode --version   # 예상 출력: cccode v2.5.3
+cccode --version   # 예상 출력: cccode v2.5.4
 ```
 
 ### 3. CCcode 실행
@@ -118,7 +118,7 @@ npm uninstall -g cccode-cli     # 직접 삭제하지 않는 한 CCcode 데이�
 
 ### 릴리스 아티팩트 및 소스에서 빌드
 
-[GitHub v2.5.2 릴리스](https://github.com/aabo5/CCcode/releases/tag/v2.5.3)에서
+[GitHub v2.5.2 릴리스](https://github.com/aabo5/CCcode/releases/tag/v2.5.4)에서
 런처/플랫폼 tarball과 `SHA256SUMS.txt`, `provenance.json`을 다운로드하고
 체크섬을 검증한 뒤 npm으로 tarball을 설치하세요. 전체 가이드(검증된
 체크섬, 지원 플랫폼 표, 첫 실행 참고 사항, 소스에서 빌드)는
