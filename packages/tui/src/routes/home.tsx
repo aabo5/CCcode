@@ -1,5 +1,6 @@
 import { Prompt, type PromptRef } from "../component/prompt"
 import { useKeyboard } from "@opentui/solid"
+import { useConfig } from "../config"
 import { createEffect, createMemo, createSignal, onCleanup, onMount, Show, untrack } from "solid-js"
 import { Logo } from "../component/logo"
 import { useArgs } from "../context/args"
@@ -52,10 +53,11 @@ export function Home() {
   })
 
   const [boot, setBoot] = createSignal<number | undefined>(undefined)
+  const cfg = useConfig()
 
   onMount(() => {
     editor.clearSelection()
-    if (booted || dimensions().width < 84) {
+    if (booted || dimensions().width < 84 || cfg.data.animations === false) {
       booted = true
       return
     }

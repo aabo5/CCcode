@@ -54,7 +54,18 @@ export function PromptMetadataRow(props: {
         fallback={<box height={1} />}
       >
         <Show when={layout().agent}>
-          {(agent) => <text fg={fade(props.highlight, props.agentAlpha)}>{agent()}</text>}
+          {(agent) => (
+            <box
+              backgroundColor={fade(theme.text.action.primary.selected, props.agentAlpha)}
+              paddingLeft={1}
+              paddingRight={1}
+              flexShrink={0}
+            >
+              <text fg={fade(theme.background.base, props.agentAlpha)} attributes={TextAttributes.BOLD}>
+                {agent()}
+              </text>
+            </box>
+          )}
         </Show>
         <Show when={props.mode === "normal" && layout().auto}>
           <text fg={fade(theme.text.muted, props.agentAlpha)}>auto</text>
