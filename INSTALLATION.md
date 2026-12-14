@@ -191,6 +191,12 @@ the background service, caches, and shell PATH entries.
   rows) so free-tier limits follow your account instead of a fresh
   unauthenticated quota. If a service port is ever taken anyway, move
   CCcode's with `cccode service set port <free-port>`.
+- "Free usage limit reached" in CCcode while the same account works in
+  OpenCode: older CCcode builds sent a `cccode/...` User-Agent, which the
+  Zen gateway treats as a non-OpenCode client and limits to the guest free
+  quota. Fixed in 2.5.3 (the client identity is `opencode/...` again);
+  meanwhile run `cccode migrate` so your OpenCode sign-in is imported, and
+  prefer a non-Zen free model (see `cccode models --free`) on older builds.
 - `cccode db check` - integrity + schema versions for all databases.
 - `cccode db backup` — consistent backups of every CCcode database
   (also taken automatically before schema migrations).
