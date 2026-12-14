@@ -1,5 +1,6 @@
 import { Prompt, type PromptRef } from "../component/prompt"
-import { createEffect, createMemo, createSignal, onMount, Show, untrack } from "solid-js"
+import { useKeyboard } from "@opentui/solid"
+import { createEffect, createMemo, createSignal, onCleanup, onMount, Show, untrack } from "solid-js"
 import { Logo } from "../component/logo"
 import { useArgs } from "../context/args"
 import { useRouteData } from "../context/route"
@@ -20,6 +21,9 @@ const placeholder = {
   normal: ["Fix a TODO in the codebase", "What is the tech stack of this project?", "Fix broken tests"],
   shell: ["ls -la", "git status", "pwd"],
 }
+
+// The boot sweep plays once per app run on wide terminals; any key skips it.
+let booted = false
 
 export function Home() {
   const route = useRouteData("home")
@@ -47,8 +51,32 @@ export function Home() {
     untrack(() => location.set(target))
   })
 
+  const [boot, setBoot] = createSignal<number | undefined>(undefined)
+
   onMount(() => {
     editor.clearSelection()
+    if (booted || dimensions().width < 84) {
+      booted = true
+      return
+    }
+    setBoot(0)
+    const timer = setInterval(() => {
+      const next = (boot() ?? 0) + 3
+      if (next >= 76) {
+        clearInterval(timer)
+        booted = true
+        setBoot(undefined)
+        return
+      }
+      setBoot(next)
+    }, 34)
+    onCleanup(() => clearInterval(timer))
+  })
+
+  useKeyboard(() => {
+    if (booted) return
+    booted = true
+    setBoot(undefined)
   })
 
   const bind = (r: PromptRef | undefined) => {
@@ -97,7 +125,7 @@ export function Home() {
             setLogoWidth(this.width)
           }}
         >
-          <Logo />
+          <Logo reveal={boot()} />
         </box>
         <box height={1} flexShrink={0} />
         <UpdateNotification width={logoWidth()} />

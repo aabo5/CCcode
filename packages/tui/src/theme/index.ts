@@ -9,6 +9,7 @@ import { resolveThemeColors } from "./resolve"
 import { DEFAULT_THEMES, type Theme, type ThemeV1Json } from "./v1"
 import opencodeClassic from "./assets/v2/opencode-classic.json" with { type: "json" }
 import opencode from "./assets/v2/opencode.json" with { type: "json" }
+import cccode from "./assets/v2/cccode.json" with { type: "json" }
 
 export { DEFAULT_THEMES, type Theme, type ThemeV1Json } from "./v1"
 
@@ -24,11 +25,18 @@ type BothModes = ThemeDocument & {
 }
 let opencodeTheme: BothModes | undefined
 let opencodeClassicTheme: BothModes | undefined
+let cccodeTheme: BothModes | undefined
 
 /** The default "opencode" theme. */
 export function getOpenCodeTheme() {
   opencodeTheme ??= parseThemeDocument(opencode, "opencode") as BothModes
   return opencodeTheme
+}
+
+/** The CCcode default theme: warm charcoal with ember accents. */
+export function getCccodeTheme() {
+  cccodeTheme ??= parseThemeDocument(cccode, "cccode") as BothModes
+  return cccodeTheme
 }
 
 /** The previous "opencode" theme, offered as "opencode-classic". */
@@ -43,11 +51,12 @@ function listThemes(): Record<string, ThemeDocumentSource> {
     ...DEFAULT_THEMES,
     opencode: getOpenCodeTheme(),
     "opencode-classic": getOpenCodeClassicTheme(),
+    cccode: getCccodeTheme(),
     ...customThemes,
   }
   return {
     ...themes,
-    system: systemTheme ?? themes.system ?? themes.opencode,
+    system: systemTheme ?? themes.system ?? themes.cccode ?? themes.opencode,
   }
 }
 
