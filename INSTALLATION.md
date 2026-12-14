@@ -175,9 +175,22 @@ the background service, caches, and shell PATH entries.
 
 - `npm error EEXIST ... file already exists` on install: a previous global
   OpenCode (`@opencode/cli`) owns the `opencode`/`opencode2` command shims
-  that CCcode also installs as compatibility aliases. Remove it first with
-  `npm uninstall -g @opencode/cli`, then install CCcode again. (Do not use
-  `npm install -g --force` to overwrite the shims.)
+  that CCcode also installs as compatibility aliases. To use it alone,
+  remove it first with `npm uninstall -g @opencode/cli`, then install
+  CCcode again. (Do not use `npm install -g --force` to overwrite the
+  shims.)
+- Running CCcode and OpenCode side by side: install them into **separate
+  npm prefixes** so their `opencode` shims never collide, e.g.
+  `npm install -g @opencode/cli` (default prefix) plus
+  `npm install -g cccode-cli --prefix ~/.cccode/npm-prefix`, and put only
+  the CCcode prefix **after** your existing npm prefix on `PATH` — then
+  `cccode` resolves to CCcode and `opencode` to upstream OpenCode. Their
+  background services use different default ports (CCcode `28883` on
+  Windows, OpenCode `28894`), separate config/data/state directories, and
+  `cccode migrate` imports your OpenCode provider sign-ins (credential
+  rows) so free-tier limits follow your account instead of a fresh
+  unauthenticated quota. If a service port is ever taken anyway, move
+  CCcode's with `cccode service set port <free-port>`.
 - `cccode db check` - integrity + schema versions for all databases.
 - `cccode db backup` — consistent backups of every CCcode database
   (also taken automatically before schema migrations).
