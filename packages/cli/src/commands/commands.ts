@@ -174,6 +174,25 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
         }),
       ],
     }),
+    Spec.make("memory", {
+      description: "Search and manage this project's memory (.cccode/memory, local markdown)",
+      commands: [
+        Spec.make("search", {
+          description: "Search past session memory by keywords",
+          params: {
+            query: Flag.String("query").pipe(Flag.withDescription("Search text"), Flag.optional),
+            limit: Flag.String("limit").pipe(Flag.withDescription("Maximum results (default 5)"), Flag.optional),
+          },
+        }),
+        Spec.make("list", { description: "List memory sections, newest first" }),
+        Spec.make("add", {
+          description: "Save a note to project memory",
+          params: {
+            text: Flag.String("text").pipe(Flag.withDescription("Note text"), Flag.optional),
+          },
+        }),
+      ],
+    }),
     Spec.make("acp", {
       description: "Start an Agent Client Protocol server",
       params: {

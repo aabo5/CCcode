@@ -141,6 +141,7 @@
       "dependencies": {
         "@agentclientprotocol/sdk": "1.6.0",
         "@cccode/audit": "workspace:*",
+        "@cccode/memory": "workspace:*",
         "@cccode/model-policy": "workspace:*",
         "@cccode/team": "workspace:*",
         "@cccode/verify": "workspace:*",
@@ -262,6 +263,7 @@
       "dependencies": {
         "@ai-sdk/provider": "3.0.19",
         "@cccode/audit": "workspace:*",
+        "@cccode/memory": "workspace:*",
         "@cccode/model-policy": "workspace:*",
         "@cccode/team": "workspace:*",
         "@cccode/verify": "workspace:*",
@@ -567,6 +569,19 @@
       "name": "@opencode/locale",
       "version": "2.5.1",
       "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "packages/memory": {
+      "name": "@cccode/memory",
+      "version": "2.5.5",
+      "dependencies": {
+        "@opencode/schema": "workspace:*",
+      },
+      "devDependencies": {
+        "@tsconfig/bun": "catalog:",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "typescript": "catalog:",
@@ -1558,6 +1573,8 @@
     "@cccode/audit": ["@cccode/audit@workspace:packages/audit"],
 
     "@cccode/brand": ["@cccode/brand@workspace:packages/brand"],
+
+    "@cccode/memory": ["@cccode/memory@workspace:packages/memory"],
 
     "@cccode/model-policy": ["@cccode/model-policy@workspace:packages/model-policy"],
 

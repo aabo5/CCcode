@@ -121,6 +121,7 @@ import { HomeMemoryPlugin } from "./home-memory.js"
 import { PlanPlugin } from "./plan.js"
 import { GoalPlugin } from "./goal.js"
 import { CheckpointPlugin } from "./checkpoint.js"
+import { MemoryPlugin } from "./memory.js"
 import { TeamPlugin } from "./team.js"
 import { VerifyPlugin } from "./verify.js"
 import { AuditPlugin } from "./audit.js"
@@ -233,6 +234,7 @@ const pre = [
   CommandPlugin.Plugin,
   GoalPlugin.Plugin,
   CheckpointPlugin.Plugin,
+  MemoryPlugin.Plugin,
   TeamPlugin.Plugin,
   VerifyPlugin.Plugin,
   AuditPlugin.Plugin,
