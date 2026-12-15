@@ -146,6 +146,7 @@ i izgradnja iz izvora — nalazi se u **[INSTALLATION.md](INSTALLATION.md)**.
 - **Zapisnik revizije** — lokalni trag revizije povezan hashom, s unaprijed
   podešenim dozvolama, redakcijom tajni i čišćenjem retencije koje nikad
   ne briše zapise revizije.
+- **Memorija projekta** — lokalni Markdown sažeci završenih sesija u `.cccode/memory/`, pretraživi komandom `cccode memory search`; bez servera i clouda.
 - **Potpisana ažuriranja** — feed ažuriranja i instalater su potpisani
   Ed25519 pristupom i provjeravaju se prije primjene.
 

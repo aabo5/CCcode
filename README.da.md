@@ -144,6 +144,7 @@ start og bygning fra kildekode — findes i **[INSTALLATION.md](INSTALLATION.md)
   krav-/evidensposter og kode-tilstandsfingeraftryk.
 - **Auditlog** — lokalt hash-kædet auditspor med tilladelsespresets,
   hemmelighedsredaktion og retention-purges, der aldrig sletter auditposter.
+- **Projekthukommelse** — lokale Markdown-resuméer af afsluttede sessioner i `.cccode/memory/`, søgbare med `cccode memory search`; ingen server eller sky påkrævet.
 - **Signerede opdateringer** — opdateringsfeedet og installeren er
   Ed25519-signerede og verificeres før anvendelse.
 

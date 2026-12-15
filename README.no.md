@@ -147,6 +147,7 @@ start og bygging fra kildekode — finner du i
 - **Revisjonslogg** — lokal hash-kjedet revisjonsspor med
   tillatelsesforhåndsinnstillinger, hemmelighetsredaksjon og
   oppbevaringstømminger som aldri sletter revisjonsposter.
+- **Prosjektminne** — lokale Markdown-sammendrag av fullførte økter i `.cccode/memory/`, søkbare med `cccode memory search`; ingen server eller sky kreves.
 - **Signerte oppdateringer** — oppdateringsfeeden og installasjonsprogrammet
   er Ed25519-signert og verifiseres før bruk.
 

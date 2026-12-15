@@ -147,6 +147,7 @@ i budowanie ze źródeł — znajdziesz w **[INSTALLATION.md](INSTALLATION.md)**
 - **Dziennik audytu** — lokalny ślad audytu powiązany haszowo, z presetami
   uprawnień, redakcją sekretów i czyszczeniem retencji, które nigdy nie
   usuwa rekordów audytu.
+- **Pamięć projektu** — lokalne streszczenia ukończonych sesji w Markdown w `.cccode/memory/`, przeszukiwalne przez `cccode memory search`; bez serwera i chmury.
 - **Podpisane aktualizacje** — kanał aktualizacji i instalator są podpisane
   Ed25519 i weryfikowane przed zastosowaniem.
 

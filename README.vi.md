@@ -145,6 +145,7 @@ tiên và dựng từ mã nguồn — có trong **[INSTALLATION.md](INSTALLATION
   yêu cầu/bằng chứng và dấu vân trạng thái mã.
 - **Nhật ký kiểm toán** — dấu vết kiểm toán cục bộ chuỗi băm, với preset
   quyền, che giấu bí mật và dọn dẹp lưu trữ không bao giờ xóa bản ghi kiểm toán.
+- **Bộ nhớ dự án** — bản tóm tắt Markdown cục bộ của các phiên đã hoàn thành trong `.cccode/memory/`, tìm kiếm được bằng `cccode memory search`; không cần máy chủ hay đám mây.
 - **Cập nhật đã ký** — nguồn cập nhật và trình cài đặt được ký Ed25519 và
   xác minh trước khi áp dụng.
 

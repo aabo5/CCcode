@@ -145,6 +145,7 @@ und Build aus Quellcode — findest du in **[INSTALLATION.md](INSTALLATION.md)**
   Evidenznachweisen und Code-State-Fingerprinting.
 - **Audit-Log** — lokal hash-verkettete Audit-Spur mit Permission-Presets,
   Secret-Redaction und Retention-Purges, die Audit-Datensätze nie löschen.
+- **Projektgedächtnis** — lokale Markdown-Zusammenfassungen abgeschlossener Sitzungen unter `.cccode/memory/`, durchsuchbar mit `cccode memory search`; kein Server oder Cloud nötig.
 - **Signierte Updates** — Update-Feed und Installer sind Ed25519-signiert
   und werden vor jeder Anwendung geprüft.
 

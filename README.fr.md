@@ -147,6 +147,7 @@ premier lancement et build depuis les sources — est dans **[INSTALLATION.md](I
 - **Journal d’audit** — piste d’audit locale chaînée par hachage, avec
   préréglages de permissions, rédaction des secrets et purges de rétention
   qui ne suppriment jamais les enregistrements d’audit.
+- **Mémoire du projet** — résumés Markdown locaux des sessions terminées sous `.cccode/memory/`, recherchables avec `cccode memory search` ; aucun serveur ni cloud requis.
 - **Mises à jour signées** — le flux de mise à jour et l’installateur sont
   signés Ed25519 et vérifiés avant toute application.
 

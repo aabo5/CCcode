@@ -147,6 +147,7 @@ matrisi, ilk çalıştırma notları ve kaynaktan derleme —
 - **Denetim günlüğü** — izin ön ayarları, gizli veri gizleme ve denetim
   kayıtlarını asla silmeyen saklama temizlikleriyle hash zincirli yerel
   denetim izi.
+- **Proje belleği** — tamamlanan oturumların yerel Markdown özetleri `.cccode/memory/` altında, `cccode memory search` ile aranabilir; sunucu veya bulut gerekmez.
 - **İmzalı güncellemeler** — güncelleme akışı ve kurulum programı Ed25519
   ile imzalıdır ve uygulanmadan önce doğrulanır.
 

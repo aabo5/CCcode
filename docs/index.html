@@ -154,6 +154,10 @@
           <span class="feat-idx">06</span>
           <div><h3>Signed updates</h3><p>The update feed and installer are Ed25519-signed and verified before anything is applied.</p></div>
         </li>
+        <li>
+          <span class="feat-idx">07</span>
+          <div><h3>Project memory</h3><p>Completed sessions are summarized into local Markdown under <code>.cccode/memory/</code> and recalled when you reference past work — searchable with <code>cccode memory search</code>, no server or cloud involved.</p></div>
+        </li>
       </ol>
     </div>
   </section>
@@ -256,6 +260,7 @@
         <div class="cmd-row"><code>cccode audit list · verify</code><p>Inspect and verify the audit log</p></div>
         <div class="cmd-row"><code>cccode team list · status</code><p>Inspect agent teams</p></div>
         <div class="cmd-row"><code>cccode db check · backup</code><p>Check and back up all CCcode databases</p></div>
+        <div class="cmd-row"><code>cccode memory search · list</code><p>Search and manage this project’s memory</p></div>
         <div class="cmd-row"><code>cccode service status</code><p>Show the background server</p></div>
         <div class="cmd-row"><code>cccode run "fix the tests"</code><p>One-shot task, straight from the shell</p></div>
         <div class="cmd-row"><code>cccode upgrade</code><p>Update via the signed CCcode feed</p></div>

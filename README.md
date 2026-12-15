@@ -144,6 +144,7 @@ and building from source — see **[INSTALLATION.md](INSTALLATION.md)**.
   requirement/evidence records and code-state fingerprinting.
 - **Audit log** — hash-chained local audit trail with permission presets,
   secret redaction, and retention purges that never delete audit records.
+- **Project memory** — local Markdown summaries of completed sessions under `.cccode/memory/`, searchable with `cccode memory search`; no server or cloud required.
 - **Signed updates** — the update feed and installer are Ed25519-signed
   and verified before anything is applied.
 
@@ -159,6 +160,7 @@ and building from source — see **[INSTALLATION.md](INSTALLATION.md)**.
 | `cccode audit list` / `verify` | Inspect and verify the audit log |
 | `cccode team list` / `status` | Inspect agent teams |
 | `cccode db check` / `backup` | Check and back up all CCcode databases |
+| `cccode memory search/list` | Search and manage project memory |
 | `cccode service status` | Show the background server |
 | `cccode upgrade` | Update via the signed CCcode feed |
 | `cccode run "<message>"` | Run a one-shot task from the shell |

@@ -166,6 +166,28 @@ the messages above. The private key never leaves the release operator;
 no production key is configured in this repository. See
 `docs/cccode/STAGE7.md` §10 and `docs/cccode/FINAL_PRODUCTION_READINESS.md`.
 
+## Project memory
+
+CCcode keeps a local, project-scoped memory inspired by MemSearch (MIT):
+when a session finishes a turn, an extractive, secret-redacted summary —
+your ask, the assistant's outcome, and the tools used — is appended to
+`.cccode/memory/<date>.md` in the project directory. Markdown is the
+source of truth: readable, editable, and version-controllable. Search is
+local BM25 over those files; no server, embeddings service, or network is
+involved, and no LLM call is made to summarize (extraction is deterministic).
+
+```bash
+cccode memory search redis cache   # find past work by keywords
+cccode memory list                 # list memory sections, newest first
+cccode memory add --text "Deploys happen on Fridays"
+```
+
+The agent also gets `memory_search`, `memory_get`, and `memory_add` tools,
+and relevant snippets are recalled automatically when your prompt references
+past work ("what did we decide…", "last time…"). Switch providers any time via
+`/connect` (see Providers & API keys) and `/models`. Disable capture and
+recall with `CCCODE_MEMORY=off`.
+
 ## Uninstalling
 
 `npm uninstall -g cccode-cli` (or remove the binary/package and PATH

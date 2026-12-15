@@ -146,6 +146,7 @@ e build do código-fonte — está em **[INSTALLATION.md](INSTALLATION.md)**.
 - **Log de auditoria** — trilha de auditoria local encadeada por hash, com
   presets de permissão, redação de segredos e expurgos de retenção que
   nunca apagam registros de auditoria.
+- **Memória do projeto** — resumos locais em Markdown de sessões concluídas em `.cccode/memory/`, pesquisáveis com `cccode memory search`; sem servidor ou nuvem.
 - **Atualizações assinadas** — o feed de atualização e o instalador são
   assinados com Ed25519 e verificados antes de qualquer aplicação.
 

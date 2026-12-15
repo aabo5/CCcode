@@ -147,6 +147,7 @@ inicio y compilación desde el código — está en **[INSTALLATION.md](INSTALLA
 - **Registro de auditoría** — pista de auditoría local encadenada por
   hash, con presets de permisos, redacción de secretos y purgas de
   retención que nunca borran registros de auditoría.
+- **Memoria del proyecto** — resúmenes locales en Markdown de sesiones completadas en `.cccode/memory/`, buscables con `cccode memory search`; sin servidor ni nube.
 - **Actualizaciones firmadas** — el feed de actualizaciones y el instalador
   están firmados con Ed25519 y se verifican antes de aplicar nada.
 

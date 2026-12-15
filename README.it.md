@@ -146,6 +146,7 @@ dai sorgenti — è in **[INSTALLATION.md](INSTALLATION.md)**.
 - **Registro di audit** — traccia di audit locale concatenata tramite hash,
   preset di permessi, redazione dei segreti e purghe di retention che non
   eliminano mai i record di audit.
+- **Memoria di progetto** — riepiloghi Markdown locali delle sessioni completate in `.cccode/memory/`, ricercabili con `cccode memory search`; nessun server o cloud richiesto.
 - **Aggiornamenti firmati** — feed di aggiornamento e installer sono
   firmati Ed25519 e verificati prima di qualsiasi applicazione.
 
