@@ -96,9 +96,9 @@ bun run check          # lint + typecheck
 
 # Always set the release version/channel explicitly; without them the
 # build stamps a preview version (0.0.0-<branch>-<timestamp>).
-OPENCODE_VERSION=2.5.5 OPENCODE_CHANNEL=latest OPENCODE_TARGET=windows-x64 \
+OPENCODE_VERSION=2.6.0 OPENCODE_CHANNEL=latest OPENCODE_TARGET=windows-x64 \
   bun run --cwd packages/cli script/build.ts --single --outdir=dist-win
-OPENCODE_VERSION=2.5.5 OPENCODE_CHANNEL=latest OPENCODE_TARGET=linux-x64 \
+OPENCODE_VERSION=2.6.0 OPENCODE_CHANNEL=latest OPENCODE_TARGET=linux-x64 \
   bun run --cwd packages/cli script/build.ts --single --outdir=dist-linux
 bun run --cwd packages/cli pack   # after merging both cli-* dirs into packages/cli/dist/
 ```

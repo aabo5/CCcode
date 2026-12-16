@@ -15,7 +15,7 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/cccode-cli"><img alt="Версія в npm" src="https://img.shields.io/npm/v/cccode-cli?style=flat-square"></a>
-  <a href="https://github.com/aabo5/CCcode/releases/tag/v2.5.5"><img alt="Реліз на GitHub" src="https://img.shields.io/github/v/release/aabo5/CCcode?style=flat-square&label=release"></a>
+  <a href="https://github.com/aabo5/CCcode/releases/tag/v2.6.0"><img alt="Реліз на GitHub" src="https://img.shields.io/github/v/release/aabo5/CCcode?style=flat-square&label=release"></a>
   <a href="https://github.com/aabo5/CCcode/actions/workflows/cccode-check.yml"><img alt="Статус CI" src="https://img.shields.io/github/actions/workflow/status/aabo5/CCcode/cccode-check.yml?style=flat-square&branch=final-readiness&label=CI"></a>
   <img alt="Ліцензія: MIT" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square">
 </p>
@@ -81,7 +81,7 @@ npm install -g cccode-cli
 ### 2. Перевірка встановлення
 
 ```bash
-cccode --version   # очікуваний вивід: cccode v2.5.5
+cccode --version   # очікуваний вивід: cccode v2.6.0
 ```
 
 ### 3. Запуск CCcode
@@ -121,7 +121,7 @@ npm uninstall -g cccode-cli     # ваші дані CCcode зберігають�
 ### Релізні артефакти та збірка з початкового коду
 
 Завантажте тарболи лаунчера/платформи разом із `SHA256SUMS.txt` та
-`provenance.json` із [релізу v2.5.2 на GitHub](https://github.com/aabo5/CCcode/releases/tag/v2.5.5),
+`provenance.json` із [релізу v2.5.2 на GitHub](https://github.com/aabo5/CCcode/releases/tag/v2.6.0),
 перевірте контрольні суми та встановіть тарболи через npm. Повний посібник —
 перевірені суми, матриця платформ, зауваження щодо першого запуску та збірка
 з початкового коду — у **[INSTALLATION.md](INSTALLATION.md)**.

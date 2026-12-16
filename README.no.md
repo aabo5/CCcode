@@ -15,7 +15,7 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/cccode-cli"><img alt="npm-versjon" src="https://img.shields.io/npm/v/cccode-cli?style=flat-square"></a>
-  <a href="https://github.com/aabo5/CCcode/releases/tag/v2.5.5"><img alt="GitHub-utgivelse" src="https://img.shields.io/github/v/release/aabo5/CCcode?style=flat-square&label=release"></a>
+  <a href="https://github.com/aabo5/CCcode/releases/tag/v2.6.0"><img alt="GitHub-utgivelse" src="https://img.shields.io/github/v/release/aabo5/CCcode?style=flat-square&label=release"></a>
   <a href="https://github.com/aabo5/CCcode/actions/workflows/cccode-check.yml"><img alt="CI-status" src="https://img.shields.io/github/actions/workflow/status/aabo5/CCcode/cccode-check.yml?style=flat-square&branch=final-readiness&label=CI"></a>
   <img alt="Lisens: MIT" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square">
 </p>
@@ -81,7 +81,7 @@ npm install -g cccode-cli
 ### 2. Bekreft installasjonen
 
 ```bash
-cccode --version   # forventet: cccode v2.5.5
+cccode --version   # forventet: cccode v2.6.0
 ```
 
 ### 3. Kjør CCcode
@@ -121,7 +121,7 @@ npm uninstall -g cccode-cli     # CCcode-dataene dine beholdes med mindre du sle
 ### Utgivelsesartefakter og bygging fra kildekode
 
 Last ned launcher-/plattform-tarballene sammen med `SHA256SUMS.txt` og
-`provenance.json` fra [GitHub-utgivelsen v2.5.2](https://github.com/aabo5/CCcode/releases/tag/v2.5.5),
+`provenance.json` fra [GitHub-utgivelsen v2.5.2](https://github.com/aabo5/CCcode/releases/tag/v2.6.0),
 bekreft sjekksummer og installer tarballene med npm. Hele guiden —
 verifiserte sjekksummer, støttede plattformmatrise, notater om første
 start og bygging fra kildekode — finner du i

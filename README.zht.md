@@ -15,7 +15,7 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/cccode-cli"><img alt="npm 版本" src="https://img.shields.io/npm/v/cccode-cli?style=flat-square"></a>
-  <a href="https://github.com/aabo5/CCcode/releases/tag/v2.5.5"><img alt="GitHub 發布" src="https://img.shields.io/github/v/release/aabo5/CCcode?style=flat-square&label=release"></a>
+  <a href="https://github.com/aabo5/CCcode/releases/tag/v2.6.0"><img alt="GitHub 發布" src="https://img.shields.io/github/v/release/aabo5/CCcode?style=flat-square&label=release"></a>
   <a href="https://github.com/aabo5/CCcode/actions/workflows/cccode-check.yml"><img alt="CI 狀態" src="https://img.shields.io/github/actions/workflow/status/aabo5/CCcode/cccode-check.yml?style=flat-square&branch=final-readiness&label=CI"></a>
   <img alt="授權：MIT" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square">
 </p>
@@ -78,7 +78,7 @@ npm install -g cccode-cli
 ### 2. 驗證安裝
 
 ```bash
-cccode --version   # 預期輸出：cccode v2.5.5
+cccode --version   # 預期輸出：cccode v2.6.0
 ```
 
 ### 3. 執行 CCcode
@@ -115,7 +115,7 @@ npm uninstall -g cccode-cli     # 預設保留你的 CCcode 資料，除非你�
 
 ### 發布製品與從原始碼建置
 
-從 [GitHub v2.5.2 發布頁面](https://github.com/aabo5/CCcode/releases/tag/v2.5.5)
+從 [GitHub v2.5.2 發布頁面](https://github.com/aabo5/CCcode/releases/tag/v2.6.0)
 下載啟動器/平台 tarball 以及 `SHA256SUMS.txt` 與 `provenance.json`，驗證
 總和檢查碼，然後用 npm 安裝這些 tarball。完整指南——總和檢查碼驗證、
 支援平台矩陣、首次執行說明與從原始碼建置——見 **[INSTALLATION.md](INSTALLATION.md)**。

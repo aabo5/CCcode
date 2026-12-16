@@ -15,7 +15,7 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/cccode-cli"><img alt="เวอร์ชัน npm" src="https://img.shields.io/npm/v/cccode-cli?style=flat-square"></a>
-  <a href="https://github.com/aabo5/CCcode/releases/tag/v2.5.5"><img alt="รุ่นบน GitHub" src="https://img.shields.io/github/v/release/aabo5/CCcode?style=flat-square&label=release"></a>
+  <a href="https://github.com/aabo5/CCcode/releases/tag/v2.6.0"><img alt="รุ่นบน GitHub" src="https://img.shields.io/github/v/release/aabo5/CCcode?style=flat-square&label=release"></a>
   <a href="https://github.com/aabo5/CCcode/actions/workflows/cccode-check.yml"><img alt="สถานะ CI" src="https://img.shields.io/github/actions/workflow/status/aabo5/CCcode/cccode-check.yml?style=flat-square&branch=final-readiness&label=CI"></a>
   <img alt="ลิขสิทธิ์: MIT" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square">
 </p>
@@ -80,7 +80,7 @@ npm install -g cccode-cli
 ### 2. ตรวจสอบการติดตั้ง
 
 ```bash
-cccode --version   # ผลลัพธ์ที่คาดหมาย: cccode v2.5.5
+cccode --version   # ผลลัพธ์ที่คาดหมาย: cccode v2.6.0
 ```
 
 ### 3. รัน CCcode
@@ -120,7 +120,7 @@ npm uninstall -g cccode-cli     # ข้อมูล CCcode ของคุณ�
 
 ดาวน์โหลด tarball ของตัวเปิดใช้/แพลตฟอร์ม พร้อมกับ `SHA256SUMS.txt` และ
 `provenance.json` จาก
-[รุ่น v2.5.2 บน GitHub](https://github.com/aabo5/CCcode/releases/tag/v2.5.5)
+[รุ่น v2.5.2 บน GitHub](https://github.com/aabo5/CCcode/releases/tag/v2.6.0)
 ตรวจสอบเช็กซัม แล้วติดตั้ง tarball ด้วย npm คู่มือฉบับสมบูรณ์ —
 เช็กซัมที่ยืนยันแล้ว ตารางแพลตฟอร์มที่รองรับ บันทึกการเริ่มครั้งแรก และการ
 สร้างจากซอร์ส — อยู่ใน **[INSTALLATION.md](INSTALLATION.md)**

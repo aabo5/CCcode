@@ -131,7 +131,7 @@
     },
     "packages/cli": {
       "name": "@opencode/cli",
-      "version": "2.5.5",
+      "version": "2.6.0",
       "bin": {
         "cccode": "./bin/cccode.cjs",
         "opencode": "./bin/opencode.cjs",
