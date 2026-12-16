@@ -111,6 +111,8 @@ async function packDistribution(input: {
         version,
         ...(input.description ? { description: input.description } : {}),
         license: pkg.license,
+        // Trusted Publishing validates repository.url against the publishing workflow's repo.
+        repository: { type: "git", url: "git+https://github.com/aabo5/CCcode.git" },
         os: input.os ?? ["darwin", "linux", "win32"],
         cpu: input.cpu ?? ["arm64", "x64"],
         optionalDependencies: binaries,

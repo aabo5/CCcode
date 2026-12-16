@@ -1,0 +1,209 @@
+name: publish
+
+# Trusted Publishing (OIDC): no long-lived npm token is stored anywhere.
+# Each package on npmjs.com must list this workflow as a trusted publisher
+# (org/user `aabo5`, repo `CCcode`, workflow `publish.yml`, allow `npm publish`)
+# before the first run, and the first publish must happen within 2 days of
+# creating that configuration. The Ed25519 feed-signing key stays local:
+# after a successful run, sign the update feed on the release machine and
+# push the docs commit (script/sign-update-feed.ts).
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version to publish (must match package.json versions)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: build (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, target: linux-x64 }
+          - { os: windows-latest, target: windows-x64 }
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - name: Setup Bun (installs dependencies)
+        uses: ./.github/actions/setup-bun
+
+      - name: Install dependencies (frozen)
+        run: bun install --frozen-lockfile
+
+      - name: Validate version
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          version=$(bun -e "console.log(require('./packages/cli/package.json').version)")
+          if [ "$version" != "$INPUT_VERSION" ]; then
+            echo "::error::packages/cli/package.json version $version does not match input $INPUT_VERSION"
+            exit 1
+          fi
+          echo "OPENCODE_VERSION=$INPUT_VERSION" >> "$GITHUB_ENV"
+          echo "OPENCODE_CHANNEL=latest" >> "$GITHUB_ENV"
+
+      - name: Typecheck
+        run: bun run typecheck:tsc
+
+      - name: Build CLI (${{ matrix.target }})
+        shell: bash
+        env:
+          OPENCODE_TARGET: ${{ matrix.target }}
+        run: bun run --cwd packages/cli build -- --single
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: cccode-${{ matrix.target }}-${{ github.sha }}
+          path: packages/cli/dist/
+          retention-days: 7
+          if-no-files-found: error
+
+  publish:
+    name: publish npm packages (OIDC)
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - name: Setup Bun (installs dependencies)
+        uses: ./.github/actions/setup-bun
+
+      - name: Setup Node for npm OIDC publishing
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+          package-manager-cache: false
+
+      - name: Install dependencies (frozen)
+        run: bun install --frozen-lockfile
+
+      - name: Resolve release version
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          version=$(bun -e "console.log(require('./packages/cli/package.json').version)")
+          if [ "$version" != "$INPUT_VERSION" ]; then
+            echo "::error::packages/cli/package.json version $version does not match input $INPUT_VERSION"
+            exit 1
+          fi
+          echo "OPENCODE_VERSION=$INPUT_VERSION" >> "$GITHUB_ENV"
+          echo "OPENCODE_CHANNEL=latest" >> "$GITHUB_ENV"
+          npm --version
+
+      - name: Download staged Linux artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: cccode-linux-x64-${{ github.sha }}
+          path: packages/cli/dist
+
+      - name: Download staged Windows artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: cccode-windows-x64-${{ github.sha }}
+          path: packages/cli/dist
+
+      - name: Pack npm tarballs
+        shell: bash
+        run: |
+          test -f packages/cli/dist/cli-linux-x64/package.json
+          test -f packages/cli/dist/cli-windows-x64/package.json
+          bun run --cwd packages/cli pack
+          ls -la dist/npm dist/archives
+
+      - name: Upload packed tarballs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: cccode-npm-${{ github.sha }}
+          path: |
+            dist/npm/
+            dist/archives/
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Publish platform and launcher packages (OIDC)
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          npm publish "dist/npm/cccode-windows-x64-${INPUT_VERSION}.tgz" --access public
+          npm publish "dist/npm/cccode-linux-x64-${INPUT_VERSION}.tgz" --access public
+          npm publish "dist/npm/cccode-cli-${INPUT_VERSION}.tgz" --access public
+
+  release:
+    name: create GitHub release
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - name: Setup Bun (installs dependencies)
+        uses: ./.github/actions/setup-bun
+
+      - name: Install dependencies (frozen)
+        run: bun install --frozen-lockfile
+
+      - name: Download packed tarballs
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: cccode-npm-${{ github.sha }}
+          path: dist
+
+      - name: Stage checksums and provenance
+        shell: bash
+        env:
+          SOURCE_COMMIT: ${{ github.sha }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          mkdir -p dist/release
+          cp dist/npm/cccode-cli-${INPUT_VERSION}.tgz dist/release/
+          cp dist/npm/cccode-windows-x64-${INPUT_VERSION}.tgz dist/release/
+          cp dist/npm/cccode-linux-x64-${INPUT_VERSION}.tgz dist/release/
+          cp dist/archives/cccode-linux-x64.tar.gz dist/release/
+          bun script/release-artifacts.ts --dist dist/release --version "$INPUT_VERSION" --channel stable
+          ls -la dist/release
+
+      - name: Create GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          cat > release-notes.md <<EOF
+          ## CCcode ${INPUT_VERSION}
+
+          Primary npm package: \`cccode-cli@${INPUT_VERSION}\` (command \`cccode\`).
+
+          \`\`\`sh
+          npm install -g cccode-cli
+          cccode --version
+          \`\`\`
+
+          Or use the signed installer: \`curl -fsSL https://aabo5.github.io/CCcode/v2/install | bash\`
+
+          Platforms: Windows x64 and Linux x64 (glibc, AVX2), runtime-tested.
+          EOF
+          gh release create "v${INPUT_VERSION}" dist/release/* --title "CCcode ${INPUT_VERSION}" --notes-file release-notes.md

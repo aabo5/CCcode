@@ -269,6 +269,8 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
         version: Script.version,
         description: `CCcode CLI binary for ${item.os}-${item.arch}${item.avx2 === false ? "-baseline" : ""}${item.abi ? `-${item.abi}` : ""}`,
         license: "MIT",
+        // Trusted Publishing validates repository.url against the publishing workflow's repo.
+        repository: { type: "git", url: "git+https://github.com/aabo5/CCcode.git" },
         os: [item.os],
         cpu: [item.arch],
       },
